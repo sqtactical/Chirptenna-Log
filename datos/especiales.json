@@ -1,0 +1,46 @@
+{
+  "formato": "chirptenna-especiales/1",
+  "licencia": "AGPL-3.0-or-later",
+  "_ayuda": "Reglas para marcar un indicativo como especial o de concurso. Se comprueban sobre el indicativo base (sin /P, /M...), en orden: primero las de país; si ninguna coincide, las generales. 'patron' es una expresión regular (JavaScript). Cada regla de país necesita una fuente oficial o de la asociación nacional.",
+  "paises": [
+    {
+      "pais": "España",
+      "reglas": [
+        { "patron": "^(AM|AN)[0-9]", "etiqueta": "Indicativo especial", "motivo": "Prefijo AM/AN: evento de ámbito nacional" },
+        { "patron": "^AO[0-9]", "etiqueta": "Indicativo especial", "motivo": "Prefijo AO: evento de ámbito internacional" },
+        { "patron": "^(EG|EH)[0-9]", "etiqueta": "Indicativo especial o de concurso", "motivo": "Prefijo EG/EH: concurso o evento local, regional o internacional" },
+        { "patron": "^(ED|EE|EF)[0-9]", "etiqueta": "Indicativo de concurso", "motivo": "Prefijo ED/EE/EF: concurso, experimento o demostración" }
+      ],
+      "pais_de": "^(AM|AN|AO|ED|EE|EF|EG|EH)([0-9])",
+      "_pais_de": "Para buscar el DXCC se cambia el prefijo por EA manteniendo la cifra: AM8 → EA8 (Canarias).",
+      "fuente": "https://avance.digital.gob.es/espectro/radioaficionados/Paginas/solicitud-indicativos-especiales.aspx"
+    },
+    {
+      "pais": "Francia",
+      "reglas": [
+        { "patron": "^(TM|TO|TX)[0-9]", "etiqueta": "Indicativo especial", "motivo": "Prefijo TM (Francia continental), TO (departamentos de ultramar) o TX (colectividades de ultramar): indicativo especial temporal" }
+      ],
+      "fuente": "https://anfr.fr/fileadmin/Radioamateurs/DEMANDE_D_INDICATIF_SPECIAL_TEMPORAIRE.pdf"
+    },
+    {
+      "pais": "Reino Unido",
+      "reglas": [
+        { "patron": "^(GB|GR)[0-9]", "etiqueta": "Indicativo especial", "motivo": "Prefijo GB/GR: estación de evento especial" }
+      ],
+      "fuente": "https://en.wikipedia.org/wiki/Call_signs_in_the_United_Kingdom"
+    },
+    {
+      "pais": "Estados Unidos",
+      "reglas": [
+        { "patron": "^[KNW][0-9][A-WYZ]$", "etiqueta": "Indicativo especial", "motivo": "Indicativo 1x1 (una letra, una cifra, una letra): evento especial" }
+      ],
+      "fuente": "https://www.arrl.org/special-event-call-signs"
+    }
+  ],
+  "generales": [
+    { "patron": "^[A-Z]{2}[0-9]{2,}[A-Z]", "etiqueta": "Posible indicativo especial", "motivo": "Dos o más cifras tras un prefijo de dos letras (DL22PEACE, EA70URE)" },
+    { "patron": "^[0-9][A-Z][0-9]{2,}[A-Z]", "etiqueta": "Posible indicativo especial", "motivo": "Dos o más cifras tras un prefijo de cifra y letra (4A90IARU)" },
+    { "patron": "[0-9]{3,}", "etiqueta": "Posible indicativo especial", "motivo": "Tres o más cifras seguidas (W100AW)" },
+    { "patron": "[0-9][A-Z]{4,}$", "etiqueta": "Posible indicativo especial", "motivo": "Sufijo de cuatro letras o más (DL0IARU)" }
+  ]
+}

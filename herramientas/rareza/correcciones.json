@@ -1,0 +1,23 @@
+﻿{
+  "_ayuda": "Correcciones a mano sobre el nivel calculado. Cada una necesita motivo y una fuente primaria comprobable. No copies datos de listas de terceros (Club Log, GDXF, ARRL...). 'nivel' puede ser \"muy raro\", \"raro\" o null (sin aviso). 'prefijo' es el prefijo principal de la entidad en cty.dat.",
+  "correcciones": [
+    {
+      "prefijo": "P5",
+      "nivel": "muy raro",
+      "motivo": "No se conceden licencias de radioaficionado y solo ha habido muy pocas expediciones. Los avisos de la RBN (P5WX, P5KP, P9DWV...) son piratas o malas decodificaciones.",
+      "fuente": "https://en.wikipedia.org/wiki/Amateur_radio_operating_award"
+    },
+    {
+      "prefijo": "KP5",
+      "nivel": "muy raro",
+      "motivo": "Isla deshabitada con acceso restringido (permiso especial del U.S. Fish & Wildlife Service). Los días del periodo son casi todos de la expedición KP5/NP3VI (12 de enero a 3 de marzo de 2026), la primera desde 2009.",
+      "fuente": "https://www.dx-world.net/kp5-np3vi-desecheo-dxpedition/"
+    },
+    {
+      "prefijo": "XF4",
+      "nivel": "muy raro",
+      "motivo": "Los avisos del periodo son de indicativos 4A4 y 6E4 (4A4EGE, 6E4AV...), que cty.dat asigna a Revillagigedo pero que siguen el patrón de las estaciones de evento especial de México continental. La última actividad anunciada desde la isla es una visita breve de XE1B en octubre de 2025.",
+      "fuente": "https://dxnews.com/forum/forum/dxing/67999-socorro-island"
+    }
+  ]
+}

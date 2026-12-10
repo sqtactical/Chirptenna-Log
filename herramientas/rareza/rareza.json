@@ -1,0 +1,2751 @@
+{
+  "formato": "chirptenna-rareza/1",
+  "licencia": "AGPL-3.0-or-later",
+  "generado": "2026-12-10T21:15:37.483Z",
+  "fuente": "Reverse Beacon Network, datos en bruto (https://www.reversebeacon.net/raw_data/)",
+  "periodo": {
+    "desde": "2025-12-10",
+    "hasta": "2026-12-09",
+    "dias_leidos": 365,
+    "dias_sin_datos": []
+  },
+  "parametros": {
+    "umbral_muy_raro": 10,
+    "umbral_raro": 60,
+    "skimmers_minimos": 3
+  },
+  "resumen": {
+    "entidades": 340,
+    "muy_raro": 72,
+    "raro": 61,
+    "indicativos_sin_entidad": 2757
+  },
+  "entidades": [
+    {
+      "prefijo": "1S",
+      "nombre": "Spratly Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3B6",
+      "nombre": "Agalega & St. Brandon",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3C",
+      "nombre": "Equatorial Guinea",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3C0",
+      "nombre": "Annobon Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3D2/c",
+      "nombre": "Conway Reef",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3D2/r",
+      "nombre": "Rotuma Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3Y/b",
+      "nombre": "Bouvet",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3Y/p",
+      "nombre": "Peter 1 Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9L",
+      "nombre": "Sierra Leone",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "BV9P",
+      "nombre": "Pratas Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "CE0X",
+      "nombre": "San Felix & San Ambrosio",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "CY9",
+      "nombre": "St. Paul Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FK/c",
+      "nombre": "Chesterfield Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FO/m",
+      "nombre": "Marquesas Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/g",
+      "nombre": "Glorioso Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/x",
+      "nombre": "Kerguelen Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/z",
+      "nombre": "Amsterdam & St. Paul Is.",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "H40",
+      "nombre": "Temotu Province",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH1",
+      "nombre": "Baker & Howland Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH8/s",
+      "nombre": "Swains Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH9",
+      "nombre": "Wake Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KP1",
+      "nombre": "Navassa Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "PY0S",
+      "nombre": "St. Peter & St. Paul",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "SV/a",
+      "nombre": "Mount Athos",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK0M",
+      "nombre": "Macquarie Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9C",
+      "nombre": "Cocos (Keeling) Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9L",
+      "nombre": "Lord Howe Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP6",
+      "nombre": "Pitcairn Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP6/d",
+      "nombre": "Ducie Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP8/g",
+      "nombre": "South Georgia Island",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP8/o",
+      "nombre": "South Orkney Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP8/s",
+      "nombre": "South Sandwich Islands",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "XZ",
+      "nombre": "Myanmar",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZL9",
+      "nombre": "N.Z. Subantarctic Is.",
+      "dias": 0,
+      "indicativos": 0,
+      "nivel": "muy raro",
+      "motivo": "oída 0 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "7O",
+      "nombre": "Yemen",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "CE0Y",
+      "nombre": "Easter Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FO/c",
+      "nombre": "Clipperton Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/t",
+      "nombre": "Tromelin Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/w",
+      "nombre": "Crozet Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "HK0/m",
+      "nombre": "Malpelo Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "PY0F",
+      "nombre": "Fernando de Noronha",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "PY0T",
+      "nombre": "Trindade & Martim Vaz",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK0H",
+      "nombre": "Heard Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9W",
+      "nombre": "Willis Island",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VQ9",
+      "nombre": "Chagos Islands",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "YK",
+      "nombre": "Syria",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZL8",
+      "nombre": "Kermadec Islands",
+      "dias": 1,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 1 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "BS7",
+      "nombre": "Scarborough Reef",
+      "dias": 2,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 2 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "T32",
+      "nombre": "Eastern Kiribati",
+      "dias": 2,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 2 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9M",
+      "nombre": "Mellish Reef",
+      "dias": 2,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 2 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "YV0",
+      "nombre": "Aves Island",
+      "dias": 2,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 2 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZK3",
+      "nombre": "Tokelau Islands",
+      "dias": 2,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 2 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3DA",
+      "nombre": "Kingdom of Eswatini",
+      "dias": 3,
+      "indicativos": 1,
+      "nivel": "muy raro",
+      "motivo": "oída 3 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9U",
+      "nombre": "Burundi",
+      "dias": 3,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "oída 3 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH3",
+      "nombre": "Johnston Island",
+      "dias": 3,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "oída 3 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "T33",
+      "nombre": "Banaba Island",
+      "dias": 3,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "oída 3 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VU7",
+      "nombre": "Lakshadweep Islands",
+      "dias": 3,
+      "indicativos": 3,
+      "nivel": "muy raro",
+      "motivo": "oída 3 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "JX",
+      "nombre": "Jan Mayen",
+      "dias": 4,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "oída 4 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH4",
+      "nombre": "Midway Island",
+      "dias": 4,
+      "indicativos": 4,
+      "nivel": "muy raro",
+      "motivo": "oída 4 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH7K",
+      "nombre": "Kure Island",
+      "dias": 4,
+      "indicativos": 3,
+      "nivel": "muy raro",
+      "motivo": "oída 4 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZS8",
+      "nombre": "Pr. Edward & Marion Is.",
+      "dias": 4,
+      "indicativos": 3,
+      "nivel": "muy raro",
+      "motivo": "oída 4 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "5V",
+      "nombre": "Togo",
+      "dias": 5,
+      "indicativos": 3,
+      "nivel": "muy raro",
+      "motivo": "oída 5 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FJ",
+      "nombre": "St. Barthelemy",
+      "dias": 5,
+      "indicativos": 4,
+      "nivel": "muy raro",
+      "motivo": "oída 5 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "T30",
+      "nombre": "Western Kiribati",
+      "dias": 6,
+      "indicativos": 6,
+      "nivel": "muy raro",
+      "motivo": "oída 6 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "OJ0",
+      "nombre": "Market Reef",
+      "dias": 7,
+      "indicativos": 7,
+      "nivel": "muy raro",
+      "motivo": "oída 7 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZC4",
+      "nombre": "UK Base Areas on Cyprus",
+      "dias": 8,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "oída 8 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "4W",
+      "nombre": "Timor - Leste",
+      "dias": 9,
+      "indicativos": 3,
+      "nivel": "muy raro",
+      "motivo": "oída 9 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "E3",
+      "nombre": "Eritrea",
+      "dias": 9,
+      "indicativos": 17,
+      "nivel": "muy raro",
+      "motivo": "oída 9 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "V7",
+      "nombre": "Marshall Islands",
+      "dias": 9,
+      "indicativos": 4,
+      "nivel": "muy raro",
+      "motivo": "oída 9 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "CE0Z",
+      "nombre": "Juan Fernandez Islands",
+      "dias": 10,
+      "indicativos": 2,
+      "nivel": "raro",
+      "motivo": "oída 10 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "1A",
+      "nombre": "Sov Mil Order of Malta",
+      "dias": 11,
+      "indicativos": 7,
+      "nivel": "raro",
+      "motivo": "oída 11 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9G",
+      "nombre": "Ghana",
+      "dias": 11,
+      "indicativos": 12,
+      "nivel": "raro",
+      "motivo": "oída 11 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FO/a",
+      "nombre": "Austral Islands",
+      "dias": 11,
+      "indicativos": 1,
+      "nivel": "raro",
+      "motivo": "oída 11 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "PJ5",
+      "nombre": "Saba & St. Eustatius",
+      "dias": 11,
+      "indicativos": 8,
+      "nivel": "raro",
+      "motivo": "oída 11 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FP",
+      "nombre": "St. Pierre & Miquelon",
+      "dias": 12,
+      "indicativos": 6,
+      "nivel": "raro",
+      "motivo": "oída 12 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "EZ",
+      "nombre": "Turkmenistan",
+      "dias": 13,
+      "indicativos": 6,
+      "nivel": "raro",
+      "motivo": "oída 13 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "J2",
+      "nombre": "Djibouti",
+      "dias": 13,
+      "indicativos": 9,
+      "nivel": "raro",
+      "motivo": "oída 13 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZD8",
+      "nombre": "Ascension Island",
+      "dias": 13,
+      "indicativos": 5,
+      "nivel": "raro",
+      "motivo": "oída 13 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "4U1I",
+      "nombre": "ITU HQ",
+      "dias": 15,
+      "indicativos": 2,
+      "nivel": "raro",
+      "motivo": "oída 15 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "5X",
+      "nombre": "Uganda",
+      "dias": 15,
+      "indicativos": 9,
+      "nivel": "raro",
+      "motivo": "oída 15 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "6W",
+      "nombre": "Senegal",
+      "dias": 15,
+      "indicativos": 4,
+      "nivel": "raro",
+      "motivo": "oída 15 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "CY0",
+      "nombre": "Sable Island",
+      "dias": 15,
+      "indicativos": 8,
+      "nivel": "raro",
+      "motivo": "oída 15 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "HK0/a",
+      "nombre": "San Andres & Providencia",
+      "dias": 16,
+      "indicativos": 4,
+      "nivel": "raro",
+      "motivo": "oída 16 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9X",
+      "nombre": "Christmas Island",
+      "dias": 19,
+      "indicativos": 6,
+      "nivel": "raro",
+      "motivo": "oída 19 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP2V",
+      "nombre": "British Virgin Islands",
+      "dias": 19,
+      "indicativos": 10,
+      "nivel": "raro",
+      "motivo": "oída 19 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "J8",
+      "nombre": "St. Vincent",
+      "dias": 20,
+      "indicativos": 6,
+      "nivel": "raro",
+      "motivo": "oída 20 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "JD/m",
+      "nombre": "Minami Torishima",
+      "dias": 20,
+      "indicativos": 1,
+      "nivel": "raro",
+      "motivo": "oída 20 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP8",
+      "nombre": "Falkland Islands",
+      "dias": 20,
+      "indicativos": 5,
+      "nivel": "raro",
+      "motivo": "oída 20 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VU4",
+      "nombre": "Andaman & Nicobar Is.",
+      "dias": 20,
+      "indicativos": 13,
+      "nivel": "raro",
+      "motivo": "oída 20 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9Q",
+      "nombre": "Dem. Rep. of the Congo",
+      "dias": 24,
+      "indicativos": 11,
+      "nivel": "raro",
+      "motivo": "oída 24 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "E5/n",
+      "nombre": "North Cook Islands",
+      "dias": 24,
+      "indicativos": 1,
+      "nivel": "raro",
+      "motivo": "oída 24 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "P2",
+      "nombre": "Papua New Guinea",
+      "dias": 24,
+      "indicativos": 19,
+      "nivel": "raro",
+      "motivo": "oída 24 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "3X",
+      "nombre": "Guinea",
+      "dias": 25,
+      "indicativos": 5,
+      "nivel": "raro",
+      "motivo": "oída 25 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9N",
+      "nombre": "Nepal",
+      "dias": 25,
+      "indicativos": 5,
+      "nivel": "raro",
+      "motivo": "oída 25 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "5W",
+      "nombre": "Samoa",
+      "dias": 26,
+      "indicativos": 15,
+      "nivel": "raro",
+      "motivo": "oída 26 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH5",
+      "nombre": "Palmyra & Jarvis Islands",
+      "dias": 27,
+      "indicativos": 18,
+      "nivel": "raro",
+      "motivo": "oída 27 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "R1FJ",
+      "nombre": "Franz Josef Land",
+      "dias": 27,
+      "indicativos": 11,
+      "nivel": "raro",
+      "motivo": "oída 27 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "S7",
+      "nombre": "Seychelles",
+      "dias": 27,
+      "indicativos": 20,
+      "nivel": "raro",
+      "motivo": "oída 27 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "XX9",
+      "nombre": "Macao",
+      "dias": 27,
+      "indicativos": 10,
+      "nivel": "raro",
+      "motivo": "oída 27 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "HV",
+      "nombre": "Vatican City",
+      "dias": 28,
+      "indicativos": 13,
+      "nivel": "raro",
+      "motivo": "oída 28 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "7P",
+      "nombre": "Lesotho",
+      "dias": 29,
+      "indicativos": 5,
+      "nivel": "raro",
+      "motivo": "oída 29 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "9X",
+      "nombre": "Rwanda",
+      "dias": 31,
+      "indicativos": 2,
+      "nivel": "raro",
+      "motivo": "oída 31 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FH",
+      "nombre": "Mayotte",
+      "dias": 32,
+      "indicativos": 2,
+      "nivel": "raro",
+      "motivo": "oída 32 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "TL",
+      "nombre": "Central African Republic",
+      "dias": 32,
+      "indicativos": 10,
+      "nivel": "raro",
+      "motivo": "oída 32 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "XU",
+      "nombre": "Cambodia",
+      "dias": 32,
+      "indicativos": 4,
+      "nivel": "raro",
+      "motivo": "oída 32 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "FT/j",
+      "nombre": "Juan de Nova, Europa",
+      "dias": 33,
+      "indicativos": 1,
+      "nivel": "raro",
+      "motivo": "oída 33 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "H4",
+      "nombre": "Solomon Islands",
+      "dias": 33,
+      "indicativos": 27,
+      "nivel": "raro",
+      "motivo": "oída 33 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP2E",
+      "nombre": "Anguilla",
+      "dias": 35,
+      "indicativos": 13,
+      "nivel": "raro",
+      "motivo": "oída 35 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VP5",
+      "nombre": "Turks & Caicos Islands",
+      "dias": 36,
+      "indicativos": 12,
+      "nivel": "raro",
+      "motivo": "oída 36 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "4U1U",
+      "nombre": "United Nations HQ",
+      "dias": 38,
+      "indicativos": 4,
+      "nivel": "raro",
+      "motivo": "oída 38 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "8Q",
+      "nombre": "Maldives",
+      "dias": 38,
+      "indicativos": 6,
+      "nivel": "raro",
+      "motivo": "oída 38 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "V6",
+      "nombre": "Micronesia",
+      "dias": 40,
+      "indicativos": 11,
+      "nivel": "raro",
+      "motivo": "oída 40 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "5A",
+      "nombre": "Libya",
+      "dias": 42,
+      "indicativos": 27,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "C2",
+      "nombre": "Nauru",
+      "dias": 42,
+      "indicativos": 17,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "J3",
+      "nombre": "Grenada",
+      "dias": 42,
+      "indicativos": 31,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH8",
+      "nombre": "American Samoa",
+      "dias": 42,
+      "indicativos": 19,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "T31",
+      "nombre": "Central Kiribati",
+      "dias": 42,
+      "indicativos": 9,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "Z2",
+      "nombre": "Zimbabwe",
+      "dias": 42,
+      "indicativos": 14,
+      "nivel": "raro",
+      "motivo": "oída 42 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "5U",
+      "nombre": "Niger",
+      "dias": 46,
+      "indicativos": 15,
+      "nivel": "raro",
+      "motivo": "oída 46 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KP5",
+      "nombre": "Desecheo Island",
+      "dias": 48,
+      "indicativos": 2,
+      "nivel": "muy raro",
+      "motivo": "Isla deshabitada con acceso restringido (permiso especial del U.S. Fish & Wildlife Service). Los días del periodo son casi todos de la expedición KP5/NP3VI (12 de enero a 3 de marzo de 2026), la primera desde 2009.",
+      "nivel_calculado": "raro",
+      "fuente": "https://www.dx-world.net/kp5-np3vi-desecheo-dxpedition/"
+    },
+    {
+      "prefijo": "ZD9",
+      "nombre": "Tristan da Cunha & Gough",
+      "dias": 50,
+      "indicativos": 2,
+      "nivel": "raro",
+      "motivo": "oída 50 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "KH2",
+      "nombre": "Guam",
+      "dias": 52,
+      "indicativos": 39,
+      "nivel": "raro",
+      "motivo": "oída 52 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "S9",
+      "nombre": "Sao Tome & Principe",
+      "dias": 53,
+      "indicativos": 21,
+      "nivel": "raro",
+      "motivo": "oída 53 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "ZL7",
+      "nombre": "Chatham Islands",
+      "dias": 54,
+      "indicativos": 12,
+      "nivel": "raro",
+      "motivo": "oída 54 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "TU",
+      "nombre": "Cote d'Ivoire",
+      "dias": 55,
+      "indicativos": 80,
+      "nivel": "raro",
+      "motivo": "oída 55 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "D6",
+      "nombre": "Comoros",
+      "dias": 56,
+      "indicativos": 11,
+      "nivel": "raro",
+      "motivo": "oída 56 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "VK9N",
+      "nombre": "Norfolk Island",
+      "dias": 56,
+      "indicativos": 13,
+      "nivel": "raro",
+      "motivo": "oída 56 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "EP",
+      "nombre": "Iran",
+      "dias": 58,
+      "indicativos": 30,
+      "nivel": "raro",
+      "motivo": "oída 58 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "XW",
+      "nombre": "Laos",
+      "dias": 58,
+      "indicativos": 13,
+      "nivel": "raro",
+      "motivo": "oída 58 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "E6",
+      "nombre": "Niue",
+      "dias": 59,
+      "indicativos": 20,
+      "nivel": "raro",
+      "motivo": "oída 59 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "JD/o",
+      "nombre": "Ogasawara",
+      "dias": 59,
+      "indicativos": 24,
+      "nivel": "raro",
+      "motivo": "oída 59 de 365 días en la RBN"
+    },
+    {
+      "prefijo": "EY",
+      "nombre": "Tajikistan",
+      "dias": 61,
+      "indicativos": 15,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HR",
+      "nombre": "Honduras",
+      "dias": 61,
+      "indicativos": 32,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "XF4",
+      "nombre": "Revillagigedo",
+      "dias": 62,
+      "indicativos": 7,
+      "nivel": "muy raro",
+      "motivo": "Los avisos del periodo son de indicativos 4A4 y 6E4 (4A4EGE, 6E4AV...), que cty.dat asigna a Revillagigedo pero que siguen el patrón de las estaciones de evento especial de México continental. La última actividad anunciada desde la isla es una visita breve de XE1B en octubre de 2025.",
+      "nivel_calculado": null,
+      "fuente": "https://dxnews.com/forum/forum/dxing/67999-socorro-island"
+    },
+    {
+      "prefijo": "3D2",
+      "nombre": "Fiji",
+      "dias": 65,
+      "indicativos": 7,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FS",
+      "nombre": "St. Martin",
+      "dias": 65,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HB0",
+      "nombre": "Liechtenstein",
+      "dias": 65,
+      "indicativos": 47,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "6Y",
+      "nombre": "Jamaica",
+      "dias": 66,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VP9",
+      "nombre": "Bermuda",
+      "dias": 68,
+      "indicativos": 22,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YJ",
+      "nombre": "Vanuatu",
+      "dias": 69,
+      "indicativos": 4,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5N",
+      "nombre": "Nigeria",
+      "dias": 72,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9M6",
+      "nombre": "East Malaysia",
+      "dias": 74,
+      "indicativos": 27,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "JW",
+      "nombre": "Svalbard",
+      "dias": 76,
+      "indicativos": 30,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HC8",
+      "nombre": "Galapagos Islands",
+      "dias": 78,
+      "indicativos": 15,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "E4",
+      "nombre": "Palestine",
+      "dias": 81,
+      "indicativos": 48,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PJ7",
+      "nombre": "Sint Maarten",
+      "dias": 81,
+      "indicativos": 25,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CE9",
+      "nombre": "Antarctica",
+      "dias": 83,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "J6",
+      "nombre": "St. Lucia",
+      "dias": 85,
+      "indicativos": 23,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OX",
+      "nombre": "Greenland",
+      "dias": 87,
+      "indicativos": 16,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "V5",
+      "nombre": "Namibia",
+      "dias": 87,
+      "indicativos": 33,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CP",
+      "nombre": "Bolivia",
+      "dias": 89,
+      "indicativos": 4,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FG",
+      "nombre": "Guadeloupe",
+      "dias": 90,
+      "indicativos": 12,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "Z8",
+      "nombre": "Republic of South Sudan",
+      "dias": 91,
+      "indicativos": 8,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5T",
+      "nombre": "Mauritania",
+      "dias": 92,
+      "indicativos": 38,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "J7",
+      "nombre": "Dominica",
+      "dias": 96,
+      "indicativos": 31,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FO",
+      "nombre": "French Polynesia",
+      "dias": 97,
+      "indicativos": 13,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "V2",
+      "nombre": "Antigua & Barbuda",
+      "dias": 98,
+      "indicativos": 32,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "XT",
+      "nombre": "Burkina Faso",
+      "dias": 99,
+      "indicativos": 11,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A9",
+      "nombre": "Bahrain",
+      "dias": 100,
+      "indicativos": 38,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PZ",
+      "nombre": "Suriname",
+      "dias": 100,
+      "indicativos": 8,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TI9",
+      "nombre": "Cocos Island",
+      "dias": 101,
+      "indicativos": 75,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VP8/h",
+      "nombre": "South Shetland Islands",
+      "dias": 102,
+      "indicativos": 8,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "JT",
+      "nombre": "Mongolia",
+      "dias": 105,
+      "indicativos": 42,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "C9",
+      "nombre": "Mozambique",
+      "dias": 110,
+      "indicativos": 35,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "V4",
+      "nombre": "St. Kitts & Nevis",
+      "dias": 110,
+      "indicativos": 37,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "3A",
+      "nombre": "Monaco",
+      "dias": 111,
+      "indicativos": 39,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YI",
+      "nombre": "Iraq",
+      "dias": 111,
+      "indicativos": 20,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "Z6",
+      "nombre": "Republic of Kosovo",
+      "dias": 113,
+      "indicativos": 27,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GJ",
+      "nombre": "Jersey",
+      "dias": 114,
+      "indicativos": 32,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PJ4",
+      "nombre": "Bonaire",
+      "dias": 114,
+      "indicativos": 64,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TR",
+      "nombre": "Gabon",
+      "dias": 119,
+      "indicativos": 40,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZD7",
+      "nombre": "St. Helena",
+      "dias": 124,
+      "indicativos": 26,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZB",
+      "nombre": "Gibraltar",
+      "dias": 125,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5H",
+      "nombre": "Tanzania",
+      "dias": 126,
+      "indicativos": 37,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "D4",
+      "nombre": "Cabo Verde",
+      "dias": 126,
+      "indicativos": 85,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "JY",
+      "nombre": "Jordan",
+      "dias": 127,
+      "indicativos": 3,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "7X",
+      "nombre": "Algeria",
+      "dias": 132,
+      "indicativos": 16,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "3B9",
+      "nombre": "Rodriguez Island",
+      "dias": 135,
+      "indicativos": 19,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PJ2",
+      "nombre": "Curacao",
+      "dias": 135,
+      "indicativos": 38,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HH",
+      "nombre": "Haiti",
+      "dias": 137,
+      "indicativos": 20,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HZ",
+      "nombre": "Saudi Arabia",
+      "dias": 137,
+      "indicativos": 33,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "P4",
+      "nombre": "Aruba",
+      "dias": 137,
+      "indicativos": 54,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ST",
+      "nombre": "Sudan",
+      "dias": 139,
+      "indicativos": 93,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TY",
+      "nombre": "Benin",
+      "dias": 139,
+      "indicativos": 33,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9Y",
+      "nombre": "Trinidad & Tobago",
+      "dias": 140,
+      "indicativos": 27,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YN",
+      "nombre": "Nicaragua",
+      "dias": 142,
+      "indicativos": 70,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YS",
+      "nombre": "El Salvador",
+      "dias": 145,
+      "indicativos": 41,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "8P",
+      "nombre": "Barbados",
+      "dias": 146,
+      "indicativos": 13,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "P5",
+      "nombre": "DPR of Korea",
+      "dias": 147,
+      "indicativos": 105,
+      "nivel": "muy raro",
+      "motivo": "No se conceden licencias de radioaficionado y solo ha habido muy pocas expediciones. Los avisos de la RBN (P5WX, P5KP, P9DWV...) son piratas o malas decodificaciones.",
+      "nivel_calculado": null,
+      "fuente": "https://en.wikipedia.org/wiki/Amateur_radio_operating_award"
+    },
+    {
+      "prefijo": "7Q",
+      "nombre": "Malawi",
+      "dias": 150,
+      "indicativos": 13,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TG",
+      "nombre": "Guatemala",
+      "dias": 155,
+      "indicativos": 36,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "4J",
+      "nombre": "Azerbaijan",
+      "dias": 157,
+      "indicativos": 27,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SU",
+      "nombre": "Egypt",
+      "dias": 158,
+      "indicativos": 80,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OD",
+      "nombre": "Lebanon",
+      "dias": 163,
+      "indicativos": 16,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EA9",
+      "nombre": "Ceuta & Melilla",
+      "dias": 167,
+      "indicativos": 50,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EL",
+      "nombre": "Liberia",
+      "dias": 168,
+      "indicativos": 90,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HP",
+      "nombre": "Panama",
+      "dias": 168,
+      "indicativos": 73,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FY",
+      "nombre": "French Guiana",
+      "dias": 172,
+      "indicativos": 17,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "S2",
+      "nombre": "Bangladesh",
+      "dias": 178,
+      "indicativos": 34,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TJ",
+      "nombre": "Cameroon",
+      "dias": 179,
+      "indicativos": 30,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZF",
+      "nombre": "Cayman Islands",
+      "dias": 183,
+      "indicativos": 58,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "J5",
+      "nombre": "Guinea-Bissau",
+      "dias": 184,
+      "indicativos": 79,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OA",
+      "nombre": "Peru",
+      "dias": 185,
+      "indicativos": 73,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "C3",
+      "nombre": "Andorra",
+      "dias": 187,
+      "indicativos": 46,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OH0",
+      "nombre": "Aland Islands",
+      "dias": 188,
+      "indicativos": 35,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VP2M",
+      "nombre": "Montserrat",
+      "dias": 188,
+      "indicativos": 14,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5R",
+      "nombre": "Madagascar",
+      "dias": 189,
+      "indicativos": 15,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EX",
+      "nombre": "Kyrgyzstan",
+      "dias": 190,
+      "indicativos": 24,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A5",
+      "nombre": "Bhutan",
+      "dias": 193,
+      "indicativos": 178,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FW",
+      "nombre": "Wallis & Futuna Islands",
+      "dias": 193,
+      "indicativos": 50,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "T8",
+      "nombre": "Palau",
+      "dias": 194,
+      "indicativos": 114,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YA",
+      "nombre": "Afghanistan",
+      "dias": 195,
+      "indicativos": 151,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "AP",
+      "nombre": "Pakistan",
+      "dias": 197,
+      "indicativos": 92,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A7",
+      "nombre": "Qatar",
+      "dias": 205,
+      "indicativos": 107,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TZ",
+      "nombre": "Mali",
+      "dias": 206,
+      "indicativos": 41,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "3W",
+      "nombre": "Vietnam",
+      "dias": 207,
+      "indicativos": 31,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KH0",
+      "nombre": "Mariana Islands",
+      "dias": 208,
+      "indicativos": 28,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9V",
+      "nombre": "Singapore",
+      "dias": 210,
+      "indicativos": 18,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A2",
+      "nombre": "Botswana",
+      "dias": 210,
+      "indicativos": 128,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FM",
+      "nombre": "Martinique",
+      "dias": 221,
+      "indicativos": 24,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5Z",
+      "nombre": "Kenya",
+      "dias": 222,
+      "indicativos": 21,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KP2",
+      "nombre": "US Virgin Islands",
+      "dias": 222,
+      "indicativos": 50,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VR",
+      "nombre": "Hong Kong",
+      "dias": 224,
+      "indicativos": 82,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YV",
+      "nombre": "Venezuela",
+      "dias": 227,
+      "indicativos": 81,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "LX",
+      "nombre": "Luxembourg",
+      "dias": 229,
+      "indicativos": 81,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FK",
+      "nombre": "New Caledonia",
+      "dias": 232,
+      "indicativos": 20,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TT",
+      "nombre": "Chad",
+      "dias": 232,
+      "indicativos": 230,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZP",
+      "nombre": "Paraguay",
+      "dias": 239,
+      "indicativos": 13,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HI",
+      "nombre": "Dominican Republic",
+      "dias": 240,
+      "indicativos": 90,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "C5",
+      "nombre": "The Gambia",
+      "dias": 246,
+      "indicativos": 62,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CT3",
+      "nombre": "Madeira Islands",
+      "dias": 246,
+      "indicativos": 170,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GU",
+      "nombre": "Guernsey",
+      "dias": 246,
+      "indicativos": 81,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9K",
+      "nombre": "Kuwait",
+      "dias": 247,
+      "indicativos": 20,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9M2",
+      "nombre": "West Malaysia",
+      "dias": 247,
+      "indicativos": 70,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "3V",
+      "nombre": "Tunisia",
+      "dias": 252,
+      "indicativos": 41,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CN",
+      "nombre": "Morocco",
+      "dias": 256,
+      "indicativos": 75,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UK",
+      "nombre": "Uzbekistan",
+      "dias": 257,
+      "indicativos": 54,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9J",
+      "nombre": "Zambia",
+      "dias": 259,
+      "indicativos": 34,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "S0",
+      "nombre": "Western Sahara",
+      "dias": 259,
+      "indicativos": 65,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "8R",
+      "nombre": "Guyana",
+      "dias": 261,
+      "indicativos": 11,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ET",
+      "nombre": "Ethiopia",
+      "dias": 268,
+      "indicativos": 66,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GD",
+      "nombre": "Isle of Man",
+      "dias": 271,
+      "indicativos": 103,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EK",
+      "nombre": "Armenia",
+      "dias": 276,
+      "indicativos": 146,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SV5",
+      "nombre": "Dodecanese",
+      "dias": 285,
+      "indicativos": 67,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "FR",
+      "nombre": "Reunion Island",
+      "dias": 291,
+      "indicativos": 37,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "D2",
+      "nombre": "Angola",
+      "dias": 293,
+      "indicativos": 100,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "3B8",
+      "nombre": "Mauritius",
+      "dias": 296,
+      "indicativos": 31,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "V8",
+      "nombre": "Brunei Darussalam",
+      "dias": 300,
+      "indicativos": 38,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TN",
+      "nombre": "Republic of the Congo",
+      "dias": 301,
+      "indicativos": 165,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HC",
+      "nombre": "Ecuador",
+      "dias": 302,
+      "indicativos": 62,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "5B",
+      "nombre": "Cyprus",
+      "dias": 305,
+      "indicativos": 208,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "V3",
+      "nombre": "Belize",
+      "dias": 305,
+      "indicativos": 121,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "T5",
+      "nombre": "Somalia",
+      "dias": 307,
+      "indicativos": 131,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "C6",
+      "nombre": "Bahamas",
+      "dias": 310,
+      "indicativos": 71,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "4S",
+      "nombre": "Sri Lanka",
+      "dias": 311,
+      "indicativos": 28,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SV9",
+      "nombre": "Crete",
+      "dias": 320,
+      "indicativos": 80,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TF",
+      "nombre": "Iceland",
+      "dias": 330,
+      "indicativos": 146,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A3",
+      "nombre": "Tonga",
+      "dias": 338,
+      "indicativos": 239,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "4L",
+      "nombre": "Georgia",
+      "dias": 340,
+      "indicativos": 51,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HK",
+      "nombre": "Colombia",
+      "dias": 342,
+      "indicativos": 134,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ER",
+      "nombre": "Moldova",
+      "dias": 343,
+      "indicativos": 176,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9H",
+      "nombre": "Malta",
+      "dias": 345,
+      "indicativos": 76,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZS",
+      "nombre": "South Africa",
+      "dias": 349,
+      "indicativos": 138,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "4O",
+      "nombre": "Montenegro",
+      "dias": 350,
+      "indicativos": 50,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CU",
+      "nombre": "Azores",
+      "dias": 350,
+      "indicativos": 90,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "BV",
+      "nombre": "Taiwan",
+      "dias": 353,
+      "indicativos": 103,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CX",
+      "nombre": "Uruguay",
+      "dias": 353,
+      "indicativos": 95,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "E5/s",
+      "nombre": "South Cook Islands",
+      "dias": 353,
+      "indicativos": 68,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TK",
+      "nombre": "Corsica",
+      "dias": 355,
+      "indicativos": 278,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KG4",
+      "nombre": "Guantanamo Bay",
+      "dias": 356,
+      "indicativos": 61,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "T7",
+      "nombre": "San Marino",
+      "dias": 356,
+      "indicativos": 89,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UA2",
+      "nombre": "Kaliningrad",
+      "dias": 356,
+      "indicativos": 184,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "DU",
+      "nombre": "Philippines",
+      "dias": 358,
+      "indicativos": 267,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ES",
+      "nombre": "Estonia",
+      "dias": 359,
+      "indicativos": 267,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZA",
+      "nombre": "Albania",
+      "dias": 359,
+      "indicativos": 83,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CM",
+      "nombre": "Cuba",
+      "dias": 360,
+      "indicativos": 182,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "T2",
+      "nombre": "Tuvalu",
+      "dias": 360,
+      "indicativos": 187,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "Z3",
+      "nombre": "North Macedonia",
+      "dias": 361,
+      "indicativos": 174,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A4",
+      "nombre": "Oman",
+      "dias": 362,
+      "indicativos": 272,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "A6",
+      "nombre": "United Arab Emirates",
+      "dias": 362,
+      "indicativos": 152,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KL",
+      "nombre": "Alaska",
+      "dias": 362,
+      "indicativos": 185,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TI",
+      "nombre": "Costa Rica",
+      "dias": 362,
+      "indicativos": 432,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KH6",
+      "nombre": "Hawaii",
+      "dias": 363,
+      "indicativos": 221,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "4X",
+      "nombre": "Israel",
+      "dias": 364,
+      "indicativos": 204,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CE",
+      "nombre": "Chile",
+      "dias": 364,
+      "indicativos": 273,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "9A",
+      "nombre": "Croatia",
+      "dias": 365,
+      "indicativos": 985,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "BY",
+      "nombre": "China",
+      "dias": 365,
+      "indicativos": 1936,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "CT",
+      "nombre": "Portugal",
+      "dias": 365,
+      "indicativos": 505,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "DL",
+      "nombre": "Fed. Rep. of Germany",
+      "dias": 365,
+      "indicativos": 9642,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "E7",
+      "nombre": "Bosnia-Herzegovina",
+      "dias": 365,
+      "indicativos": 354,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EA",
+      "nombre": "Spain",
+      "dias": 365,
+      "indicativos": 3309,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EA6",
+      "nombre": "Balearic Islands",
+      "dias": 365,
+      "indicativos": 191,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EA8",
+      "nombre": "Canary Islands",
+      "dias": 365,
+      "indicativos": 330,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EI",
+      "nombre": "Ireland",
+      "dias": 365,
+      "indicativos": 533,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "EU",
+      "nombre": "Belarus",
+      "dias": 365,
+      "indicativos": 530,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "F",
+      "nombre": "France",
+      "dias": 365,
+      "indicativos": 5109,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "G",
+      "nombre": "England",
+      "dias": 365,
+      "indicativos": 6745,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GI",
+      "nombre": "Northern Ireland",
+      "dias": 365,
+      "indicativos": 236,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GM",
+      "nombre": "Scotland",
+      "dias": 365,
+      "indicativos": 708,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "GW",
+      "nombre": "Wales",
+      "dias": 365,
+      "indicativos": 391,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HA",
+      "nombre": "Hungary",
+      "dias": 365,
+      "indicativos": 1819,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HB",
+      "nombre": "Switzerland",
+      "dias": 365,
+      "indicativos": 1215,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HL",
+      "nombre": "Republic of Korea",
+      "dias": 365,
+      "indicativos": 368,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "HS",
+      "nombre": "Thailand",
+      "dias": 365,
+      "indicativos": 263,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "I",
+      "nombre": "Italy",
+      "dias": 365,
+      "indicativos": 8448,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "IS",
+      "nombre": "Sardinia",
+      "dias": 365,
+      "indicativos": 239,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "JA",
+      "nombre": "Japan",
+      "dias": 365,
+      "indicativos": 6723,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "K",
+      "nombre": "United States",
+      "dias": 365,
+      "indicativos": 34183,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "KP4",
+      "nombre": "Puerto Rico",
+      "dias": 365,
+      "indicativos": 330,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "LA",
+      "nombre": "Norway",
+      "dias": 365,
+      "indicativos": 796,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "LU",
+      "nombre": "Argentina",
+      "dias": 365,
+      "indicativos": 713,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "LY",
+      "nombre": "Lithuania",
+      "dias": 365,
+      "indicativos": 385,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "LZ",
+      "nombre": "Bulgaria",
+      "dias": 365,
+      "indicativos": 874,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OE",
+      "nombre": "Austria",
+      "dias": 365,
+      "indicativos": 1139,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OH",
+      "nombre": "Finland",
+      "dias": 365,
+      "indicativos": 1274,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OK",
+      "nombre": "Czech Republic",
+      "dias": 365,
+      "indicativos": 2008,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OM",
+      "nombre": "Slovak Republic",
+      "dias": 365,
+      "indicativos": 793,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ON",
+      "nombre": "Belgium",
+      "dias": 365,
+      "indicativos": 1362,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OY",
+      "nombre": "Faroe Islands",
+      "dias": 365,
+      "indicativos": 28,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "OZ",
+      "nombre": "Denmark",
+      "dias": 365,
+      "indicativos": 710,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PA",
+      "nombre": "Netherlands",
+      "dias": 365,
+      "indicativos": 2002,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "PY",
+      "nombre": "Brazil",
+      "dias": 365,
+      "indicativos": 1491,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "S5",
+      "nombre": "Slovenia",
+      "dias": 365,
+      "indicativos": 1137,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SM",
+      "nombre": "Sweden",
+      "dias": 365,
+      "indicativos": 2220,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SP",
+      "nombre": "Poland",
+      "dias": 365,
+      "indicativos": 3178,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "SV",
+      "nombre": "Greece",
+      "dias": 365,
+      "indicativos": 742,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "TA",
+      "nombre": "Asiatic Turkey",
+      "dias": 365,
+      "indicativos": 740,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UA",
+      "nombre": "European Russia",
+      "dias": 365,
+      "indicativos": 8081,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UA9",
+      "nombre": "Asiatic Russia",
+      "dias": 365,
+      "indicativos": 2198,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UN",
+      "nombre": "Kazakhstan",
+      "dias": 365,
+      "indicativos": 326,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "UR",
+      "nombre": "Ukraine",
+      "dias": 365,
+      "indicativos": 1843,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VE",
+      "nombre": "Canada",
+      "dias": 365,
+      "indicativos": 2726,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VK",
+      "nombre": "Australia",
+      "dias": 365,
+      "indicativos": 732,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "VU",
+      "nombre": "India",
+      "dias": 365,
+      "indicativos": 437,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "XE",
+      "nombre": "Mexico",
+      "dias": 365,
+      "indicativos": 206,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YB",
+      "nombre": "Indonesia",
+      "dias": 365,
+      "indicativos": 633,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YL",
+      "nombre": "Latvia",
+      "dias": 365,
+      "indicativos": 260,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YO",
+      "nombre": "Romania",
+      "dias": 365,
+      "indicativos": 937,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "YU",
+      "nombre": "Serbia",
+      "dias": 365,
+      "indicativos": 1098,
+      "nivel": null,
+      "motivo": null
+    },
+    {
+      "prefijo": "ZL",
+      "nombre": "New Zealand",
+      "dias": 365,
+      "indicativos": 261,
+      "nivel": null,
+      "motivo": null
+    }
+  ]
+}

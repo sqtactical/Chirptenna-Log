@@ -1,0 +1,19 @@
+# Datos descargados de la RBN (varios GB) y tablas externas
+herramientas/rareza/cache-rbn/
+cty.dat
+
+# Node
+node_modules/
+
+# Compilaciones (Tauri y web)
+dist/
+target/
+src-tauri/target/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
