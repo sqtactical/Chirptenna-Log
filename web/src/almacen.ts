@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tres almacenes: config (perfil y preferencias), logs y qsos (con índice por log).
-// Cada QSO se guarda en cuanto se pulsa Enter. Borrar es lógico (campo borrado) para poder deshacer.
+// Cada QSO se guarda en cuanto se pulsa Enter. Borrar un QSO es lógico (campo borrado) para poder deshacer;
+// eliminar un concurso entero (borrarLog) es definitivo y se confirma antes.
 
 import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 
@@ -54,6 +55,19 @@ export async function leerLog(id: string): Promise<Log | undefined> {
 }
 export async function guardarLog(log: Log): Promise<void> {
   await peticion((await almacen('logs', 'readwrite')).put(log));
+}
+
+/** Borra para siempre un log y todos sus QSOs, en una sola transacción. Devuelve cuántos QSOs se han borrado. */
+export async function borrarLog(id: string): Promise<number> {
+  const tx = (await abrir()).transaction(['logs', 'qsos', 'config'], 'readwrite');
+  let n = 0;
+  tx.objectStore('logs').delete(id);
+  const cursor = tx.objectStore('qsos').index('logId').openCursor(IDBKeyRange.only(id));
+  cursor.onsuccess = () => { const c = cursor.result; if (c) { c.delete(); n++; c.continue(); } };
+  const ultimo = tx.objectStore('config').get('ultimoLog');
+  ultimo.onsuccess = () => { if (ultimo.result?.valor === id) tx.objectStore('config').delete('ultimoLog'); };
+  await new Promise<void>((ok, mal) => { tx.oncomplete = () => ok(); tx.onerror = () => mal(tx.error); tx.onabort = () => mal(tx.error); });
+  return n;
 }
 
 export async function qsosDeLog(logId: string): Promise<Qso[]> {

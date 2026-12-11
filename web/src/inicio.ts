@@ -6,6 +6,7 @@ import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 import { nombreModo } from '../../nucleo/src/bandas.ts';
 import { listarLogs, guardarLog, leerUltimoLog, qsosDeLog, contarSinExportar } from './almacen.ts';
 import { h, uuid, icono } from './ui.ts';
+import { botonEliminar } from './borrar.ts';
 
 /** El logbook diario es único: se crea la primera vez. */
 export async function logDiario(perfil: Perfil): Promise<Log> {
@@ -90,7 +91,8 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
           h('span', { class: 'botones' },
             h('a', { class: 'boton principal', href: '#/log/' + l.id }, 'Abrir'),
             h('a', { class: 'boton', href: '#/exportar/' + l.id }, 'Exportar'),
-            h('a', { class: 'boton', href: '#/evento/' + l.id }, 'Configurar'))))
+            h('a', { class: 'boton', href: '#/evento/' + l.id }, 'Configurar')),
+          botonEliminar(l, perfil, () => window.dispatchEvent(new HashChangeEvent('hashchange')), 'Eliminar')))
         : h('div', { class: 'fila-evento suave' }, 'Aún no tienes ninguno. Crea uno con «Nuevo concurso / activación».')),
 
     h('p', { class: 'pie suave' }, 'Chirptenna Log 0.1-beta (web) · ',
