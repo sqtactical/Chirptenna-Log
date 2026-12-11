@@ -96,6 +96,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
         : h('div', { class: 'fila-evento suave' }, 'Aún no tienes ninguno. Crea uno con «Nuevo concurso / activación».')),
 
     h('p', { class: 'pie suave' }, 'Chirptenna Log 0.1-beta (web) · ',
-      h('a', { href: 'https://github.com/sqtactical/Chirptenna-Log', rel: 'noopener' }, 'Código (AGPL v3)'), ' · ', h('a', { href: 'datos/cty-LICENCIA.txt' }, 'cty.csv de AD1C (MIT)')),
+      h('a', { href: 'https://github.com/sqtactical/Chirptenna-Log', rel: 'noopener' }, 'Código (AGPL v3)'), ' · ', h('a', { href: 'datos/cty-LICENCIA.txt' }, 'cty.csv de AD1C (MIT)'), ' · Letras Inter, Space Grotesk y JetBrains Mono (',
+      h('a', { href: 'fuentes/OFL-Inter.txt' }, 'OFL'), ')'),
   );
 }

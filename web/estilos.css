@@ -1,6 +1,11 @@
 /* Chirptenna Log web — estilos y temas claro, oscuro y noche.
    Copyright (C) 2026 Chirptenna — SPDX-License-Identifier: AGPL-3.0-or-later
-   Colores y medidas del prototipo de escritorio. Sin fuentes externas: la app funciona sin conexión. */
+   Colores y medidas del prototipo de escritorio. Las fuentes van dentro (web/fuentes, OFL 1.1):
+   no se pide nada a Google y la app funciona sin conexión. Son variables: un archivo cubre todos los grosores. */
+
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fuentes/inter-latin.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url(fuentes/space-grotesk-latin.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fuentes/jetbrains-mono-latin.woff2) format("woff2"); }
 
 :root {
   --fondo: #F4F6F8; --superficie: #FFFFFF; --superficie-2: #EEF1F4; --campo: #FFFFFF;

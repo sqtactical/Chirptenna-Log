@@ -19,6 +19,14 @@ Las reglas de `datos/especiales.json` siguen estas fuentes, citadas en el propio
 - Reino Unido: [Wikipedia, Call signs in the United Kingdom](https://en.wikipedia.org/wiki/Call_signs_in_the_United_Kingdom).
 - Estados Unidos: [ARRL, Special Event Call Signs](https://www.arrl.org/special-event-call-signs).
 
+## Tipos de letra
+
+La versión web incluye en [`web/fuentes/`](web/fuentes/) la parte latina de tres tipos de letra con licencia [SIL Open Font License 1.1](https://openfontlicense.org/), descargados de Google Fonts sin modificar. Cada uno lleva su licencia al lado:
+
+- [Inter](https://github.com/rsms/inter), © The Inter Project Authors ([`OFL-Inter.txt`](web/fuentes/OFL-Inter.txt)).
+- [Space Grotesk](https://github.com/floriankarsten/space-grotesk), © The Space Grotesk Project Authors ([`OFL-SpaceGrotesk.txt`](web/fuentes/OFL-SpaceGrotesk.txt)).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), © The JetBrains Mono Project Authors ([`OFL-JetBrainsMono.txt`](web/fuentes/OFL-JetBrainsMono.txt)).
+
 ## Formatos
 
 - [ADIF 3.1.8](https://adif.org/318/ADIF_318.htm), especificación pública del ADIF Development Group.

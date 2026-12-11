@@ -55,6 +55,9 @@ archivos.push(copiar(path.join(RAIZ, 'datos', 'especiales.json'), 'datos/especia
 archivos.push(copiar(path.join(RAIZ, 'herramientas', 'rareza', 'rareza.json'), 'datos/rareza.json'));
 
 // Marca
+// Tipos de letra del prototipo (Google Fonts, latín, OFL 1.1): van dentro para funcionar sin conexión.
+for (const f of fs.readdirSync(path.join(WEB, 'fuentes'))) archivos.push(copiar(path.join(WEB, 'fuentes', f), 'fuentes/' + f));
+
 const MARCA = path.join(RAIZ, 'marca');
 for (const f of ['logo-chirptenna-log-pequeno.svg', 'logo-chirptenna-log-pequeno-noche.svg']) archivos.push(copiar(path.join(MARCA, f), 'marca/' + f));
 archivos.push(copiar(path.join(MARCA, 'favicon.ico'), 'favicon.ico'));
