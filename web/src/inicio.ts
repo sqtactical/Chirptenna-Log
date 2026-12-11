@@ -8,6 +8,7 @@ import { VERSION } from '../../nucleo/src/version.ts';
 import { listarLogs, guardarLog, leerUltimoLog, qsosDeLog, contarSinExportar } from './almacen.ts';
 import { h, uuid, icono } from './ui.ts';
 import { botonEliminar } from './borrar.ts';
+import { estadoCopia, permitirCarpeta } from './copia-auto.ts';
 
 /** El logbook diario es único: se crea la primera vez. */
 export async function logDiario(perfil: Perfil): Promise<Log> {
@@ -39,6 +40,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
   for (const l of logs) qsosPorLog.set(l.id, (await qsosDeLog(l.id)).filter((q) => !q.borrado));
   const de = (l?: Log) => (l ? qsosPorLog.get(l.id) ?? [] : []);
   const sinExportar = await contarSinExportar();
+  const copia = await estadoCopia();
 
   const abrirDiario = async () => { location.hash = '#/log/' + (await logDiario(perfil)).id; };
   const qd = de(diario);
@@ -62,8 +64,12 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
         h('p', {}, '¿Qué quieres hacer hoy? El logbook diario es uno solo; cada concurso o activación tiene su propio log.')),
       h('a', { class: 'boton', href: '#/arranque' }, icono('usuario'), 'Cambiar datos del operador')),
 
-    sinExportar >= 50 && h('div', { class: 'mensaje aviso', role: 'status' },
-      `⚠ Llevas ${sinExportar} QSOs sin exportar. En la versión web los datos viven en este navegador: si se borran sus datos, se pierden. Exporta un ADIF de vez en cuando.`),
+    copia.estado === 'sin-permiso' && h('div', { class: 'mensaje aviso con-accion', role: 'status' },
+      `⚠ La copia automática necesita permiso otra vez para guardar en «${copia.carpeta}».`,
+      h('button', { type: 'button', class: 'derecha principal', onclick: async () => { await permitirCarpeta(); window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Permitir')),
+    copia.estado !== 'activa' && sinExportar >= 50 && h('div', { class: 'mensaje aviso con-accion', role: 'status' },
+      `⚠ Llevas ${sinExportar} QSOs sin copia de seguridad. En la versión web los datos viven en este navegador: si se borran sus datos, se pierden.`,
+      h('a', { class: 'boton derecha', href: '#/copias' }, 'Hacer una copia')),
 
     h('div', { class: 'tarjetas-inicio' },
       h('button', { type: 'button', class: 'tarjeta-inicio', onclick: abrirDiario },
@@ -80,6 +86,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
 
     h('nav', { class: 'mas-opciones', 'aria-label': 'Más opciones' },
       h('a', { class: 'boton', href: '#/limpio' }, icono('lapiz'), 'Pasar a limpio un log en papel'),
+      h('a', { class: 'boton', href: '#/copias' }, icono(copia.estado === 'activa' ? 'ok' : 'aviso'), copia.estado === 'activa' ? 'Copias de seguridad: automáticas' : 'Copias de seguridad'),
       diario && h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), 'Importar o exportar el diario')),
 
     h('section', { class: 'lista-eventos', 'aria-labelledby': 'h-eventos' },

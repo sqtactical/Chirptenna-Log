@@ -343,7 +343,7 @@ Cada QSO se guarda en cuanto se pulsa Enter; no hay botón de guardar el log. Ca
 - **Copia automática**: cada 50 QSOs (configurable: 25, 50 o solo al cerrar) y al cerrar el programa o un concurso.
 - **Cuántas se guardan**: las últimas 10 (configurable: 5, 10 o 30), en una carpeta `copias` junto a los datos.
 - **Antes de importar** se hace siempre una copia.
-- **Versión web**: los datos viven en el navegador y se pierden si se borran sus datos. El programa avisa al llevar 50 QSOs sin exportar y ofrece descargar una copia.
+- **Versión web**: los datos viven en el navegador y se pierden si se borran sus datos. La pantalla «Copias de seguridad» descarga una copia completa (JSON con perfil, logs y su configuración, y QSOs, también los borrados) y la restaura añadiendo lo que falta o sustituyéndolo todo. En Chrome y Edge de escritorio, la copia se escribe sola en una carpeta elegida por el usuario (un archivo por día, los 30 últimos) unos segundos después de cada cambio y al salir; si esa carpeta es de Google Drive, OneDrive o Dropbox, sube a la nube. El programa avisa al llevar 50 QSOs sin exportar ni copia.
 
 Privacidad: no hay cuentas, telemetría ni servidor propio. Los datos salen del equipo solo cuando el usuario exporta un archivo o pulsa QRZ, que abre la ficha pública en su navegador. Nombre y correo del operador solo aparecen en un Cabrillo si el usuario los escribe.
 
@@ -353,11 +353,18 @@ El botón QRZ abre `https://www.qrz.com/db/<indicativo base>` en el navegador de
 
 Integraciones para después de la v0.1, en el orden en que más ahorran trabajo:
 
-1. Rellenar nombre y locator desde QRZ (necesita suscripción XML del usuario).
-2. Subir QSOs a LoTW, Club Log y eQSL.
-3. Recibir QSOs de WSJT-X y JTDX en directo por UDP.
-4. Control CAT de la radio para leer frecuencia y modo.
-5. DX Cluster.
+1. Subir QSOs a LoTW y a QRZ Logbook (solo en escritorio, ver abajo).
+2. Rellenar nombre y locator desde QRZ (necesita suscripción XML del usuario).
+3. Subir QSOs a Club Log y eQSL.
+4. Recibir QSOs de WSJT-X y JTDX en directo por UDP.
+5. Control CAT de la radio para leer frecuencia y modo.
+6. DX Cluster.
+
+**LoTW y QRZ, en la versión de escritorio.** No se hacen desde la web: LoTW exige firmar con el certificado del usuario, y el navegador bloquea las llamadas a la API de QRZ desde otra web (habría que pasar la clave por un servidor intermedio).
+
+- **LoTW**: un botón «Subir a LoTW» exporta el ADIF de lo pendiente y llama a TQSL (`tqsl -d -u -x -a compliant`, con la ubicación de estación elegida), que firma con el certificado del usuario y sube. Chirptenna Log no toca el certificado ni la contraseña. Los QSOs subidos se marcan para no repetirlos. Después, bajar las confirmaciones de LoTW para marcar los QSOs confirmados.
+- **QRZ Logbook**: el usuario pega la clave de su logbook (Settings del logbook en qrz.com), que se guarda en el almacén seguro del sistema. Subida al guardar cada QSO o con un botón, con `ACTION=INSERT`; los rechazados por duplicado se marcan como ya subidos. Hay que comprobar en QRZ si la API del logbook requiere suscripción.
+- En los dos casos, cada QSO guarda si se ha subido y cuándo, y la exportación ADIF lleva `LOTW_QSL_SENT` y `QRZCOM_QSO_UPLOAD_STATUS`.
 
 ## Plan de versiones
 
@@ -366,7 +373,7 @@ El orden va de dentro afuera: primero el núcleo que escribe archivos correctos,
 1. **0.1-alfa, núcleo.** Modelo de datos, DXCC, repetidos, conversión de horas, exportar ADIF, Cabrillo y CSV, importar ADIF. Se cierra cuando los tests pasan y un ADIF exportado se importa sin errores en TQSL (LoTW) y en otro logger.
 2. **0.1-beta, web en github.io.** Primer arranque, inicio, diario, concurso, registro, importar y exportar, con los tres temas y sin conexión. Después, buscar y editar, resumen y pasar a limpio. Se cierra tras usarla en una activación real y enviar su Cabrillo sin que el corrector lo rechace. La versión de escritorio (Tauri) envuelve la misma web.
 3. **0.1, versión pública.** Escritorio instalada y portable, móvil, preferencias e idiomas. Publicación en GitHub con código AGPL v3 y binarios.
-4. **0.2, integraciones.** Las de la sección anterior, empezando por QRZ XML y LoTW.
+4. **0.2, integraciones.** Las de la sección anterior, empezando por subir a LoTW y a QRZ Logbook desde la versión de escritorio.
 
 ## Preguntas abiertas
 

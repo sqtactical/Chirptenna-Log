@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Rutas (en el hash, para que funcione en GitHub Pages sin servidor):
-//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>]
+//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>] · #/copias
 
 import { leerPerfil, leerLog } from './almacen.ts';
 import { VERSION } from '../../nucleo/src/version.ts';
@@ -15,6 +15,8 @@ import { pantallaRegistro } from './registro.ts';
 import { pantallaExportar } from './exportar.ts';
 import { pantallaResumen } from './resumen.ts';
 import { pantallaLimpio } from './limpio.ts';
+import { pantallaCopias } from './copias.ts';
+import { iniciarCopiaAutomatica } from './copia-auto.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
 let limpiar: (() => void) | undefined;
@@ -27,6 +29,8 @@ async function mostrar(): Promise<void> {
   const estacion = document.getElementById('estacion') as HTMLElement;
   estacion.textContent = perfil?.indicativo ?? '';
   try {
+    // Copias va antes del perfil: en un navegador nuevo se puede restaurar sin pasar por el arranque.
+    if (ruta[0] === 'copias') { poner(raiz, await pantallaCopias()); return; }
     if (!perfil || ruta[0] === 'arranque') { poner(raiz, await pantallaArranque(perfil)); return; }
     if (ruta[0] === 'evento') { poner(raiz, await pantallaEvento(perfil, ruta[1] === 'nuevo' ? undefined : ruta[1])); return; }
     if (ruta[0] === 'limpio') { poner(raiz, await pantallaLimpio(perfil, ruta[1])); return; }
@@ -80,6 +84,7 @@ document.addEventListener('keydown', (e) => {
 ponerTema(document.documentElement.dataset.tema ?? 'auto');
 
 window.addEventListener('hashchange', () => { void mostrar(); });
+iniciarCopiaAutomatica();
 void mostrar();
 
 // Sin conexión: el service worker guarda la app en la caché.

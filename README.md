@@ -15,7 +15,7 @@
 
 Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funciona en el navegador, sin cuenta y sin conexión, y exporta ADIF, Cabrillo y CSV para LoTW, QRZ, Club Log o el corrector del concurso.
 
-> **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: exporta un ADIF de vez en cuando como copia. Las versiones de escritorio (instalada y `.exe` portable) llegarán después, sobre la misma base. Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
+> **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: activa la copia automática en una carpeta o descarga una copia completa de vez en cuando. Las versiones de escritorio (instalada y `.exe` portable) llegarán después, sobre la misma base. Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
 
 ## Qué hace
 
@@ -45,6 +45,10 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 - La hora apuntada en hora local (península o Canarias, con el horario de verano) o en UTC. Si la hora baja, se entiende que pasó la medianoche.
 - Cada línea enseña al momento la hora UTC con la que se guardará, el país o qué le falta, y si es repetida. Se puede pegar desde Excel o LibreOffice, y el borrador se guarda hasta terminar.
 - Va al diario o a cualquier concurso; en concursos con número de serie, los que falten se numeran solos.
+
+**Copias de seguridad**
+- Copia completa en un archivo: perfil, diario, concursos con toda su configuración y QSOs. Se restaura añadiendo lo que falta o sustituyéndolo todo, también en un navegador nuevo.
+- Copia automática en una carpeta (Chrome y Edge de ordenador): se guarda sola unos segundos después de cada cambio, un archivo por día y los 30 últimos. Si la carpeta es de Google Drive, OneDrive o Dropbox, queda en la nube.
 
 **Buscar, editar y borrar**
 - Búsqueda en todo el log por indicativo, país, banda, modo, intercambio o nota.
@@ -79,8 +83,9 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 
 Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servidor, ni cuenta, ni nada que se suba. Por eso:
 
-- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Exporta un ADIF de vez en cuando; la app avisa cuando hay 50 QSOs o más sin exportar.
-- Para pasar el log a otro ordenador o navegador, exporta un ADIF en uno e impórtalo en el otro.
+- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Activa la copia automática en **Copias de seguridad**, o descarga una copia completa de vez en cuando; la app avisa cuando hay 50 QSOs o más sin copia.
+- Para pasar todo a otro ordenador o navegador, descarga la copia completa en uno y restáurala en el otro (en un navegador nuevo, desde el enlace de la pantalla de bienvenida).
+- Para LoTW, QRZ o Club Log, exporta un ADIF y súbelo (a LoTW, con TQSL). La subida directa llegará con la versión de escritorio.
 - Eliminar un concurso es definitivo. Borrar un QSO suelto se puede deshacer.
 
 ## Qué falta
@@ -90,7 +95,7 @@ Para cerrar la v0.1, según la [especificación](docs/especificacion.md):
 - Versiones de escritorio con Tauri: instalada (`.msi`) y `.exe` portable, guardando en SQLite.
 - Probarlo en una activación real.
 
-Fuera de la v0.1 quedan, entre otras cosas, el multioperador, la subida a LoTW, eQSL, Club Log o QRZ, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
+Después de la v0.1, en la versión de escritorio, llegarán la subida a LoTW (a través de TQSL) y a QRZ Logbook. Fuera de la v0.1 quedan también el multioperador, eQSL, Club Log, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
 
 ## Contenido del repositorio
 

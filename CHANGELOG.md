@@ -17,12 +17,16 @@ Para publicar una versión:
 
 - **Pasar a limpio un log en papel** (`#/limpio`): hoja con hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas; hora local o UTC; cada línea enseña la hora UTC, el país o el error; se puede pegar desde una hoja de cálculo y guarda el borrador. Se abre desde el inicio y desde el pie de cada log.
 - **Resumen y cierre del concurso** (`#/resumen/<id>`): QSOs válidos, repetidos, estaciones, países, tiempo en el aire y mejor hora; QSOs válidos por banda y familia de modo; ritmo por hora; países con más QSOs; avisos de QSOs sin intercambio o fuera de bandas o fechas; exportar y cerrar o volver a abrir el log.
+- **Copias de seguridad** (`#/copias`): copia completa en JSON (perfil, logs con su configuración y QSOs, también los borrados), restaurar añadiendo lo que falta o sustituyéndolo todo, y copia automática en una carpeta en Chrome y Edge de escritorio (un archivo por día, los 30 últimos, unos segundos después de cada cambio). Se puede restaurar desde la bienvenida de un navegador nuevo. El inicio avisa si la carpeta necesita permiso otra vez.
+- Núcleo: `copia.ts` (`crearCopia`, `leerCopia`, `planRestaurar`), con el diario único respetado al restaurar.
 - Núcleo: `resumirLog` y `tipoDeModo` en `resumen.ts`, y `leerBandaPapel` para escribir la banda como «40m», «40» o una frecuencia.
 
 ### Cambiado
 
 - Pasar a limpio en el núcleo guarda el modo como en ADIF (FT4 → MFSK/FT4), la frecuencia si se apuntó, y el RST habitual de cada modo; avisa de indicativos y bandas mal escritos, y una banda mal escrita no se hereda.
 - «Cerrar log» del pie del concurso pasa a ser «Resumen y cierre…».
+- El aviso de «QSOs sin exportar» cuenta también las copias de seguridad y lleva a la pantalla de copias; no sale si la copia automática está activa.
+- La especificación sitúa la subida a LoTW (con TQSL) y a QRZ Logbook en la versión de escritorio.
 - En el registro, la fecha sale ya rellena con la de hoy (UTC) y avanza sola a medianoche; si se pone otra a mano se mantiene hasta vaciarla. La hora vacía enseña en gris la hora UTC con la que se guardará.
 
 ### Corregido

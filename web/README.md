@@ -45,6 +45,8 @@ Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica con
 | `src/mapa.ts` | Contorno de los continentes para el mapa (equirrectangular, 360 × 140) |
 | `src/limpio.ts` | Pasar a limpio un log en papel: hoja, conversión en vivo, pegar desde hoja de cálculo y borrador |
 | `src/resumen.ts` | Resumen y cierre de un concurso |
+| `src/copias.ts` | Pantalla de copias de seguridad: copia completa, copia automática y restaurar |
+| `src/copia-auto.ts` | Copia completa y copia automática en una carpeta (API de acceso a archivos) |
 | `src/borrar.ts` | Botón para eliminar un concurso, con confirmación y ADIF de copia |
 | `src/exportar.ts` | Exportar ADIF, ADX, Cabrillo y CSV con vista previa y comprobaciones; importar ADIF |
 | `src/almacen.ts` | IndexedDB: perfil, logs y QSOs |
@@ -60,6 +62,7 @@ Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica con
 | `#/evento/nuevo` · `#/evento/<id>` | Crear o configurar un concurso |
 | `#/log/<id>` | Registro de QSOs (diario o concurso) |
 | `#/exportar/<id>` | Importar y exportar |
+| `#/copias` | Copias de seguridad (se abre también sin perfil, para restaurar en un navegador nuevo) |
 | `#/resumen/<id>` | Resumen y cierre de un concurso |
 | `#/limpio` · `#/limpio/<id>` | Pasar a limpio un log en papel (al diario o al log indicado) |
 
@@ -69,7 +72,7 @@ Base de datos IndexedDB `chirptenna-log`, versión 1, con tres almacenes:
 
 | Almacén | Clave | Qué guarda |
 | --- | --- | --- |
-| `config` | `clave` | Perfil del operador, último log abierto y fecha de la última exportación |
+| `config` | `clave` | Perfil del operador, último log abierto, fechas de la última exportación y la última copia, y la carpeta de la copia automática |
 | `logs` | `id` | Diario y concursos |
 | `qsos` | `id`, índice `logId` | QSOs. Borrar uno solo lo marca (`borrado`), para poder deshacer |
 

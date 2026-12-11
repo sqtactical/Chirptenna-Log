@@ -546,3 +546,7 @@ table.tabla-resumen tfoot th, table.tabla-resumen tfoot td { border-top: 2px sol
 .botones-cierre { display: flex; gap: 10px; flex-wrap: wrap; }
 .barras-resumen + .ejes-barras { gap: 2px; font-size: 10px; }
 .cifra small { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; }
+
+/* ---------- copias de seguridad ---------- */
+.acciones.izquierda { justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
+.mensaje.con-accion .boton.derecha { margin-left: auto; min-height: 34px; font-size: 13px; }

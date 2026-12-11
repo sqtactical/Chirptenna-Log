@@ -39,6 +39,7 @@ export async function pantallaArranque(actual?: Perfil): Promise<HTMLElement> {
     campo('Idioma', idioma, 'De momento solo está en español.'),
     error,
     h('div', { class: 'acciones' }, actual && h('a', { href: '#/' }, 'Cancelar'), h('button', { type: 'submit', class: 'principal' }, actual ? 'Guardar' : 'Empezar')),
+    !actual && h('p', { class: 'suave nota' }, '¿Ya usabas Chirptenna Log en otro navegador? ', h('a', { href: '#/copias' }, 'Restaura una copia de seguridad'), '.'),
   );
   queueMicrotask(() => ind.focus());
   return form;
