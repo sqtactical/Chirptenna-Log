@@ -86,6 +86,22 @@ test('importar ADIF de otro programa: correcciones, ya estaban y errores', () =>
   assert.deepEqual(a.otrasEstaciones, ['EA5YYY']);
 });
 
+test('voz digital: submodos de ADIF y P25/NXDN en campo propio', () => {
+  const dv = [
+    qso({ indicativo: 'EA5AAA', inicioUtc: '2026-09-12T10:00:00Z', banda: '70cm', modo: 'DIGITALVOICE', submodo: 'DMR' }),
+    qso({ indicativo: 'EA5BBB', inicioUtc: '2026-09-12T10:05:00Z', banda: '70cm', modo: 'DIGITALVOICE', submodo: 'P25' }),
+  ];
+  const adi = exportarAdi(logConcurso, perfil, dv, AHORA);
+  assert.match(adi, /<MODE:12>DIGITALVOICE <SUBMODE:3>DMR/);
+  assert.match(adi, /<MODE:12>DIGITALVOICE <RST_SENT/);
+  assert.match(adi, /<APP_CHIRPTENNA_SUBMODE:3>P25/);
+  assert.ok(!adi.includes('<SUBMODE:3>P25'), 'P25 no es un submodo de ADIF 3.1.8');
+  const vuelta = leerAdif(adi).registros.map((r) => registroAQso(r, 'x').qso!);
+  assert.deepEqual(vuelta.map((q) => q.submodo), ['DMR', 'P25']);
+  assert.equal(vuelta[1].camposExtra?.APP_CHIRPTENNA_SUBMODE, undefined);
+  assert.ok(exportarCabrillo(logConcurso, perfil, dv).includes('QSO:   432 PH 2026-09-12 1000'));
+});
+
 test('importar: país calculado si falta DXCC', () => {
   const r = registroAQso({ CALL: 'EA5XXX/8', QSO_DATE: '20260912', TIME_ON: '1000', BAND: '40m', MODE: 'SSB' }, 'x', tablaCsv(), especiales());
   assert.equal(r.qso?.dxcc, 29);

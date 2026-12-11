@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Log, Perfil, Qso } from './tipos.ts';
-import { bandaDeFrecuencia, normalizarModo } from './bandas.ts';
+import { bandaDeFrecuencia, normalizarModo, SUBMODOS_VOZ_ADIF } from './bandas.ts';
 import { resolverDxcc, type TablaCty, type DatosEspeciales } from './indicativos.ts';
 import { fechaValida } from './horas.ts';
 import { VERSION, PROGRAMA } from './version.ts';
@@ -50,7 +50,10 @@ function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
   add('BAND', q.banda.toLowerCase());
   if (q.frecuenciaMhz !== undefined) add('FREQ', formatoFrecuencia(q.frecuenciaMhz));
   add('MODE', q.modo.toUpperCase());
-  add('SUBMODE', q.submodo?.toUpperCase());
+  const submodo = q.submodo?.toUpperCase();
+  // P25 y NXDN no son submodos de ADIF 3.1.8: salen como DIGITALVOICE y el nombre va en un campo propio.
+  const submodoPropio = submodo && q.modo.toUpperCase() === 'DIGITALVOICE' && !SUBMODOS_VOZ_ADIF.has(submodo);
+  if (!submodoPropio) add('SUBMODE', submodo);
   add('RST_SENT', q.rstEnv);
   add('RST_RCVD', q.rstRec);
   add('STATION_CALLSIGN', log.indicativoEstacion.toUpperCase());
@@ -65,6 +68,7 @@ function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
     if (serie && /^\d+$/.test(valor)) add(campo, valor); else add(campoTexto, valor);
   }
   add('COMMENT', q.notas);
+  if (submodoPropio) add('APP_CHIRPTENNA_SUBMODE', submodo);
   if (q.repetido) add('APP_CHIRPTENNA_DUPE', 'Y');
   const usados = new Set(c.map(([k]) => k));
   for (const [k, v] of Object.entries(q.camposExtra ?? {})) {
@@ -206,7 +210,7 @@ export function leerAdif(texto: string): ArchivoAdif {
 const PROPIOS = new Set([
   'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'FREQ', 'MODE', 'SUBMODE', 'RST_SENT', 'RST_RCVD',
   'STX', 'SRX', 'STX_STRING', 'SRX_STRING', 'DXCC', 'COUNTRY', 'COUNTRY_INTL', 'CQZ',
-  'COMMENT', 'COMMENT_INTL', 'APP_CHIRPTENNA_DUPE',
+  'COMMENT', 'COMMENT_INTL', 'APP_CHIRPTENNA_DUPE', 'APP_CHIRPTENNA_SUBMODE',
 ]);
 
 export interface Conversion {
@@ -242,7 +246,7 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   const stationCallsign = r.STATION_CALLSIGN?.trim().toUpperCase() || undefined;
   if (errores.length) return { errores, correcciones, stationCallsign };
 
-  const { modo, submodo } = normalizarModo(r.MODE, r.SUBMODE);
+  const { modo, submodo } = normalizarModo(r.MODE, r.SUBMODE || r.APP_CHIRPTENNA_SUBMODE);
   const qso: Qso = {
     id: crypto.randomUUID(), logId,
     indicativo: call as string,

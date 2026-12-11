@@ -2,9 +2,9 @@
 
 Chirptenna Log se publica bajo la GNU Affero General Public License v3.0 o posterior. Usa o se basa en estos datos de terceros:
 
-## cty.dat (Big CTY)
+## cty.csv y cty.dat (Big CTY)
 
-Tabla de prefijos y entidades DXCC de Jim Reisert, AD1C, publicada en [country-files.com](https://www.country-files.com/) con licencia MIT. El programa la incluirá tal cual, con su aviso de licencia en la pantalla Acerca de. `herramientas/rareza/rareza.mjs` la lee para saber la entidad de cada indicativo, pero no se guarda en este repositorio: se descarga aparte.
+Tabla de prefijos y entidades DXCC de Jim Reisert, AD1C, publicada en [country-files.com](https://www.country-files.com/) con licencia MIT. `cty.csv` va incluido sin modificar en [`datos/cty/`](datos/cty/), con su aviso de licencia en [`datos/cty/LICENCIA.txt`](datos/cty/LICENCIA.txt), y el programa lo mostrará en la pantalla Acerca de. `herramientas/rareza/rareza.mjs` usa `cty.dat`, que no se guarda en este repositorio: se descarga aparte.
 
 ## Reverse Beacon Network
 

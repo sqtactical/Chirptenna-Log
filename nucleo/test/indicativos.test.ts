@@ -14,7 +14,7 @@ test('reglas DXCC de la especificación', () => {
   assert.equal(pais('EA5XXX/8'), 'Canary Islands');
   assert.equal(pais('EA8/EA5XXX'), 'Canary Islands');
   assert.equal(pais('EA8/EA5XXX/P'), 'Canary Islands');
-  assert.equal(pais('DE/EA4XYZ'), 'Fed. Rep. of Germany');
+  assert.equal(pais('DL/EA4XYZ'), 'Fed. Rep. of Germany');
   assert.equal(pais('EA4XYZ/DL'), 'Fed. Rep. of Germany');
   assert.equal(pais('EA5XXX/MM'), null);
   assert.equal(pais('EA5XXX/AM'), null);
@@ -40,7 +40,7 @@ test('cty.csv trae el número DXCC', () => {
 });
 
 test('indicativo base y QRZ', () => {
-  assert.equal(indicativoBase('DE/EA4XYZ/P'), 'EA4XYZ');
+  assert.equal(indicativoBase('DL/EA4XYZ/P'), 'EA4XYZ');
   assert.equal(indicativoBase('ea8/ea5xxx'), 'EA5XXX');
   assert.equal(urlQrz('EA5XXX/P'), 'https://www.qrz.com/db/EA5XXX');
 });

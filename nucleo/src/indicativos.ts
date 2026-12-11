@@ -26,7 +26,10 @@ export interface TablaCty {
 }
 
 export interface Resolucion {
+  /** Entidad DXCC. */
   entidad: Entidad;
+  /** Si el indicativo cae en una entidad solo de la lista WAE (Sicilia, Escocia…), esa entidad. */
+  wae?: Entidad;
   cq: number;
   itu: number;
 }
@@ -188,9 +191,22 @@ function prefijoMasLargo(tabla: TablaCty, s: string): Entrada | null {
   return null;
 }
 
-function resultado(e: Entrada | null | undefined): Resolucion | null {
+/**
+ * Las entidades WAE (prefijo con "*": IT9 Sicilia, GM/s…) pertenecen a una entidad DXCC. cty.csv
+ * trae su número DXCC, así que se busca la entidad DXCC con ese número. Con cty.dat, que no
+ * trae números, se queda la entidad WAE.
+ */
+function entidadDxcc(tabla: TablaCty, e: Entidad): Entidad {
+  if (!e.wae || !e.dxcc) return e;
+  return tabla.entidades.find((x) => !x.wae && x.dxcc === e.dxcc) ?? e;
+}
+
+function resultadoDe(tabla: TablaCty, e: Entrada | null | undefined): Resolucion | null {
   if (!e) return null;
-  return { entidad: e.entidad, cq: e.cq ?? e.entidad.cq, itu: e.itu ?? e.entidad.itu };
+  const entidad = entidadDxcc(tabla, e.entidad);
+  const r: Resolucion = { entidad, cq: e.cq ?? e.entidad.cq, itu: e.itu ?? e.entidad.itu };
+  if (entidad !== e.entidad) r.wae = e.entidad;
+  return r;
 }
 
 /**
@@ -201,22 +217,22 @@ function resultado(e: Entrada | null | undefined): Resolucion | null {
 export function resolverDxcc(tabla: TablaCty, indicativo: string, especiales?: DatosEspeciales): Resolucion | null {
   const c = normalizar(indicativo);
   if (!c) return null;
-  if (tabla.exactos.has(c)) return resultado(tabla.exactos.get(c));
+  if (tabla.exactos.has(c)) return resultadoDe(tabla, tabla.exactos.get(c));
   let p = c.split('/').filter(Boolean);
   if (p.includes('MM') || p.includes('AM')) return null;
   p = p.filter((x) => !SUFIJOS_SIN_CAMBIO.has(x));
   if (!p.length) return null;
   const sinSufijos = p.join('/');
-  if (tabla.exactos.has(sinSufijos)) return resultado(tabla.exactos.get(sinSufijos));
+  if (tabla.exactos.has(sinSufijos)) return resultadoDe(tabla, tabla.exactos.get(sinSufijos));
   const iBase = indiceBase(p);
   const base = prefijoParaPais(p[iBase], especiales);
-  if (p.length === 1) return resultado(prefijoMasLargo(tabla, base));
+  if (p.length === 1) return resultadoDe(tabla, prefijoMasLargo(tabla, base));
   const otra = p.find((_, i) => i !== iBase) as string;
   if (/^\d$/.test(otra)) {
     const m = base.match(/^(.*?)\d/);
-    return resultado(prefijoMasLargo(tabla, (m ? m[1] : base) + otra));
+    return resultadoDe(tabla, prefijoMasLargo(tabla, (m ? m[1] : base) + otra));
   }
-  return resultado(prefijoMasLargo(tabla, prefijoParaPais(otra, especiales)));
+  return resultadoDe(tabla, prefijoMasLargo(tabla, prefijoParaPais(otra, especiales)));
 }
 
 /** rareza.json, generado por herramientas/rareza. */

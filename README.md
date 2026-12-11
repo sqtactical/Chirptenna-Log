@@ -9,8 +9,9 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 ## Qué hará la v0.1
 
 - Entrada rápida de QSOs con detección de repetidos según las reglas de cada concurso.
-- País DXCC al escribir el indicativo, con prefijos y sufijos (`DE/EA4XYZ`, `EA5XXX/P`, `EA8/EA5XXX`).
+- País DXCC al escribir el indicativo, con prefijos y sufijos (`DL/EA4XYZ`, `EA5XXX/P`, `EA8/EA5XXX`).
 - Aviso de DXCC raro y muy raro, y de indicativo especial o de concurso (`AM`, `AO`, `EG`, `ED`, `TM`, `GB`, 1x1 de EE. UU.…).
+- Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos, y modos FT8, FT4, CW, SSB, AM, FM, DMR, C4FM, D-STAR, P25 y NXDN.
 - Exportar ADIF 3.1.8 (`.adi` y `.adx`), Cabrillo 3.0 y CSV; importar ADIF.
 - Pasar a limpio logs en papel, en hora local o UTC.
 - Temas claro, oscuro y noche (solo rojo, para no perder la visión nocturna).
@@ -24,6 +25,7 @@ Todo el detalle está en [docs/especificacion.md](docs/especificacion.md).
 | --- | --- |
 | [`docs/`](docs/) | Especificación de la v0.1 |
 | [`nucleo/`](nucleo/) | Núcleo en TypeScript: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV |
+| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos y entidades DXCC), con su [licencia MIT](datos/cty/LICENCIA.txt) |
 | [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
 | [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de los datos de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
 | [`marca/`](marca/) | Logo en SVG (normal, simplificado y modo noche), PNG de 16 a 1024 px, `favicon.ico` e `icon.ico` |

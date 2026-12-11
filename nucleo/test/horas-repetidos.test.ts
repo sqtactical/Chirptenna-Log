@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { localAUtc, leerHora, pasarALimpio, desfaseMinutos } from '../src/horas.ts';
 import { buscarRepetido, decidirRepetido, vecesTrabajado, PLANTILLAS } from '../src/repetidos.ts';
-import { bandaDeFrecuencia, normalizarModo, grupoModo } from '../src/bandas.ts';
+import { bandaDeFrecuencia, normalizarModo, grupoModo, nombreModo, bandasElegibles, bandaPermitida, BANDAS, MODOS_ELEGIBLES, type GrupoBanda } from '../src/bandas.ts';
 import type { ReglaRepetidos } from '../src/tipos.ts';
 import { qso } from './ayuda.ts';
 
@@ -63,6 +63,31 @@ test('bandas y modos', () => {
   assert.deepEqual(normalizarModo('FT8'), { modo: 'FT8' });
   assert.equal(grupoModo('FM'), 'fonia');
   assert.equal(grupoModo('RTTY'), 'digital');
+  assert.equal(grupoModo('DIGITALVOICE'), 'fonia');
+  assert.deepEqual(normalizarModo('D-STAR'), { modo: 'DIGITALVOICE', submodo: 'DSTAR' });
+  assert.deepEqual(normalizarModo('C4FM'), { modo: 'DIGITALVOICE', submodo: 'C4FM' }, 'MODE C4FM antiguo (obsoleto en ADIF)');
+  assert.deepEqual(normalizarModo('DIGITALVOICE', 'p25'), { modo: 'DIGITALVOICE', submodo: 'P25' });
+  assert.equal(nombreModo('MFSK', 'FT4'), 'FT4');
+  assert.equal(nombreModo('DIGITALVOICE', 'DSTAR'), 'D-STAR');
+  assert.equal(nombreModo('SSB', 'USB'), 'SSB');
+  assert.equal(nombreModo('MFSK', 'JS8'), 'JS8');
+});
+
+test('grupos de bandas y bandas de concurso', () => {
+  const nombres = (t: 'diario' | 'concurso', g?: GrupoBanda) => bandasElegibles(t, g).map((b) => b.nombre);
+  assert.deepEqual(nombres('diario', 'LF/MF'), ['2190m', '630m', '160m']);
+  assert.deepEqual(nombres('diario', 'HF'), ['80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m']);
+  assert.deepEqual(nombres('concurso', 'HF'), ['80m', '40m', '20m', '15m', '10m'], 'sin WARC ni 60m');
+  assert.deepEqual(nombres('concurso', 'VHF'), ['6m', '4m', '2m'], '1.25m es de la Región 2');
+  assert.deepEqual(nombres('concurso', 'UHF'), ['70cm', '23cm', '13cm']);
+  assert.deepEqual(nombres('concurso', 'SHF'), ['9cm', '6cm', '3cm', '1.25cm']);
+  assert.ok(bandasElegibles('diario', 'VHF', { region1: false }).some((b) => b.nombre === '1.25m'));
+  assert.deepEqual(BANDAS.filter((b) => b.warc).map((b) => b.nombre), ['30m', '17m', '12m']);
+  assert.equal(bandaPermitida('concurso', '17m'), false);
+  assert.equal(bandaPermitida('diario', '17m'), true);
+  assert.equal(bandaPermitida('concurso', '40M'), true);
+  assert.equal(bandaDeFrecuencia(10368.1), '3cm');
+  assert.deepEqual(MODOS_ELEGIBLES.map((m) => m.nombre), ['FT8', 'FT4', 'CW', 'SSB', 'AM', 'FM', 'DMR', 'C4FM', 'D-STAR', 'P25', 'NXDN']);
 });
 
 const regla = (p: keyof typeof PLANTILLAS, extra: Partial<ReglaRepetidos> = {}): ReglaRepetidos => ({ ...PLANTILLAS[p], accion: 'avisar', ...extra });

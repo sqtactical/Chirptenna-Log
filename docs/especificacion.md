@@ -87,7 +87,7 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | --- | --- | --- |
 | id | UUID |  |
 | log\_id | UUID |  |
-| indicativo | texto | Completo, con prefijo y sufijo: DE/EA4XYZ, EA5XXX/P |
+| indicativo | texto | Completo, con prefijo y sufijo: DL/EA4XYZ, EA5XXX/P |
 | inicio\_utc | fecha y hora UTC | Precisión de minuto; segundos si vienen importados |
 | banda | texto | 80m, 40m… Se deduce de la frecuencia si la hay |
 | frecuencia\_mhz | decimal, opcional | 7.150 |
@@ -104,15 +104,16 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 
 ## Indicativos, DXCC y rareza
 
-El país se calcula con el archivo cty.dat de AD1C (Big CTY, [country-files.com](https://www.country-files.com/)), con licencia MIT, compatible con AGPL v3. Va incluido dentro del programa, con su aviso de licencia en la pantalla Acerca de y en el repositorio, y se actualiza desde Herramientas. El QSO guarda siempre el indicativo completo; el DXCC se resuelve con estas reglas, en orden:
+El país se calcula con el archivo cty.csv de AD1C (Big CTY, [country-files.com](https://www.country-files.com/)), con licencia MIT, compatible con AGPL v3. Es la misma tabla que cty.dat, pero además trae el número de entidad DXCC que pide ADIF. Va incluido dentro del programa, con su aviso de licencia en la pantalla Acerca de y en el repositorio, y se actualiza desde Herramientas. El QSO guarda siempre el indicativo completo; el DXCC se resuelve con estas reglas, en orden:
 
 1. Pasar a mayúsculas y quitar espacios.
-2. Si el indicativo completo está en las excepciones exactas de cty.dat (líneas `=INDICATIVO`), usar esa entidad.
+2. Si el indicativo completo está en las excepciones exactas de la tabla (entradas `=INDICATIVO`), usar esa entidad.
 3. Partir por `/`. Si hay `/MM` o `/AM`, no cuenta para ningún DXCC.
 4. Quitar los sufijos que no cambian de entidad: `/P`, `/M`, `/QRP`, `/A`, `/LH`.
 5. Si queda un sufijo de una cifra, cambia el distrito: EA5XXX/8 se busca como EA8 (Canarias).
-6. Si queda otra parte además del indicativo base, esa parte manda: DE/EA4XYZ es Alemania y EA8/EA5XXX es Canarias.
+6. Si queda otra parte además del indicativo base, esa parte manda: DL/EA4XYZ es Alemania y EA8/EA5XXX es Canarias.
 7. Buscar el prefijo más largo que coincida.
+8. Si el resultado es una entidad solo de la lista WAE (Sicilia, IT9), se guarda su entidad DXCC (Italia), que tiene el mismo número en cty.csv.
 
 El indicativo base (sin prefijo ni sufijo) es el que se usa para abrir QRZ.
 
@@ -144,6 +145,35 @@ Por eso Chirptenna Log lleva su propia lista, `rareza.json`, calculada por el pr
 | Sin nivel | Ninguno |  |
 
 La etiqueta «Nuevo en 20m» sale cuando ese DXCC no está todavía en el logbook diario en esa banda.
+
+## Bandas y modos
+
+Las bandas a operar se eligen con cinco botones de rango y, dentro de cada uno, sus bandas. Son las de la tabla de bandas de ADIF 3.1.8 asignadas en la Región 1 de la IARU; 1,25 m y 33 cm, que son solo de la Región 2, no se ofrecen.
+
+| Grupo | Bandas |
+| --- | --- |
+| LF/MF | 2190m, 630m, 160m |
+| HF | 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m |
+| VHF | 6m, 4m, 2m |
+| UHF | 70cm, 23cm, 13cm |
+| SHF | 9cm, 6cm, 3cm, 1.25cm |
+
+**En un concurso no se pueden elegir las bandas WARC (30, 17 y 12 m) ni la de 60 m**, porque los concursos no las permiten. Salen tachadas, con el motivo, para que se vea por qué no están. En el logbook diario sí se pueden usar. Si se escribe una frecuencia de esas bandas en un concurso, el programa avisa de que está fuera de las bandas del evento.
+
+En «Banda, modo y frecuencia», antes de empezar, los botones de rango solo se activan si el evento tiene bandas en ese rango.
+
+Los modos se agrupan por tipo. Cada botón se guarda con el MODE y el SUBMODE de ADIF:
+
+| Tipo | Botón | MODE / SUBMODE en ADIF |
+| --- | --- | --- |
+| Digital | FT8 | FT8 |
+| Digital | FT4 | MFSK / FT4 |
+| Telegrafía | CW | CW |
+| Fonía | SSB, AM, FM | SSB (USB o LSB como submodo), AM, FM |
+| Voz digital | DMR, C4FM, D-STAR | DIGITALVOICE / DMR, C4FM, DSTAR |
+| Voz digital | P25, NXDN | DIGITALVOICE, y el nombre en APP\_CHIRPTENNA\_SUBMODE |
+
+ADIF 3.1.8 no tiene submodo para P25 ni NXDN, así que se exportan como DIGITALVOICE sin submodo, y el nombre va en un campo propio para no perderlo al volver a importar. Para los repetidos agrupados por tipo, la voz digital cuenta como fonía, y en Cabrillo sale como PH.
 
 ## Reglas de repetidos
 
@@ -205,7 +235,7 @@ Exportado con Chirptenna Log 0.1
 
 | Campo ADIF | De dónde sale | Ejemplo | Cuándo |
 | --- | --- | --- | --- |
-| CALL | indicativo completo | DE/EA4XYZ | Siempre |
+| CALL | indicativo completo | DL/EA4XYZ | Siempre |
 | QSO\_DATE | inicio\_utc, AAAAMMDD | 20260912 | Siempre |
 | TIME\_ON | inicio\_utc, HHMM o HHMMSS | 1714 | Siempre |
 | BAND | banda, en minúsculas | 40m | Siempre |
@@ -349,4 +379,4 @@ El orden va de dentro afuera: primero el núcleo que escribe archivos correctos,
 - [x] Nombre del repositorio: chirptenna-log.
 - [x] Repetidos: EA5XXX con cualquier sufijo cuenta como el mismo indicativo.
 - [x] Versión de ADIF: la última publicada, hoy la 3.1.8. En .adi solo ASCII; acentos completos en .adx.
-- [x] cty.dat: licencia MIT, va incluido en el programa.
+- [x] cty.csv: licencia MIT, va incluido en el programa (`datos/cty/`).
