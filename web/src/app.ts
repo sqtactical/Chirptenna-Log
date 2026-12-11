@@ -29,7 +29,7 @@ async function mostrar(): Promise<void> {
     if (ruta[0] === 'log' || ruta[0] === 'exportar') {
       const log = await leerLog(ruta[1] ?? '');
       if (!log) { location.hash = '#/'; return; }
-      estacion.textContent = `${log.indicativoEstacion} · ${log.nombre}`;
+      estacion.textContent = log.indicativoEstacion;
       if (ruta[0] === 'log') { const p = await pantallaRegistro(perfil, log); poner(raiz, p.el); limpiar = p.limpiar; p.enfocar(); }
       else poner(raiz, await pantallaExportar(perfil, log));
       return;
@@ -50,8 +50,14 @@ function ponerTema(t: string): void {
   const b = document.getElementById('tema') as HTMLElement;
   b.textContent = 'Tema: ' + NOMBRES[t];
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', t === 'noche' ? '#000000' : t === 'oscuro' ? '#12152B' : '#1D3557');
+  meta?.setAttribute('content', t === 'noche' ? '#050000' : t === 'oscuro' ? '#171A33' : '#1D3557');
 }
+
+// Reloj UTC de la cabecera.
+const reloj = document.getElementById('reloj') as HTMLElement;
+const tic = () => { reloj.textContent = new Date().toISOString().slice(11, 16) + ' UTC'; };
+tic();
+setInterval(tic, 5000);
 document.getElementById('tema')?.addEventListener('click', () => {
   const t = document.documentElement.dataset.tema ?? 'auto';
   ponerTema(TEMAS[(TEMAS.indexOf(t as typeof TEMAS[number]) + 1) % TEMAS.length]);

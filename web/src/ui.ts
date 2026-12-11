@@ -68,5 +68,25 @@ export function campo(etiqueta: string, control: HTMLElement, ayuda?: string): H
   return h('div', { class: 'campo' }, h('label', { for: id }, etiqueta), control, ayuda && h('small', {}, ayuda));
 }
 
-export const ahoraUtc = (): string => new Date(Math.floor(Date.now() / 60000) * 60000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+/** Iconos de trazo (24×24) usados en la interfaz. Texto fijo del programa, no del usuario. */
+export const ICONOS = {
+  casa: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7M8 11h7"/>',
+  bandera: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  seguir: '<circle cx="12" cy="12" r="9"/><path d="M10 8l5 4-5 4z"/>',
+  repetir: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  aviso: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  externo: '<path d="M7 17 17 7M9 7h8v8"/>',
+  megafono: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+  importar: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+  usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+} as const;
+export function icono(nombre: keyof typeof ICONOS): SVGSVGElement {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[nombre]}</svg>`;
+  return t.content.firstElementChild as SVGSVGElement;
+}
+
+export const ahoraUtc =(): string => new Date(Math.floor(Date.now() / 60000) * 60000).toISOString().replace(/\.\d{3}Z$/, 'Z');
 export const uuid = (): string => crypto.randomUUID();

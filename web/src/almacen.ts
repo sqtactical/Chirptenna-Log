@@ -77,3 +77,5 @@ export async function contarSinExportar(): Promise<number> {
   return todos.filter((q) => !q.borrado && (q.creado ?? '') > desde).length;
 }
 export const marcarExportado = () => guardarConfig('ultimaExportacion', new Date().toISOString());
+/** Fecha de la última exportación ('' si nunca), para contar lo pendiente de un log. */
+export const leerUltimaExportacion = async (): Promise<string> => (await leerConfig<string>('ultimaExportacion')) ?? '';

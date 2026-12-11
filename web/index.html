@@ -18,13 +18,20 @@
 </head>
 <body>
 <header class="cabecera">
-  <a class="marca" href="#/">
-    <img class="logo logo-dia" src="marca/logo-chirptenna-log-pequeno.svg" alt="" width="36" height="36">
-    <img class="logo logo-noche" src="marca/logo-chirptenna-log-pequeno-noche.svg" alt="" width="36" height="36">
-    <span>Chirptenna Log</span>
+  <a class="marca" href="#/" title="Ir al inicio">
+    <span class="marca-logo" aria-hidden="true">
+      <img class="logo logo-dia" src="marca/logo-chirptenna-log-pequeno.svg" alt="" width="32" height="32">
+      <img class="logo logo-noche" src="marca/logo-chirptenna-log-pequeno-noche.svg" alt="" width="32" height="32">
+    </span>
+    <span class="marca-texto"><span class="marca-nombre">Chirptenna Log</span><span class="marca-lema">logbook para radioaficionados</span></span>
+    <span class="version">v0.1-beta</span>
   </a>
-  <span id="estacion" class="estacion"></span>
-  <button id="tema" class="boton-tema" type="button" title="Cambiar tema (Ctrl+Mayús+N: modo noche)">Tema</button>
+  <div class="cabecera-der">
+    <a class="boton-cabecera" href="#/" title="Inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="texto">Inicio</span></a>
+    <span id="reloj" class="reloj-cabecera" aria-label="Hora UTC"></span>
+    <span id="estacion" class="estacion" title="Indicativo de la estación"></span>
+    <button id="tema" class="boton-cabecera" type="button" title="Cambiar tema (Ctrl+Mayús+N: modo noche)">Tema</button>
+  </div>
 </header>
 <main id="app" class="app" tabindex="-1"><p class="cargando">Cargando…</p></main>
 <div id="aviso" class="aviso-flotante" role="status" aria-live="polite" hidden></div>

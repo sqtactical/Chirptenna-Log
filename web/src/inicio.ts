@@ -1,10 +1,11 @@
-// Chirptenna Log web — inicio: diario, concursos y seguir con el último.
+// Chirptenna Log web — inicio: diario, concursos y seguir con el último, como en el prototipo de escritorio.
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Log, Perfil } from '../../nucleo/src/tipos.ts';
+import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
+import { nombreModo } from '../../nucleo/src/bandas.ts';
 import { listarLogs, guardarLog, leerUltimoLog, qsosDeLog, contarSinExportar } from './almacen.ts';
-import { h, uuid } from './ui.ts';
+import { h, uuid, icono } from './ui.ts';
 
 /** El logbook diario es único: se crea la primera vez. */
 export async function logDiario(perfil: Perfil): Promise<Log> {
@@ -16,40 +17,83 @@ export async function logDiario(perfil: Perfil): Promise<Log> {
   return log;
 }
 
+/** «hace 2 min», «hoy 17:02», «12/09 17:02». */
+function haceCuanto(iso: string): string {
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (min >= 0 && min < 60) return min <= 1 ? 'hace un momento' : `hace ${min} min`;
+  const hoy = new Date().toISOString().slice(0, 10);
+  return iso.slice(0, 10) === hoy ? 'hoy ' + iso.slice(11, 16) : `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`;
+}
+
+const fechaCorta = (iso?: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
+
 export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
   const logs = await listarLogs();
   const concursos = logs.filter((l) => l.tipo === 'concurso').sort((a, b) => (b.inicio ?? b.id).localeCompare(a.inicio ?? a.id));
   const diario = logs.find((l) => l.tipo === 'diario');
   const idUltimo = await leerUltimoLog();
   const seguir = concursos.find((l) => l.id === idUltimo && l.estado === 'abierto');
-  const cuenta = async (l?: Log) => l ? (await qsosDeLog(l.id)).filter((q) => !q.borrado).length : 0;
+  const qsosPorLog = new Map<string, Qso[]>();
+  for (const l of logs) qsosPorLog.set(l.id, (await qsosDeLog(l.id)).filter((q) => !q.borrado));
+  const de = (l?: Log) => (l ? qsosPorLog.get(l.id) ?? [] : []);
   const sinExportar = await contarSinExportar();
 
   const abrirDiario = async () => { location.hash = '#/log/' + (await logDiario(perfil)).id; };
+  const qd = de(diario);
+  const ultimoDiario = qd.at(-1);
 
-  return h('div', { class: 'pila' },
-    h('div', { class: 'titulo-pagina' }, h('span', { class: 'antetitulo' }, 'Hola, ' + perfil.indicativo), h('h1', {}, '¿Qué vas a hacer hoy?')),
+  const tarjetaSeguir = () => {
+    if (!seguir) return null;
+    const q = de(seguir);
+    const u = q.at(-1);
+    return h('a', { class: 'tarjeta-inicio seguir', href: '#/log/' + seguir.id },
+      h('span', { class: 'icono-inicio lleno' }, icono('seguir')),
+      h('span', { class: 'titulo' }, 'Seguir con concurso / activación'),
+      h('span', { class: 'desc' }, 'Retoma el último donde lo dejaste.'),
+      h('span', { class: 'meta' }, h('strong', {}, `${seguir.indicativoEstacion} · ${seguir.nombre}`),
+        h('span', {}, `${q.length} QSOs` + (u ? ` · último ${haceCuanto(u.inicioUtc)} · ${u.banda} ${nombreModo(u.modo, u.submodo)}` : ''))));
+  };
+
+  return h('div', { class: 'inicio' },
+    h('div', { class: 'saludo' },
+      h('div', {}, h('h1', {}, 'Hola, ', h('span', { class: 'mono' }, perfil.indicativo)),
+        h('p', {}, '¿Qué quieres hacer hoy? El logbook diario es uno solo; cada concurso o activación tiene su propio log.')),
+      h('a', { class: 'boton', href: '#/arranque' }, icono('usuario'), 'Cambiar datos del operador')),
+
     sinExportar >= 50 && h('div', { class: 'mensaje aviso', role: 'status' },
       `⚠ Llevas ${sinExportar} QSOs sin exportar. En la versión web los datos viven en este navegador: si se borran sus datos, se pierden. Exporta un ADIF de vez en cuando.`),
-    h('div', { class: 'rejilla-2' },
-      h('button', { type: 'button', class: 'tarjeta tarjeta-accion', onclick: abrirDiario },
-        h('span', { class: 'icono', 'aria-hidden': 'true' }, '📒'),
-        h('strong', {}, 'Logbook diario'),
-        h('span', { class: 'suave' }, diario ? `${await cuenta(diario)} QSOs` : 'El log del día a día, sin reglas de concurso')),
-      h('a', { class: 'tarjeta tarjeta-accion', href: '#/evento/nuevo' },
-        h('span', { class: 'icono', 'aria-hidden': 'true' }, '🏁'),
-        h('strong', {}, 'Concurso o activación'),
-        h('span', { class: 'suave' }, 'Un log aparte, con sus bandas, modos y reglas de repetidos')),
-    ),
-    seguir && h('a', { class: 'tarjeta seguir', href: '#/log/' + seguir.id },
-      h('span', {}, 'Seguir con ', h('strong', {}, seguir.nombre), ` · ${seguir.indicativoEstacion} · ${await cuenta(seguir)} QSOs`), h('span', { 'aria-hidden': 'true' }, '→')),
-    concursos.length > 0 && h('section', { class: 'tarjeta' },
-      h('h2', {}, 'Concursos y activaciones'),
-      h('ul', { class: 'lista-logs' }, await Promise.all(concursos.map(async (l) => h('li', {},
-        h('a', { href: '#/log/' + l.id }, h('strong', {}, l.nombre), ' · ', h('span', { class: 'mono' }, l.indicativoEstacion)),
-        h('span', { class: 'suave' }, `${await cuenta(l)} QSOs${l.estado === 'cerrado' ? ' · cerrado' : ''}`),
-        h('span', { class: 'acciones-fila' }, h('a', { href: '#/evento/' + l.id }, 'Configurar'), h('a', { href: '#/exportar/' + l.id }, 'Exportar'))))))),
-    h('p', { class: 'pie suave' }, h('a', { href: '#/arranque' }, 'Cambiar datos del operador'), ' · Chirptenna Log 0.1-beta (web) · ',
+
+    h('div', { class: 'tarjetas-inicio' },
+      h('button', { type: 'button', class: 'tarjeta-inicio', onclick: abrirDiario },
+        h('span', { class: 'icono-inicio' }, icono('libro')),
+        h('span', { class: 'titulo' }, 'Logbook diario'),
+        h('span', { class: 'desc' }, 'Tus QSOs de cada día con ficha completa.'),
+        h('span', { class: 'meta mono' }, `${qd.length.toLocaleString('es')} QSOs` + (ultimoDiario ? ` · último ${haceCuanto(ultimoDiario.inicioUtc)}` : ''))),
+      h('a', { class: 'tarjeta-inicio', href: '#/evento/nuevo' },
+        h('span', { class: 'icono-inicio ambar' }, icono('bandera')),
+        h('span', { class: 'titulo' }, 'Nuevo concurso / activación'),
+        h('span', { class: 'desc' }, 'Crea un log nuevo: indicativo, fechas, bandas, modos y reglas de repetidos.'),
+        h('span', { class: 'meta' }, 'Cada evento lleva su propio log')),
+      tarjetaSeguir()),
+
+    diario && h('nav', { class: 'mas-opciones', 'aria-label': 'Más opciones' },
+      h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), 'Importar o exportar el diario')),
+
+    h('section', { class: 'lista-eventos', 'aria-labelledby': 'h-eventos' },
+      h('header', {}, h('h2', { id: 'h-eventos' }, 'Tus concursos y activaciones'), h('a', { href: '#/evento/nuevo' }, 'Nuevo…')),
+      concursos.length
+        ? concursos.map((l) => h('div', { class: 'fila-evento' },
+          h('div', { class: 'nombre' }, h('strong', {}, l.nombre),
+            h('span', {}, [l.indicativoEstacion, [fechaCorta(l.inicio), fechaCorta(l.fin)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))),
+          h('span', { class: 'cuenta' }, `${de(l).length} QSOs`),
+          h('span', { class: 'estado' + (l.estado === 'abierto' ? ' abierto' : '') }, l.estado === 'abierto' ? 'En curso' : 'Cerrado'),
+          h('span', { class: 'botones' },
+            h('a', { class: 'boton principal', href: '#/log/' + l.id }, 'Abrir'),
+            h('a', { class: 'boton', href: '#/exportar/' + l.id }, 'Exportar'),
+            h('a', { class: 'boton', href: '#/evento/' + l.id }, 'Configurar'))))
+        : h('div', { class: 'fila-evento suave' }, 'Aún no tienes ninguno. Crea uno con «Nuevo concurso / activación».')),
+
+    h('p', { class: 'pie suave' }, 'Chirptenna Log 0.1-beta (web) · ',
       h('a', { href: 'https://github.com/sqtactical/Chirptenna-Log', rel: 'noopener' }, 'Código (AGPL v3)'), ' · ', h('a', { href: 'datos/cty-LICENCIA.txt' }, 'cty.csv de AD1C (MIT)')),
   );
 }
