@@ -7,6 +7,7 @@ import { nombreModo } from '../../nucleo/src/bandas.ts';
 import { VERSION } from '../../nucleo/src/version.ts';
 import { listarLogs, guardarLog, leerUltimoLog, qsosDeLog, contarSinExportar } from './almacen.ts';
 import { h, uuid, icono } from './ui.ts';
+import { programasDe } from '../../nucleo/src/referencias.ts';
 import { botonEliminar } from './borrar.ts';
 import { estadoCopia, permitirCarpeta } from './copia-auto.ts';
 
@@ -94,7 +95,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
       concursos.length
         ? concursos.map((l) => h('div', { class: 'fila-evento' },
           h('div', { class: 'nombre' }, h('strong', {}, l.nombre),
-            h('span', {}, [l.indicativoEstacion, [fechaCorta(l.inicio), fechaCorta(l.fin)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))),
+            h('span', {}, [l.indicativoEstacion, ...programasDe(l).map((p) => `${p.programa} ${p.referencia}`), [fechaCorta(l.inicio), fechaCorta(l.fin)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))),
           h('span', { class: 'cuenta' }, `${de(l).length} QSOs`),
           h('span', { class: 'estado' + (l.estado === 'abierto' ? ' abierto' : '') }, l.estado === 'abierto' ? 'En curso' : 'Cerrado'),
           h('span', { class: 'botones' },

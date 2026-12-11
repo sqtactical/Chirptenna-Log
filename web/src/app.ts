@@ -17,6 +17,7 @@ import { pantallaResumen } from './resumen.ts';
 import { pantallaLimpio } from './limpio.ts';
 import { pantallaCopias } from './copias.ts';
 import { iniciarCopiaAutomatica } from './copia-auto.ts';
+import { vigilarPestanas } from './pestanas.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
 let limpiar: (() => void) | undefined;
@@ -85,6 +86,7 @@ ponerTema(document.documentElement.dataset.tema ?? 'auto');
 
 window.addEventListener('hashchange', () => { void mostrar(); });
 iniciarCopiaAutomatica();
+vigilarPestanas();
 void mostrar();
 
 // Sin conexión: el service worker guarda la app en la caché.

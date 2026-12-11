@@ -550,3 +550,17 @@ table.tabla-resumen tfoot th, table.tabla-resumen tfoot td { border-top: 2px sol
 /* ---------- copias de seguridad ---------- */
 .acciones.izquierda { justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
 .mensaje.con-accion .boton.derecha { margin-left: auto; min-height: 34px; font-size: 13px; }
+
+/* ---------- otra pestaña abierta ---------- */
+.aviso-pestana { position: sticky; top: 0; z-index: 50; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--aviso-fondo); color: var(--aviso-texto); border-bottom: 2px solid var(--aviso-borde); font-size: 14px; }
+.aviso-pestana span { flex: 1 1 300px; }
+.aviso-pestana button { min-height: 34px; font-size: 13px; }
+
+/* ---------- activaciones y locator ---------- */
+.tipo-evento button { min-width: 170px; }
+.programas { display: grid; gap: 8px; }
+.fila-programa { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fila-programa .casilla-caja { min-width: 250px; }
+.fila-programa input { width: 150px; }
+.ayuda-campo { display: block; min-height: 1.2em; font-size: 11px; color: var(--texto-2); margin-top: 3px; }
+.opciones-perfil .casilla-caja { align-items: flex-start; }

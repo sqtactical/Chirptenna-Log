@@ -8,6 +8,7 @@
 import type { Log, Qso } from './tipos.ts';
 import { BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, grupoModo, type ModoElegible } from './bandas.ts';
 import { claveIndicativo } from './indicativos.ts';
+import { distanciaRumbo, programasDe, MINIMO_ACTIVACION, type Programa } from './referencias.ts';
 
 type Tipo = ModoElegible['tipo'];
 
@@ -42,13 +43,17 @@ export interface Resumen {
   mejorHora?: { hora: string; n: number };
   /** Países con más QSOs válidos. */
   paisesMas: { pais: string; n: number }[];
+  /** Kilómetros de los QSOs válidos con locator (hace falta el locator propio), y el más lejano. */
+  distancia?: { qsos: number; km: number; odx: { indicativo: string; locator: string; km: number } };
+  /** Programas de la activación (POTA, SOTA, WWFF) con los QSOs que piden y los que hay. */
+  activacion: { programa: Programa; referencia: string; minimo: number; validos: number }[];
   /** Cosas que conviene revisar antes de enviar el log. */
   revisar: { sinIntercambio: Qso[]; fueraDeBandas: Qso[]; fueraDeFechas: Qso[] };
 }
 
 const HORA_MS = 3600000;
 
-export function resumirLog(log: Log, qsos: readonly Qso[]): Resumen {
+export function resumirLog(log: Log, qsos: readonly Qso[], miLocator = log.locator): Resumen {
   const vivos = qsos.filter((q) => !q.borrado).sort((a, b) => a.inicioUtc.localeCompare(b.inicioUtc));
   const validos = vivos.filter((q) => !q.repetido);
 
@@ -87,7 +92,21 @@ export function resumirLog(log: Log, qsos: readonly Qso[]): Resumen {
     fueraDeFechas: vivos.filter((q) => (log.inicio && dia(q.inicioUtc)! < dia(log.inicio)!) || (log.fin && dia(q.inicioUtc)! > dia(log.fin)!)),
   };
 
+  let distancia: Resumen['distancia'];
+  if (miLocator) {
+    for (const q of validos) {
+      const d = q.locator ? distanciaRumbo(miLocator, q.locator) : null;
+      if (!d) continue;
+      distancia ??= { qsos: 0, km: 0, odx: { indicativo: q.indicativo, locator: q.locator!, km: d.km } };
+      distancia.qsos++;
+      distancia.km += d.km;
+      if (d.km > distancia.odx.km) distancia.odx = { indicativo: q.indicativo, locator: q.locator!, km: d.km };
+    }
+  }
+  const activacion = programasDe(log).map((p) => ({ ...p, minimo: MINIMO_ACTIVACION[p.programa], validos: validos.length }));
+
   return {
+    distancia, activacion,
     total: vivos.length,
     validos: validos.length,
     repetidos: vivos.length - validos.length,

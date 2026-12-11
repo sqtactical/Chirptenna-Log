@@ -8,6 +8,7 @@
 import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 import { TIPOS_MODO, nombreModo } from '../../nucleo/src/bandas.ts';
 import { resumirLog } from '../../nucleo/src/resumen.ts';
+import { esActivacion, programasDe } from '../../nucleo/src/referencias.ts';
 import { qsosDeLog, guardarLog } from './almacen.ts';
 import { h, avisar, icono } from './ui.ts';
 
@@ -16,9 +17,10 @@ const fechaHora = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso
 const duracion = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`);
 const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString('es')} ${n === 1 ? uno : varios}`;
 
-export async function pantallaResumen(_perfil: Perfil, log: Log): Promise<HTMLElement> {
+export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLElement> {
   const qsos = await qsosDeLog(log.id);
-  const r = resumirLog(log, qsos);
+  const r = resumirLog(log, qsos, log.locator || perfil.locator);
+  const activacion = esActivacion(log);
   const nombreTipo = (t: string) => TIPOS_MODO.find((x) => x.tipo === t)?.nombre ?? t;
 
   // ---------- cifras ----------
@@ -29,6 +31,7 @@ export async function pantallaResumen(_perfil: Perfil, log: Log): Promise<HTMLEl
     cifra('Repetidos', r.repetidos, 'Salen en el Cabrillo marcados; los correctores los descuentan sin penalizar'),
     cifra('Estaciones', r.estaciones, 'Indicativos distintos; EA5XXX y EA5XXX/P cuentan como uno'),
     cifra('Países (DXCC)', r.paises),
+    r.distancia && cifra('ODX', `${r.distancia.odx.km.toLocaleString('es')} km`, `El QSO más lejano con locator. En total, ${r.distancia.km.toLocaleString('es')} km en ${plural(r.distancia.qsos, 'QSO', 'QSOs')} con locator`, `${r.distancia.odx.indicativo} · ${r.distancia.odx.locator}`),
     cifra('Tiempo en el aire', r.total ? duracion(r.minutos) : '—', r.primero ? `Del primer QSO (${fechaHora(r.primero)} UTC) al último (${fechaHora(r.ultimo!)} UTC)` : undefined,
       r.primero ? `de ${fechaHora(r.primero)} a ${fechaHora(r.ultimo!)} UTC` : undefined),
     cifra('Mejor hora', r.mejorHora ? `${r.mejorHora.n}` : '—', r.mejorHora ? `QSOs válidos entre las ${r.mejorHora.hora.slice(11, 13)}:00 y las ${r.mejorHora.hora.slice(11, 13)}:59 UTC del ${fecha(r.mejorHora.hora)}` : undefined,
@@ -66,14 +69,20 @@ export async function pantallaResumen(_perfil: Perfil, log: Log): Promise<HTMLEl
   const linea = (clase: 'bien' | 'aviso' | 'info', texto: string) =>
     h('span', { class: 'comprobacion ' + clase }, icono(clase === 'bien' ? 'ok' : clase === 'aviso' ? 'aviso' : 'info'), h('span', { class: 'crece' }, texto));
   const { sinIntercambio, fueraDeBandas, fueraDeFechas } = r.revisar;
+  const evento = activacion ? 'de la activación' : 'del concurso';
   const revisar = h('div', { class: 'comprobaciones' },
     h('h2', { class: 'titulo-seccion' }, 'Antes de enviarlo'),
     !r.total && linea('info', 'El log está vacío.'),
+    r.activacion.map((a) => a.validos >= a.minimo
+      ? linea('bien', `${a.programa} ${a.referencia}: ${plural(a.validos, 'QSO válido', 'QSOs válidos')}, la activación cuenta (pide ${a.minimo}).`)
+      : linea('aviso', `${a.programa} ${a.referencia}: ${plural(a.validos, 'QSO válido', 'QSOs válidos')}. Faltan ${a.minimo - a.validos} para que la activación cuente (pide ${a.minimo}).`)),
+    r.activacion.some((a) => a.programa === 'POTA') && h('span', { class: 'suave nota' }, 'En POTA los 10 QSOs tienen que ser del mismo día UTC.'),
+    r.activacion.some((a) => a.programa === 'WWFF') && h('span', { class: 'suave nota' }, 'En WWFF los 44 QSOs pueden sumarse en varias activaciones de la misma referencia.'),
     sinIntercambio.length > 0 && linea('aviso', `${plural(sinIntercambio.length, 'QSO', 'QSOs')} sin intercambio recibido: ${lista(sinIntercambio)}`),
-    fueraDeBandas.length > 0 && linea('aviso', `${plural(fueraDeBandas.length, 'QSO', 'QSOs')} fuera de las bandas del concurso: ${lista(fueraDeBandas)}`),
-    fueraDeFechas.length > 0 && linea('aviso', `${plural(fueraDeFechas.length, 'QSO', 'QSOs')} fuera de las fechas del concurso: ${lista(fueraDeFechas)}`),
-    r.total > 0 && !sinIntercambio.length && !fueraDeBandas.length && !fueraDeFechas.length && linea('bien', 'Todos tienen intercambio y están dentro de las bandas y las fechas del concurso.'),
-    r.repetidos > 0 && linea('info', `${plural(r.repetidos, 'repetido sale', 'repetidos salen')} en el Cabrillo marcado${r.repetidos === 1 ? '' : 's'} y no cuenta${r.repetidos === 1 ? '' : 'n'} en la puntuación.`),
+    fueraDeBandas.length > 0 && linea('aviso', `${plural(fueraDeBandas.length, 'QSO', 'QSOs')} fuera de las bandas ${evento}: ${lista(fueraDeBandas)}`),
+    fueraDeFechas.length > 0 && linea('aviso', `${plural(fueraDeFechas.length, 'QSO', 'QSOs')} fuera de las fechas ${evento}: ${lista(fueraDeFechas)}`),
+    r.total > 0 && !sinIntercambio.length && !fueraDeBandas.length && !fueraDeFechas.length && linea('bien', activacion ? 'Todos están dentro de las bandas y las fechas de la activación.' : 'Todos tienen intercambio y están dentro de las bandas y las fechas del concurso.'),
+    r.repetidos > 0 && !activacion && linea('info', `${plural(r.repetidos, 'repetido sale', 'repetidos salen')} en el Cabrillo marcado${r.repetidos === 1 ? '' : 's'} y no cuenta${r.repetidos === 1 ? '' : 'n'} en la puntuación.`),
     (sinIntercambio.length > 0 || fueraDeBandas.length > 0 || fueraDeFechas.length > 0) && h('span', { class: 'suave nota' }, 'Se corrigen en el log pulsando sobre el indicativo.'));
 
   // ---------- cierre ----------
@@ -89,16 +98,17 @@ export async function pantallaResumen(_perfil: Perfil, log: Log): Promise<HTMLEl
     h('h2', { id: 'h-cierre', class: 'titulo-seccion' }, cerrado ? 'Log cerrado' : 'Cerrar el log'),
     h('span', { class: 'suave' }, cerrado
       ? 'No se pueden añadir QSOs desde el registro. Puedes exportarlo cuando quieras o volver a abrirlo.'
+      : activacion ? 'Cuando acabes: exporta el ADIF y súbelo a la web del programa (POTA, SOTA o WWFF) y a tu logbook, y cierra el log para que no se añadan QSOs por error.'
       : 'Cuando acabes: exporta el Cabrillo para el corrector y el ADIF para tu logbook, y cierra el log para que no se añadan QSOs por error.'),
     h('div', { class: 'botones-cierre' },
-      h('a', { class: 'boton principal', href: '#/exportar/' + log.id }, icono('importar'), 'Exportar Cabrillo o ADIF'),
+      h('a', { class: 'boton principal', href: '#/exportar/' + log.id }, icono('importar'), activacion ? 'Exportar ADIF' : 'Exportar Cabrillo o ADIF'),
       h('button', { type: 'button', onclick: cambiarEstado }, cerrado ? 'Volver a abrirlo' : 'Cerrar el log')));
 
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
       h('div', {},
         h('h1', {}, 'Resumen de ', log.nombre),
-        h('p', {}, [log.indicativoEstacion, [fecha(log.inicio), fecha(log.fin)].filter(Boolean).join(' – '), plural(r.total, 'QSO', 'QSOs'), cerrado ? 'cerrado' : 'en curso'].filter(Boolean).join(' · '))),
+        h('p', {}, [log.indicativoEstacion, ...programasDe(log).map((p) => `${p.programa} ${p.referencia}`), [fecha(log.inicio), fecha(log.fin)].filter(Boolean).join(' – '), plural(r.total, 'QSO', 'QSOs'), cerrado ? 'cerrado' : 'en curso'].filter(Boolean).join(' · '))),
       h('a', { href: '#/log/' + log.id }, '← Volver al log')),
     cifras,
     h('div', { class: 'columnas' },

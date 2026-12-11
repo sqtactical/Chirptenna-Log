@@ -46,6 +46,7 @@ Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica con
 | `src/limpio.ts` | Pasar a limpio un log en papel: hoja, conversión en vivo, pegar desde hoja de cálculo y borrador |
 | `src/resumen.ts` | Resumen y cierre de un concurso |
 | `src/copias.ts` | Pantalla de copias de seguridad: copia completa, copia automática y restaurar |
+| `src/pestanas.ts` | Aviso si la app está abierta en otra pestaña (Web Locks) |
 | `src/copia-auto.ts` | Copia completa y copia automática en una carpeta (API de acceso a archivos) |
 | `src/borrar.ts` | Botón para eliminar un concurso, con confirmación y ADIF de copia |
 | `src/exportar.ts` | Exportar ADIF, ADX, Cabrillo y CSV con vista previa y comprobaciones; importar ADIF |

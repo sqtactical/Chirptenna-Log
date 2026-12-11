@@ -7,6 +7,7 @@ import { bandaDeFrecuencia, normalizarModo, SUBMODOS_VOZ_ADIF } from './bandas.t
 import { resolverDxcc, type TablaCty, type DatosEspeciales } from './indicativos.ts';
 import { fechaValida } from './horas.ts';
 import { VERSION, PROGRAMA } from './version.ts';
+import { distanciaRumbo, normalizarLocator, esActivacion } from './referencias.ts';
 
 export const ADIF_VER = '3.1.8';
 
@@ -62,6 +63,16 @@ function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
   add('DXCC', q.dxcc);
   add('COUNTRY', q.pais);
   add('CQZ', q.zonaCq);
+  const miLocator = log.locator || perfil.locator;
+  add('GRIDSQUARE', q.locator);
+  if (q.locator && miLocator && !q.camposExtra?.DISTANCE) add('DISTANCE', distanciaRumbo(miLocator, q.locator)?.km);
+  add('POTA_REF', q.refPota);
+  add('SOTA_REF', q.refSota);
+  add('WWFF_REF', q.refWwff);
+  const mias = esActivacion(log) ? log.referencias : undefined;
+  add('MY_POTA_REF', mias?.pota);
+  add('MY_SOTA_REF', mias?.sota);
+  add('MY_WWFF_REF', mias?.wwff);
   const serie = log.intercambio === 'rst-serie';
   for (const [valor, campo, campoTexto] of [[q.intercambioEnv, 'STX', 'STX_STRING'], [q.intercambioRec, 'SRX', 'SRX_STRING']] as const) {
     if (!valor) continue;
@@ -211,6 +222,7 @@ const PROPIOS = new Set([
   'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'FREQ', 'MODE', 'SUBMODE', 'RST_SENT', 'RST_RCVD',
   'STX', 'SRX', 'STX_STRING', 'SRX_STRING', 'DXCC', 'COUNTRY', 'COUNTRY_INTL', 'CQZ',
   'COMMENT', 'COMMENT_INTL', 'APP_CHIRPTENNA_DUPE', 'APP_CHIRPTENNA_SUBMODE',
+  'GRIDSQUARE', 'POTA_REF', 'SOTA_REF', 'WWFF_REF',
 ]);
 
 export interface Conversion {
@@ -264,6 +276,11 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   const notas = r.COMMENT_INTL ?? r.COMMENT;
   if (notas) qso.notas = notas;
   if (r.APP_CHIRPTENNA_DUPE?.toUpperCase() === 'Y') qso.repetido = true;
+  const loc = r.GRIDSQUARE && normalizarLocator(r.GRIDSQUARE);
+  if (loc) qso.locator = loc;
+  if (r.POTA_REF?.trim()) qso.refPota = r.POTA_REF.trim().toUpperCase();
+  if (r.SOTA_REF?.trim()) qso.refSota = r.SOTA_REF.trim().toUpperCase();
+  if (r.WWFF_REF?.trim()) qso.refWwff = r.WWFF_REF.trim().toUpperCase();
   if (r.DXCC) {
     qso.dxcc = Number(r.DXCC);
     if (r.COUNTRY_INTL ?? r.COUNTRY) qso.pais = r.COUNTRY_INTL ?? r.COUNTRY;
@@ -279,6 +296,8 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   }
   const extra: Record<string, string> = {};
   for (const [k, v] of Object.entries(r)) if (!PROPIOS.has(k)) extra[k] = v;
+  // Un locator mal escrito no se pierde: vuelve a salir tal cual al exportar.
+  if (r.GRIDSQUARE && !loc) extra.GRIDSQUARE = r.GRIDSQUARE;
   if (Object.keys(extra).length) qso.camposExtra = extra;
   return { qso, errores, correcciones, stationCallsign };
 }

@@ -6,6 +6,7 @@ import type { Log, Perfil, Qso, ReglaRepetidos, Intercambio } from '../../nucleo
 import { BANDAS, GRUPOS_BANDA, MODOS_ELEGIBLES, TIPOS_MODO, bandasElegibles, type GrupoBanda } from '../../nucleo/src/bandas.ts';
 import { PLANTILLAS, decidirRepetido } from '../../nucleo/src/repetidos.ts';
 import { exportarAdi } from '../../nucleo/src/adif.ts';
+import { PROGRAMAS, programaDe, MINIMO_ACTIVACION } from '../../nucleo/src/referencias.ts';
 import { leerLog, guardarLog, guardarUltimoLog } from './almacen.ts';
 import { h, poner, uuid } from './ui.ts';
 import { botonEliminar } from './borrar.ts';
@@ -31,6 +32,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
   };
   if (perfil.locator && !existente) log.locator = perfil.locator;
   const estado = {
+    actividad: (log.actividad ?? 'concurso') as 'concurso' | 'activacion',
     grupo: 'HF' as GrupoBanda,
     bandas: new Set(log.bandas ?? []),
     modos: new Set(log.modos ?? []),
@@ -39,6 +41,39 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
   // Al abrir, el rango que tenga bandas elegidas (HF si hay varios).
   estado.grupo = GRUPOS_BANDA.find((g) => g === 'HF' && BANDAS.some((b) => b.grupo === g && estado.bandas.has(b.nombre)))
     ?? GRUPOS_BANDA.find((g) => BANDAS.some((b) => b.grupo === g && estado.bandas.has(b.nombre))) ?? 'HF';
+
+  // ---------- concurso o activación ----------
+  const cajaTipo = h('div', { class: 'pila-peque' });
+  const refs = Object.fromEntries(PROGRAMAS.map((p) => [p.clave, h('input', { value: log.referencias?.[p.clave] ?? '', class: 'mono', placeholder: p.ejemplo, spellcheck: 'false', autocomplete: 'off', 'aria-label': `Referencia ${p.programa}` })])) as Record<'pota' | 'sota' | 'wwff', HTMLInputElement>;
+  const marcados = new Set(PROGRAMAS.filter((p) => log.referencias?.[p.clave]).map((p) => p.clave));
+  for (const [clave, input] of Object.entries(refs)) input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/\s/g, ''); if (input.value) marcados.add(clave as 'pota'); previsualizar(); });
+  const bloqueIntercambio = h('div', {});
+  const pintarTipo = () => {
+    const act = estado.actividad === 'activacion';
+    poner(cajaTipo,
+      h('div', { class: 'grupos-banda tipo-evento', role: 'group', 'aria-label': 'Tipo de evento' },
+        h('button', { type: 'button', 'aria-pressed': String(!act), onclick: () => { cambiarTipo('concurso'); } }, h('strong', {}, 'Concurso'), h('small', {}, 'Intercambio, repetidos y Cabrillo')),
+        h('button', { type: 'button', 'aria-pressed': String(act), onclick: () => { cambiarTipo('activacion'); } }, h('strong', {}, 'Activación'), h('small', {}, 'POTA, SOTA o WWFF'))),
+      act && h('div', { class: 'programas' }, PROGRAMAS.map((p) => h('div', { class: 'fila-programa' },
+        h('label', { class: 'casilla-caja' }, h('input', { type: 'checkbox', checked: marcados.has(p.clave), onchange: (e: Event) => { (e.target as HTMLInputElement).checked ? marcados.add(p.clave) : marcados.delete(p.clave); pintarTipo(); previsualizar(); } }), h('strong', {}, p.programa), h('span', { class: 'suave' }, `  ${p.nombre}`)),
+        marcados.has(p.clave) && refs[p.clave],
+        marcados.has(p.clave) && h('small', { class: 'suave' }, `Cuenta con ${MINIMO_ACTIVACION[p.programa]} QSOs`)))),
+      act && h('p', { class: 'nota' }, 'Se pueden elegir varios: un parque que es POTA y WWFF a la vez cuenta para los dos. Tu referencia va en el ADIF (MY_POTA_REF, MY_SOTA_REF, MY_WWFF_REF) y en cada QSO puedes apuntar la del otro si también está activando.'));
+    bloqueIntercambio.hidden = act;
+  };
+  const cambiarTipo = (a: 'concurso' | 'activacion') => {
+    if (a === estado.actividad) return;
+    estado.actividad = a;
+    // En una activación cuentan una vez por banda, modo y día UTC, y valen las WARC y 60 m.
+    if (a === 'activacion' && !existente) { Object.assign(estado.regla, PLANTILLAS['banda-modo-dia'], { dia: 'utc' }); intercambio.value = 'rst'; }
+    pintarTipo(); pintarBandas(); pintarRegla(); resumir();
+  };
+  const referencias = () => {
+    if (estado.actividad !== 'activacion') return undefined;
+    const r: NonNullable<Log['referencias']> = {};
+    for (const p of PROGRAMAS) if (marcados.has(p.clave) && refs[p.clave].value) r[p.clave] = refs[p.clave].value;
+    return Object.keys(r).length ? r : undefined;
+  };
 
   const estacion = h('input', { value: log.indicativoEstacion, class: 'mono indicativo-evento', required: true, spellcheck: 'false', autocomplete: 'off' });
   estacion.addEventListener('input', () => { estacion.value = estacion.value.toUpperCase().replace(/\s/g, ''); previsualizar(); });
@@ -58,7 +93,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
   const cajaBandas = h('div', { class: 'pila-peque' });
   const pintarBandas = () => {
     const delGrupo = BANDAS.filter((b) => b.grupo === estado.grupo && b.region1);
-    const permitidas = new Set(bandasElegibles('concurso', estado.grupo).map((b) => b.nombre));
+    const permitidas = new Set(bandasElegibles(estado.actividad === 'activacion' ? 'diario' : 'concurso', estado.grupo).map((b) => b.nombre));
     poner(cajaBandas,
       h('div', { class: 'grupos-banda', role: 'group', 'aria-label': 'Rango de frecuencias' }, GRUPOS_BANDA.map((g) => {
         const n = BANDAS.filter((b) => b.grupo === g && estado.bandas.has(b.nombre)).length;
@@ -75,7 +110,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
         return h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { on ? estado.bandas.delete(b.nombre) : estado.bandas.add(b.nombre); pintarBandas(); resumir(); } },
           h('span', {}, (on ? '✓ ' : '') + b.nombre), h('small', {}, rango));
       })),
-      estado.grupo === 'HF' && h('p', { class: 'nota' }, '⊘ Las bandas WARC (30, 17 y 12 m) y 60 m no se permiten en concursos, así que no se pueden elegir. En el logbook diario sí están.'),
+      estado.grupo === 'HF' && estado.actividad !== 'activacion' && h('p', { class: 'nota' }, '⊘ Las bandas WARC (30, 17 y 12 m) y 60 m no se permiten en concursos, así que no se pueden elegir. En el logbook diario sí están.'),
     );
   };
 
@@ -148,7 +183,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
   const vista = h('pre', { class: 'vista-previa corta' });
   function previsualizar(): void {
     const ejemplo: Qso = { id: 'ej', logId: log.id, indicativo: 'DL1ABC', inicioUtc: '2026-09-12T10:00:00Z', banda: '20m', modo: 'SSB', rstEnv: '59', rstRec: '59', origen: 'tecleado' };
-    const prueba: Log = { ...log, indicativoEstacion: estacion.value || log.indicativoEstacion };
+    const prueba: Log = { ...log, indicativoEstacion: estacion.value || log.indicativoEstacion, actividad: estado.actividad, referencias: referencias() };
     const texto = exportarAdi(prueba, perfil, [ejemplo]);
     const registro = texto.slice(texto.indexOf('<EOH>') + 5).trim();
     vista.textContent = registro.replace(/\s*</g, '\n<').trim();
@@ -156,6 +191,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
 
   const error = h('p', { class: 'mensaje error', role: 'alert', hidden: true });
   const form = h('form', { class: 'tarjeta formulario-evento', novalidate: true, id: 'form-evento' },
+    h('fieldset', { class: 'bloque' }, h('legend', {}, 'Qué es'), cajaTipo),
     h('div', { class: 'rejilla-evento' },
       etiqueta('Indicativo del evento', estacion, 'Va a STATION_CALLSIGN en ADIF y a CALLSIGN en Cabrillo.'),
       etiqueta('Nombre del evento', nombre),
@@ -164,13 +200,22 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
     h('fieldset', { class: 'bloque' }, h('legend', {}, 'Bandas a operar'), cajaBandas),
     h('fieldset', { class: 'bloque' }, h('legend', {}, 'Modos'), cajaModos, resumen),
     h('fieldset', { class: 'bloque' }, h('legend', {}, 'Contactos repetidos'), cajaRegla),
-    h('div', { class: 'rejilla-evento' }, etiqueta('Si es repetido', accion), etiqueta('Intercambio', intercambio)),
+    h('div', { class: 'rejilla-evento' }, etiqueta('Si es repetido', accion), bloqueIntercambio),
     error);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fallo = (t: string, el?: HTMLElement) => { error.textContent = '✖ ' + t; error.hidden = false; (el ?? error).focus?.(); error.scrollIntoView({ block: 'nearest' }); };
     if (!/^[A-Z0-9/]{3,}$/.test(estacion.value)) return fallo('Falta el indicativo del evento.', estacion);
     if (!nombre.value.trim()) return fallo('Ponle un nombre al concurso o activación.', nombre);
+    if (estado.actividad === 'activacion') {
+      if (!marcados.size) return fallo('Elige al menos un programa: POTA, SOTA o WWFF.');
+      for (const p of PROGRAMAS) {
+        if (!marcados.has(p.clave)) continue;
+        const v = refs[p.clave].value;
+        if (!v) return fallo(`Falta tu referencia ${p.programa}, por ejemplo ${p.ejemplo}.`, refs[p.clave]);
+        if (programaDe(v) !== p.programa) return fallo(`«${v}» no parece una referencia ${p.programa}: se escribe como ${p.ejemplo}.`, refs[p.clave]);
+      }
+    }
     if (!estado.bandas.size) return fallo('Elige al menos una banda.');
     if (!estado.modos.size) return fallo('Elige al menos un modo.');
     log.nombre = nombre.value.trim();
@@ -180,9 +225,12 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
     log.inicio = aIso(inicio.value);
     log.fin = aIso(fin.value);
     log.intercambio = intercambio.value as Intercambio;
-    log.bandas = BANDAS.filter((b) => estado.bandas.has(b.nombre) && b.concurso).map((b) => b.nombre);
+    log.bandas = BANDAS.filter((b) => estado.bandas.has(b.nombre) && (b.concurso || estado.actividad === 'activacion')).map((b) => b.nombre);
     log.modos = MODOS_ELEGIBLES.filter((m) => estado.modos.has(m.nombre)).map((m) => m.nombre);
     log.reglaRepetidos = estado.regla;
+    log.actividad = estado.actividad;
+    log.referencias = referencias();
+    if (log.actividad === 'activacion') log.intercambio = 'rst';
     await guardarLog(JSON.parse(JSON.stringify(log)));
     await guardarUltimoLog(log.id);
     location.hash = '#/log/' + log.id;
@@ -197,9 +245,10 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
       h('button', { type: 'submit', form: 'form-evento', class: 'principal grande' }, existente ? 'Guardar cambios' : 'Crear y empezar →')),
     existente && h('section', { class: 'tarjeta panel-lateral zona-peligro' }, h('span', { class: 'antetitulo' }, 'Eliminar'),
       h('span', { class: 'suave' }, 'Borra este evento y todos sus QSOs de este navegador.'),
-      botonEliminar(log, perfil, () => { location.hash = '#/'; }, 'Eliminar este concurso…')));
+      botonEliminar(log, perfil, () => { location.hash = '#/'; }, 'Eliminar este log…')));
 
-  pintarBandas(); pintarModos(); resumir(); pintarRegla();
+  poner(bloqueIntercambio, etiqueta('Intercambio', intercambio));
+  pintarTipo(); pintarBandas(); pintarModos(); resumir(); pintarRegla();
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
       h('h1', {}, existente ? `Configurar «${log.nombre}»` : 'Nuevo concurso o activación'),

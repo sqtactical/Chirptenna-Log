@@ -11,6 +11,8 @@ export interface Perfil {
   nombre?: string;
   locator?: string;
   idioma: Idioma;
+  /** Opciones de pantalla. locatorCorresponsal: pedir el locator del otro y enseñar distancia y rumbo. */
+  opciones?: { locatorCorresponsal?: boolean };
 }
 
 export type Intercambio = 'rst' | 'rst-serie' | 'rst-provincia';
@@ -40,6 +42,8 @@ export interface CabeceraCabrillo {
 export interface Log {
   id: string;
   tipo: 'diario' | 'concurso';
+  /** Un log de evento es un concurso (por defecto) o una activación POTA, SOTA o WWFF. */
+  actividad?: 'concurso' | 'activacion';
   nombre: string;
   indicativoEstacion: string;
   inicio?: string;
@@ -51,6 +55,8 @@ export interface Log {
   reglaRepetidos?: ReglaRepetidos;
   intercambio?: Intercambio;
   cabeceraCabrillo?: CabeceraCabrillo;
+  /** Referencias propias de una activación (los programas elegidos): van en MY_POTA_REF, MY_SOTA_REF y MY_WWFF_REF. */
+  referencias?: { pota?: string; sota?: string; wwff?: string };
   estado: 'abierto' | 'cerrado';
 }
 
@@ -77,6 +83,12 @@ export interface Qso {
   pais?: string;
   zonaCq?: number;
   notas?: string;
+  /** Locator del corresponsal (GRIDSQUARE). */
+  locator?: string;
+  /** Referencias del corresponsal: POTA_REF (una o varias, separadas por comas), SOTA_REF y WWFF_REF. */
+  refPota?: string;
+  refSota?: string;
+  refWwff?: string;
   repetido?: boolean;
   origen: Origen;
   horaApuntada?: string;

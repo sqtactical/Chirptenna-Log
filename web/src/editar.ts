@@ -5,7 +5,8 @@
 // Ventana con todos los campos del QSO. Si cambia el indicativo se vuelve a calcular el país;
 // si cambia la frecuencia, la banda. En un concurso se recalcula qué QSOs son repetidos.
 
-import type { Log, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
+import type { Log, Perfil, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
+import { esActivacion, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo } from '../../nucleo/src/referencias.ts';
 import { MODOS_ELEGIBLES, bandaDeFrecuencia, bandasElegibles, datosBanda, nombreModo } from '../../nucleo/src/bandas.ts';
 import { resolverDxcc, normalizar } from '../../nucleo/src/indicativos.ts';
 import { decidirRepetido } from '../../nucleo/src/repetidos.ts';
@@ -19,7 +20,7 @@ const ORIGINAL = '__original';
 export type Resultado = { accion: 'guardar'; qso: Qso } | { accion: 'borrar' } | null;
 
 /** Abre la ventana de edición. Devuelve el QSO cambiado (sin guardar), 'borrar' o null si se cancela. */
-export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
+export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Promise<Resultado> {
   const concurso = log.tipo === 'concurso';
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
   const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
@@ -42,6 +43,16 @@ export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
   const intEnv = h('input', { class: 'mono', value: q.intercambioEnv ?? '', autocomplete: 'off' });
   const intRec = h('input', { class: 'mono', value: q.intercambioRec ?? '', autocomplete: 'off' });
   const notas = h('input', { value: q.notas ?? '', autocomplete: 'off' });
+  // Se enseñan si el log es una activación o la opción está puesta, y siempre que el QSO ya los tenga.
+  const verRef = esActivacion(log) || !!(q.refPota || q.refSota || q.refWwff);
+  const verLoc = !!perfil?.opciones?.locatorCorresponsal || !!q.locator;
+  const refOtro = h('input', { class: 'mono', value: textoReferencias({ pota: q.refPota, sota: q.refSota, wwff: q.refWwff }).replace(/ · /g, ', '), autocomplete: 'off', spellcheck: 'false', placeholder: 'EA-0123' });
+  const locOtro = h('input', { class: 'mono', value: q.locator ?? '', autocomplete: 'off', spellcheck: 'false', maxlength: '8', placeholder: 'IN80' });
+  const ayudaLoc = h('small', { class: 'ayuda-campo' });
+  const miLoc = log.locator || perfil?.locator;
+  const verDistancia = () => { const l = normalizarLocator(locOtro.value); const d = l && miLoc ? distanciaRumbo(miLoc, l) : null; ayudaLoc.textContent = d ? `${d.km.toLocaleString('es')} km · rumbo ${d.rumbo}°` : ''; };
+  locOtro.addEventListener('input', () => { locOtro.value = locOtro.value.toUpperCase().replace(/\s/g, ''); verDistancia(); });
+  verDistancia();
   const pais = h('p', { class: 'suave pais-edicion', 'aria-live': 'polite' });
   const error = h('p', { class: 'mensaje error', role: 'alert', hidden: true });
 
@@ -67,6 +78,9 @@ export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
       campo('Banda', selBanda), campo('Modo', selModo),
       campo('RST env.', rstEnv), campo('RST rec.', rstRec),
       conIntercambio && campo(etiquetaInt + ' env.', intEnv), conIntercambio && campo(etiquetaInt + ' rec.', intRec)),
+    (verRef || verLoc) && h('div', { class: 'rejilla-edicion' },
+      verRef && campo('Ref. del otro (POTA, SOTA, WWFF)', refOtro),
+      verLoc && h('label', { class: 'etiqueta-campo' }, 'Locator', locOtro, ayudaLoc)),
     campo('Notas', notas),
     error,
     h('div', { class: 'botones-edicion' },
@@ -98,7 +112,10 @@ export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
       if (b !== selBanda.value) return fallo(`${frec.value} MHz es de ${b}, no de ${selBanda.value}.`, selBanda);
     }
     if (!rstEnv.value.trim() || !rstRec.value.trim()) return fallo('Falta el RST.', rstEnv.value.trim() ? rstRec : rstEnv);
-    if (concurso && !datosBanda(selBanda.value)?.concurso) return fallo(`${selBanda.value} no se permite en concursos.`, selBanda);
+    const refs = leerReferencias(refOtro.value);
+    if (verRef && refs.errores.length) return fallo(`Referencia que no es POTA, SOTA ni WWFF: ${refs.errores.join(', ')}.`, refOtro);
+    if (verLoc && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return fallo('El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.', locOtro);
+    if (concurso && !esActivacion(log) && !datosBanda(selBanda.value)?.concurso) return fallo(`${selBanda.value} no se permite en concursos.`, selBanda);
 
     const nuevo: Qso = { ...q, indicativo: call, banda: selBanda.value, rstEnv: rstEnv.value.trim(), rstRec: rstRec.value.trim() };
     const segundos = q.inicioUtc.slice(17, 19) || '00';
@@ -113,6 +130,8 @@ export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
     const texto = (v: string) => v.trim().toUpperCase() || undefined;
     if (conIntercambio) { nuevo.intercambioEnv = texto(intEnv.value); nuevo.intercambioRec = texto(intRec.value); }
     nuevo.notas = notas.value.trim() || undefined;
+    if (verRef) { nuevo.refPota = refs.pota; nuevo.refSota = refs.sota; nuevo.refWwff = refs.wwff; }
+    if (verLoc) nuevo.locator = normalizarLocator(locOtro.value) ?? undefined;
     if (call !== q.indicativo) {
       const r = resolverDxcc(datos.cty, call, datos.especiales);
       delete nuevo.dxcc; delete nuevo.pais; delete nuevo.zonaCq;

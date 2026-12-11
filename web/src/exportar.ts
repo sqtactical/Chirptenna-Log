@@ -36,7 +36,8 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
   let qsos = await qsosDeLog(log.id);
   const vivos = () => qsos.filter((q) => !q.borrado);
   const base = nombreArchivo(log);
-  const concurso = log.tipo === 'concurso';
+  // Cabrillo solo para concursos: una activación se sube en ADIF a la web del programa.
+  const concurso = log.tipo === 'concurso' && log.actividad !== 'activacion';
 
   const estado: { formato: Formato; alcance: Alcance; csv: 'excel-es' | 'internacional' } = { formato: concurso ? 'cabrillo' : 'adi', alcance: 'todos', csv: 'excel-es' };
   const hoy = new Date().toISOString().slice(0, 10);

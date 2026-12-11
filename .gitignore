@@ -20,3 +20,6 @@ desktop.ini
 
 # Configuración local de Claude Code
 .claude/
+
+# Documentos internos: notas de trabajo que no se publican
+interno/

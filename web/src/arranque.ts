@@ -15,6 +15,7 @@ export async function pantallaArranque(actual?: Perfil): Promise<HTMLElement> {
   const loc = h('input', { value: actual?.locator ?? '', autocomplete: 'off', class: 'mono', placeholder: 'IM98', maxlength: '6' });
   const idioma = h('select', {}, h('option', { value: 'es' }, 'Español'), h('option', { value: 'en' }, 'English (pronto)'), h('option', { value: 'ca' }, 'Català (aviat)'));
   idioma.value = actual?.idioma ?? 'es';
+  const conLocator = h('input', { type: 'checkbox', checked: !!actual?.opciones?.locatorCorresponsal });
   const error = h('p', { class: 'mensaje error', role: 'alert', hidden: true });
   ind.addEventListener('input', () => { ind.value = ind.value.toUpperCase().replace(/\s/g, ''); });
 
@@ -26,6 +27,7 @@ export async function pantallaArranque(actual?: Perfil): Promise<HTMLElement> {
     if (l && !LOCATOR.test(l)) { error.textContent = '✖ El locator tiene 4 o 6 caracteres, por ejemplo IM98 o IM98xx.'; error.hidden = false; loc.focus(); return; }
     const p: Perfil = { indicativo: i, idioma: idioma.value as Perfil['idioma'] };
     if (nombre.value.trim()) p.nombre = nombre.value.trim();
+    if (conLocator.checked) p.opciones = { ...actual?.opciones, locatorCorresponsal: true };
     if (l) p.locator = l.slice(0, 2).toUpperCase() + l.slice(2, 4) + l.slice(4).toLowerCase();
     await guardarPerfil(p);
     location.hash = '#/';
@@ -37,6 +39,8 @@ export async function pantallaArranque(actual?: Perfil): Promise<HTMLElement> {
     campo('Nombre (opcional)', nombre, 'Solo sale en un Cabrillo si lo pides.'),
     campo('Locator (opcional)', loc),
     campo('Idioma', idioma, 'De momento solo está en español.'),
+    actual && h('fieldset', { class: 'bloque opciones-perfil' }, h('legend', {}, 'Opciones'),
+      h('label', { class: 'casilla-caja' }, conLocator, h('span', {}, h('strong', {}, 'Pedir el locator del corresponsal'), h('br'), h('small', { class: 'suave' }, 'Añade un campo Locator al apuntar un QSO y enseña la distancia y el rumbo desde tu locator. Va a GRIDSQUARE y DISTANCE en el ADIF.')))),
     error,
     h('div', { class: 'acciones' }, actual && h('a', { href: '#/' }, 'Cancelar'), h('button', { type: 'submit', class: 'principal' }, actual ? 'Guardar' : 'Empezar')),
     !actual && h('p', { class: 'suave nota' }, '¿Ya usabas Chirptenna Log en otro navegador? ', h('a', { href: '#/copias' }, 'Restaura una copia de seguridad'), '.'),

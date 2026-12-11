@@ -64,6 +64,7 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | nombre | texto, opcional | Solo se exporta si el usuario lo pide |
 | locator | texto, 4 o 6 caracteres | IM98 o IM98xx |
 | idioma | es, en, ca |  |
+| opciones.locator\_corresponsal | sí o no | Pedir el locator del otro y enseñar distancia y rumbo. Desactivado por defecto |
 
 **Log**: el logbook diario es único; cada concurso o activación tiene el suyo.
 
@@ -71,6 +72,8 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | --- | --- | --- |
 | id | UUID |  |
 | tipo | diario o concurso |  |
+| actividad | concurso o activación | Solo eventos. Una activación no usa intercambio ni Cabrillo y admite WARC y 60 m |
+| referencias | POTA, SOTA, WWFF | Solo activaciones: EA-0123, EA4/MD-001, EAFF-0123 |
 | nombre | texto | Feria de Albacete |
 | indicativo\_estacion | texto | AM5FAB. Va a STATION\_CALLSIGN |
 | inicio, fin | fecha y hora UTC | Solo concursos; avisa de QSOs fuera |
@@ -96,6 +99,8 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | intercambio\_env, intercambio\_rec | texto, opcional | Serie o provincia |
 | dxcc, pais, zona\_cq | número, texto, número | Calculados al guardar; editables |
 | notas | texto |  |
+| locator | texto, opcional | Del corresponsal, 4, 6 u 8 caracteres |
+| ref\_pota, ref\_sota, ref\_wwff | texto, opcional | Del corresponsal si también activa; POTA admite varias separadas por comas |
 | repetido | sí o no | Calculado; se guarda si se aceptó a sabiendas |
 | origen | tecleado, importado, pasado a limpio |  |
 | hora\_apuntada, referencia | texto, local o UTC | Solo al pasar a limpio, para poder revisarlo |
@@ -247,6 +252,9 @@ Exportado con Chirptenna Log 0.1
 | MY\_GRIDSQUARE | locator del log o del perfil | IM98 | Si se conoce |
 | DXCC, COUNTRY, CQZ | entidad calculada | 230 · FEDERAL REPUBLIC OF GERMANY · 14 | Si hay entidad |
 | STX, SRX o STX\_STRING, SRX\_STRING | intercambio | 012 · AB | Si el concurso lo usa |
+| GRIDSQUARE, DISTANCE | locator del corresponsal y km desde el propio | IN80DK · 312 | Si hay locator |
+| POTA\_REF, SOTA\_REF, WWFF\_REF | referencias del corresponsal | EA-0456 | Si las hay |
+| MY\_POTA\_REF, MY\_SOTA\_REF, MY\_WWFF\_REF | referencias de la activación | EA-0123 | Solo activaciones |
 | COMMENT | notas | Club EB5RCA | Si hay notas |
 | APP\_CHIRPTENNA\_DUPE | repetido marcado | Y | Solo repetidos |
 | Campos importados no usados | campos\_extra | APP\_WSJTX\_… | Tal como llegaron |
@@ -374,16 +382,3 @@ El orden va de dentro afuera: primero el núcleo que escribe archivos correctos,
 2. **0.1-beta, web en github.io.** Primer arranque, inicio, diario, concurso, registro, importar y exportar, con los tres temas y sin conexión. Después, buscar y editar, resumen y pasar a limpio. Se cierra tras usarla en una activación real y enviar su Cabrillo sin que el corrector lo rechace. La versión de escritorio (Tauri) envuelve la misma web.
 3. **0.1, versión pública.** Escritorio instalada y portable, móvil, preferencias e idiomas. Publicación en GitHub con código AGPL v3 y binarios.
 4. **0.2, integraciones.** Las de la sección anterior, empezando por subir a LoTW y a QRZ Logbook desde la versión de escritorio.
-
-## Preguntas abiertas
-
-- [x] Framework de interfaz: ninguno. TypeScript sin dependencias, compilado con la función de Node que quita los tipos; la web pesa menos de 400 KB.
-- [x] Script de rareza escrito y primera lista generada (diciembre de 2025 a diciembre de 2026), con correcciones para P5, KP5 y XF4.
-- [ ] Confirmar si la RBN está de acuerdo en publicar los recuentos por entidad con licencia AGPL dentro del programa.
-- [ ] ¿La v0.1 calcula puntos y multiplicadores, o solo cuenta QSOs válidos?
-- [ ] ¿Qué lista de provincias se usa para el intercambio RST + provincia (códigos de dos letras: AB, M, V…)?
-- [ ] ¿Se firman los binarios de Windows? Sin firma, SmartScreen avisa al instalar; el certificado tiene coste anual.
-- [x] Nombre del repositorio: chirptenna-log.
-- [x] Repetidos: EA5XXX con cualquier sufijo cuenta como el mismo indicativo.
-- [x] Versión de ADIF: la última publicada, hoy la 3.1.8. En .adi solo ASCII; acentos completos en .adx.
-- [x] cty.csv: licencia MIT, va incluido en el programa (`datos/cty/`).

@@ -16,6 +16,7 @@ import { h, poner, avisar, uuid, icono } from './ui.ts';
 import { selectorDosPasos, opcionesAgrupadas, opcionesBanda, opcionesModo, gruposBanda, gruposModo, grupoDeBanda, grupoDeModo } from './selector.ts';
 import { editarQso, recalcularRepetidos } from './editar.ts';
 import { panelPaises } from './paises.ts';
+import { esActivacion, programasDe, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo, PROGRAMAS } from '../../nucleo/src/referencias.ts';
 
 /** Frecuencias sugeridas (MHz) por banda y modo. Solo las de uso claro; si no hay, se escribe a mano. */
 const SUGERIDAS: Record<string, number> = {
@@ -84,6 +85,10 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   };
   fecha.addEventListener('input', () => { fechaManual = !!fecha.value && fecha.value !== hoyUtc(); ponerFechaAuto(); });
   const notas = h('input', { id: 'r-notas', autocomplete: 'off', placeholder: 'Notas' });
+  const refOtro = h('input', { id: 'r-ref', class: 'mono', autocomplete: 'off', spellcheck: 'false', title: 'Si el otro también está activando: su referencia POTA, SOTA o WWFF (una o varias, separadas por comas)' });
+  const ayudaRef = h('small', { class: 'ayuda-campo', 'aria-live': 'polite' });
+  const locOtro = h('input', { id: 'r-loc', class: 'mono', autocomplete: 'off', spellcheck: 'false', maxlength: '8', placeholder: 'IN80' });
+  const ayudaLoc = h('small', { class: 'ayuda-campo', 'aria-live': 'polite' });
   const qrz = h('a', { class: concurso ? 'boton-qrz' : 'boton-qrz peque', target: '_blank', rel: 'noopener noreferrer', title: 'Abrir en qrz.com · Alt+Q', 'aria-disabled': 'true' }, 'QRZ', icono('externo'));
   const info = h('div', { class: concurso ? 'info-indicativo' : 'ficha-pais', 'aria-live': 'polite' });
   const repetido = h('div', { class: 'mensaje aviso con-accion', role: 'alert', hidden: true });
@@ -98,6 +103,11 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const cuentaPie = h('span');
 
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
+  const activacion = esActivacion(log);
+  const programas = programasDe(log);
+  const conLocator = !!perfil.opciones?.locatorCorresponsal;
+  const miLocator = log.locator || perfil.locator;
+  refOtro.placeholder = programas.map((p) => PROGRAMAS.find((x) => x.programa === p.programa)!.ejemplo).join(', ') || 'EA-0123';
   const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
 
   const pintarBanda = () => {
@@ -157,6 +167,14 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     if (intRec.value.trim()) q.intercambioRec = intRec.value.trim().toUpperCase();
     if (notas.value.trim()) q.notas = notas.value.trim();
     if (hora.value.trim()) { q.horaApuntada = hora.value.trim(); q.referencia = 'utc'; }
+    if (activacion && refOtro.value.trim()) {
+      const r = leerReferencias(refOtro.value);
+      if (r.pota) q.refPota = r.pota;
+      if (r.sota) q.refSota = r.sota;
+      if (r.wwff) q.refWwff = r.wwff;
+    }
+    const loc = conLocator && normalizarLocator(locOtro.value);
+    if (loc) q.locator = loc;
     const r = resolverDxcc(datos.cty, call, datos.especiales);
     if (r) { if (r.entidad.dxcc) q.dxcc = r.entidad.dxcc; q.pais = r.entidad.nombre; q.zonaCq = r.cq; }
     return q;
@@ -168,13 +186,30 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       const f = Number(frec.value.replace(',', '.'));
       if (!Number.isFinite(f) || !bandaDeFrecuencia(f)) return { error: `${frec.value} MHz no está en ninguna banda de radioaficionado.` };
     }
-    if (concurso && !bandaPermitida('concurso', sel.banda)) return { aviso: `${sel.banda} no se permite en concursos.` };
+    if (concurso && !activacion && !bandaPermitida('concurso', sel.banda)) return { aviso: `${sel.banda} no se permite en concursos.` };
     if (concurso && log.bandas?.length && !log.bandas.includes(sel.banda)) return { aviso: `${sel.banda} está fuera de las bandas del evento.` };
     if (q && !/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(q.indicativo)) return { error: 'El indicativo solo puede llevar letras, cifras y /.' };
+    if (activacion && refOtro.value.trim()) {
+      const malas = leerReferencias(refOtro.value).errores;
+      if (malas.length) return { error: `Referencia que no es POTA, SOTA ni WWFF: ${malas.join(', ')}. Se escriben como EA-0123, EA4/MD-001 o EAFF-0123.` };
+    }
+    if (conLocator && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return { error: 'El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.' };
     return {};
   }
 
+  function pintarAyudas(): void {
+    if (activacion) {
+      const r = leerReferencias(refOtro.value);
+      ayudaRef.textContent = refOtro.value.trim() ? (r.errores.length ? '' : textoReferencias(r).replace(/^/, 'Parque a parque: ')) : 'Solo si el otro también está activando';
+    }
+    if (conLocator) {
+      const loc = normalizarLocator(locOtro.value);
+      const d = loc && miLocator ? distanciaRumbo(miLocator, loc) : null;
+      ayudaLoc.textContent = d ? `${d.km.toLocaleString('es')} km · rumbo ${d.rumbo}°` : loc && !miLocator ? 'Pon tu locator en tus datos para ver la distancia' : '';
+    }
+  }
   function comprobar(): void {
+    pintarAyudas();
     const q = borrador();
     const p = problemas(q);
     mensaje.hidden = !p.error && !p.aviso;
@@ -225,13 +260,14 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('div', { class: 'linea1' }, h('strong', {}, nombrePais), etiquetas, qrz),
       h('span', { class: 'detalle' }, [detalle, n ? `trabajado ${n} ${n === 1 ? 'vez' : 'veces'}` : 'primera vez en este log'].filter(Boolean).join(' · ')));
   }
-  for (const c of [ind, rstEnv, rstRec, hora, fecha, intEnv, intRec]) c.addEventListener('input', comprobar);
+  for (const c of [ind, rstEnv, rstRec, hora, fecha, intEnv, intRec, refOtro, locOtro]) c.addEventListener('input', comprobar);
+  for (const c of [refOtro, locOtro]) c.addEventListener('input', () => { const p = c.selectionStart; c.value = c.value.toUpperCase().replace(/\s/g, c === refOtro ? ' ' : ''); c.setSelectionRange(p, p); });
   ind.addEventListener('input', () => { const p = ind.selectionStart; ind.value = ind.value.toUpperCase().replace(/\s/g, ''); ind.setSelectionRange(p, p); });
 
   // ---------- guardar ----------
   const siguienteSerie = () => String(vivos().length + 1).padStart(3, '0');
   function limpiarCampos(): void {
-    ind.value = ''; intRec.value = ''; notas.value = ''; hora.value = '';
+    ind.value = ''; intRec.value = ''; notas.value = ''; hora.value = ''; refOtro.value = ''; locOtro.value = '';
     ponerFechaAuto();
     rstEnv.value = RST_POR_DEFECTO(sel.modo); rstRec.value = RST_POR_DEFECTO(sel.modo);
     if (log.intercambio === 'rst-serie') intEnv.value = siguienteSerie();
@@ -282,7 +318,10 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
         conIntercambio && etiqueta(etiquetaInt + ' rec.', intRec, 'medio'),
         h('button', { type: 'submit', class: 'principal guardar' }, 'Guardar · Enter')),
       h('div', { class: 'fila-secundaria' },
-        etiqueta('Frecuencia (MHz) · Alt+F', frec), etiqueta('Hora UTC', hora), etiqueta('Fecha UTC', fecha), etiqueta('Notas', notas, 'crece')),
+        etiqueta('Frecuencia (MHz) · Alt+F', frec), etiqueta('Hora UTC', hora), etiqueta('Fecha UTC', fecha),
+        activacion && h('label', { class: 'etiqueta-campo' }, 'Ref. del otro', refOtro, ayudaRef),
+        conLocator && h('label', { class: 'etiqueta-campo' }, 'Locator', locOtro, ayudaLoc),
+        etiqueta('Notas', notas, 'crece')),
       info, repetido, mensaje)
     : h('form', { class: 'tarjeta entrada nuevo-qso', 'aria-label': 'Nuevo QSO' },
       h('h2', {}, 'Nuevo QSO'),
@@ -291,7 +330,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('div', { class: 'rejilla-diario' },
         etiqueta('Frecuencia', frec), etiqueta('Banda · Alt+B', selBanda), etiqueta('Modo · Alt+M', selModo),
         etiqueta('RST env.', rstEnv), etiqueta('RST rec.', rstRec), etiqueta('Hora UTC', hora)),
-      h('div', { class: 'fila-secundaria' }, etiqueta('Fecha UTC', fecha), etiqueta('Notas', notas, 'crece')),
+      h('div', { class: 'fila-secundaria' }, etiqueta('Fecha UTC', fecha), conLocator && h('label', { class: 'etiqueta-campo' }, 'Locator', locOtro, ayudaLoc), etiqueta('Notas', notas, 'crece')),
       h('div', { class: 'botones-qso' },
         h('button', { type: 'submit', class: 'principal' }, 'Guardar · Enter'),
         h('button', { type: 'button', onclick: () => limpiarCampos() }, 'Limpiar · Esc')));
@@ -324,13 +363,14 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('td', {}, nombreModo(q.modo, q.submodo)),
       h('td', { class: 'mono' }, q.rstEnv + '/' + q.rstRec),
       conIntercambio ? h('td', { class: 'mono' }, (q.intercambioEnv ?? '') + '/' + (q.intercambioRec ?? '')) : null,
+      activacion ? h('td', { class: 'mono' }, textoReferencias({ pota: q.refPota, sota: q.refSota, wwff: q.refWwff })) : null,
       h('td', { class: 'pais' }, q.pais ?? '', q.repetido && h('span', { class: 'etiqueta repetido' }, 'repetido')),
       !concurso && h('td', { class: 'suave' }, q.notas ?? ''),
       h('td', {}, h('button', { type: 'button', class: 'enlace', title: 'Borrar este QSO', 'aria-label': `Borrar ${q.indicativo}`, onclick: () => borrar(q) }, '✕')))));
     if (!mostrados.length) poner(lista, h('tr', {}, h('td', { colspan: '10', class: 'vacio' }, filtro ? 'Ningún QSO coincide con la búsqueda.' : 'Aún no hay QSOs en este log.')));
   }
   async function editar(q: Qso): Promise<void> {
-    const r = await editarQso(q, log, datos);
+    const r = await editarQso(q, log, datos, perfil);
     if (!r) return;
     if (r.accion === 'borrar') { await borrar(q); return; }
     await guardarQso(r.qso);
@@ -409,7 +449,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const avisoCerrado = h('div', { class: 'mensaje aviso con-accion' }, 'Este log está cerrado: se puede consultar y exportar.',
     h('button', { type: 'button', class: 'derecha', onclick: async () => { log.estado = 'abierto'; await guardarLog(log); location.reload(); } }, 'Volver a abrirlo'));
 
-  const columnasTabla = ['UTC', 'Indicativo', 'Banda', 'Modo', 'RST e/r', conIntercambio ? 'Interc. e/r' : null, 'País', concurso ? null : 'Notas', ''].filter((x) => x !== null) as string[];
+  const columnasTabla = ['UTC', 'Indicativo', 'Banda', 'Modo', 'RST e/r', conIntercambio ? 'Interc. e/r' : null, activacion ? 'Ref.' : null, 'País', concurso ? null : 'Notas', ''].filter((x) => x !== null) as string[];
   const tabla = h('section', { class: 'panel-tabla', 'aria-labelledby': 'h-lista' },
     h('header', {}, h('h2', { id: 'h-lista' }, concurso ? 'Últimas estaciones' : 'Últimos QSOs'), buscar),
     resultadoBusqueda,
@@ -427,7 +467,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   let el: HTMLElement;
   if (concurso) {
     const barra = h('div', { class: 'barra-estacion' },
-      h('div', { class: 'estacion-evento' }, h('span', { class: 'indicativo-evento' }, log.indicativoEstacion), h('span', {}, [log.nombre, log.club && 'club ' + log.club].filter(Boolean).join(' · '))),
+      h('div', { class: 'estacion-evento' }, h('span', { class: 'indicativo-evento' }, log.indicativoEstacion), h('span', {}, [log.nombre, log.club && 'club ' + log.club, ...programas.map((p) => `${p.programa} ${p.referencia}`)].filter(Boolean).join(' · '))),
       log.reglaRepetidos && h('a', { class: 'pastilla-regla', href: '#/evento/' + log.id, title: 'Cambiar la regla en la configuración del concurso' }, icono('repetir'), textoRegla(log.reglaRepetidos)),
       h('div', { class: 'controles-estacion', role: 'group', 'aria-label': 'Banda, modo y frecuencia actuales' },
         h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Banda · Alt+B'), pasosBanda.el),
