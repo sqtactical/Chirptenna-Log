@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chirptenna Log</title>
+<meta name="description" content="Logbook de radioaficionado de código abierto: diario, concursos y activaciones. ADIF, Cabrillo y CSV.">
+<meta name="theme-color" content="#1D3557">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+<script>
+  // Tema antes de pintar, para que no parpadee.
+  try { document.documentElement.dataset.tema = localStorage.getItem('chirptenna-tema') || 'auto'; } catch (e) {}
+</script>
+<script type="module" src="app/app.js"></script>
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="#/">
+    <img class="logo logo-dia" src="marca/logo-chirptenna-log-pequeno.svg" alt="" width="36" height="36">
+    <img class="logo logo-noche" src="marca/logo-chirptenna-log-pequeno-noche.svg" alt="" width="36" height="36">
+    <span>Chirptenna Log</span>
+  </a>
+  <span id="estacion" class="estacion"></span>
+  <button id="tema" class="boton-tema" type="button" title="Cambiar tema (Ctrl+Mayús+N: modo noche)">Tema</button>
+</header>
+<main id="app" class="app" tabindex="-1"><p class="cargando">Cargando…</p></main>
+<div id="aviso" class="aviso-flotante" role="status" aria-live="polite" hidden></div>
+<noscript><p class="cargando">Chirptenna Log necesita JavaScript.</p></noscript>
+</body>
+</html>

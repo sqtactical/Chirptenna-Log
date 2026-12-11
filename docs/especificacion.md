@@ -364,13 +364,13 @@ Integraciones para después de la v0.1, en el orden en que más ahorran trabajo:
 El orden va de dentro afuera: primero el núcleo que escribe archivos correctos, después la interfaz y por último la web. Cada fase se cierra solo cuando pasa su comprobación.
 
 1. **0.1-alfa, núcleo.** Modelo de datos, DXCC, repetidos, conversión de horas, exportar ADIF, Cabrillo y CSV, importar ADIF. Se cierra cuando los tests pasan y un ADIF exportado se importa sin errores en TQSL (LoTW) y en otro logger.
-2. **0.1-beta, escritorio.** Instalada y portable con primer arranque, inicio, diario, concurso, buscar y editar, exportar y resumen. Se cierra tras usarla en una activación real y enviar su Cabrillo sin que el corrector lo rechace.
-3. **0.1, versión pública.** Web y móvil, los tres temas, importar, pasar a limpio y preferencias. Publicación en GitHub con código AGPL v3, binarios y la web en github.io.
+2. **0.1-beta, web en github.io.** Primer arranque, inicio, diario, concurso, registro, importar y exportar, con los tres temas y sin conexión. Después, buscar y editar, resumen y pasar a limpio. Se cierra tras usarla en una activación real y enviar su Cabrillo sin que el corrector lo rechace. La versión de escritorio (Tauri) envuelve la misma web.
+3. **0.1, versión pública.** Escritorio instalada y portable, móvil, preferencias e idiomas. Publicación en GitHub con código AGPL v3 y binarios.
 4. **0.2, integraciones.** Las de la sección anterior, empezando por QRZ XML y LoTW.
 
 ## Preguntas abiertas
 
-- [ ] ¿Qué framework de interfaz: Svelte, React o Vue? Cualquiera encaja con Tauri; Svelte da la descarga web más ligera.
+- [x] Framework de interfaz: ninguno. TypeScript sin dependencias, compilado con la función de Node que quita los tipos; la web pesa menos de 400 KB.
 - [x] Script de rareza escrito y primera lista generada (diciembre de 2025 a diciembre de 2026), con correcciones para P5, KP5 y XF4.
 - [ ] Confirmar si la RBN está de acuerdo en publicar los recuentos por entidad con licencia AGPL dentro del programa.
 - [ ] ¿La v0.1 calcula puntos y multiplicadores, o solo cuenta QSOs válidos?

@@ -17,8 +17,8 @@ const qsos = [
 test('ADIF .adi: cabecera, longitudes, ASCII y orden', () => {
   const adi = exportarAdi(logConcurso, perfil, qsos, AHORA);
   const lineas = adi.split('\r\n');
-  assert.equal(lineas[0], 'Exportado con Chirptenna Log 0.1-alfa');
-  assert.equal(lineas[1], '<ADIF_VER:5>3.1.8 <PROGRAMID:14>Chirptenna Log <PROGRAMVERSION:8>0.1-alfa');
+  assert.equal(lineas[0], 'Exportado con Chirptenna Log 0.1-beta');
+  assert.equal(lineas[1], '<ADIF_VER:5>3.1.8 <PROGRAMID:14>Chirptenna Log <PROGRAMVERSION:8>0.1-beta');
   assert.equal(lineas[2], '<CREATED_TIMESTAMP:15>20260914 180300');
   assert.ok(/^[\x00-\x7f]*$/.test(adi), 'solo ASCII');
   assert.match(adi, /<CALL:6>EA1AAA <QSO_DATE:8>20260912 <TIME_ON:4>1648 <BAND:3>40m <FREQ:5>7.025 <MODE:2>CW/);
@@ -119,7 +119,7 @@ test('utilidades ADIF', () => {
 test('Cabrillo 3.0: cabecera y líneas QSO de la especificación', () => {
   const cab = exportarCabrillo(logConcurso, perfil, qsos).split('\r\n');
   assert.equal(cab[0], 'START-OF-LOG: 3.0');
-  assert.ok(cab.includes('CREATED-BY: Chirptenna Log 0.1-alfa'));
+  assert.ok(cab.includes('CREATED-BY: Chirptenna Log 0.1-beta'));
   assert.ok(cab.includes('CONTEST: FERIA-ALBACETE'));
   assert.ok(cab.includes('CALLSIGN: AM5FAB'));
   assert.ok(cab.includes('CATEGORY-OPERATOR: SINGLE-OP'));

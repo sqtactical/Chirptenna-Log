@@ -1,0 +1,73 @@
+// Chirptenna Log web — arranque, rutas y tema.
+// Copyright (C) 2026 Chirptenna
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Rutas (en el hash, para que funcione en GitHub Pages sin servidor):
+//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id>
+
+import { leerPerfil, leerLog } from './almacen.ts';
+import { h, poner } from './ui.ts';
+import { pantallaArranque } from './arranque.ts';
+import { pantallaInicio } from './inicio.ts';
+import { pantallaEvento } from './evento.ts';
+import { pantallaRegistro } from './registro.ts';
+import { pantallaExportar } from './exportar.ts';
+
+const raiz = document.getElementById('app') as HTMLElement;
+let limpiar: (() => void) | undefined;
+
+async function mostrar(): Promise<void> {
+  limpiar?.();
+  limpiar = undefined;
+  const perfil = await leerPerfil();
+  const ruta = location.hash.replace(/^#\/?/, '').split('/');
+  const estacion = document.getElementById('estacion') as HTMLElement;
+  estacion.textContent = perfil?.indicativo ?? '';
+  try {
+    if (!perfil || ruta[0] === 'arranque') { poner(raiz, await pantallaArranque(perfil)); return; }
+    if (ruta[0] === 'evento') { poner(raiz, await pantallaEvento(perfil, ruta[1] === 'nuevo' ? undefined : ruta[1])); return; }
+    if (ruta[0] === 'log' || ruta[0] === 'exportar') {
+      const log = await leerLog(ruta[1] ?? '');
+      if (!log) { location.hash = '#/'; return; }
+      estacion.textContent = `${log.indicativoEstacion} · ${log.nombre}`;
+      if (ruta[0] === 'log') { const p = await pantallaRegistro(perfil, log); poner(raiz, p.el); limpiar = p.limpiar; p.enfocar(); }
+      else poner(raiz, await pantallaExportar(perfil, log));
+      return;
+    }
+    poner(raiz, await pantallaInicio(perfil));
+  } catch (e) {
+    console.error(e);
+    poner(raiz, h('div', { class: 'tarjeta error', role: 'alert' }, h('h1', {}, 'Algo ha fallado'), h('p', {}, String(e)), h('a', { href: '#/' }, 'Volver al inicio')));
+  }
+}
+
+// ---------- tema: auto → claro → oscuro → noche ----------
+const TEMAS = ['auto', 'claro', 'oscuro', 'noche'] as const;
+const NOMBRES: Record<string, string> = { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro', noche: 'Noche' };
+function ponerTema(t: string): void {
+  document.documentElement.dataset.tema = t;
+  try { localStorage.setItem('chirptenna-tema', t); } catch { /* sin almacenamiento */ }
+  const b = document.getElementById('tema') as HTMLElement;
+  b.textContent = 'Tema: ' + NOMBRES[t];
+  const meta = document.querySelector('meta[name="theme-color"]');
+  meta?.setAttribute('content', t === 'noche' ? '#000000' : t === 'oscuro' ? '#12152B' : '#1D3557');
+}
+document.getElementById('tema')?.addEventListener('click', () => {
+  const t = document.documentElement.dataset.tema ?? 'auto';
+  ponerTema(TEMAS[(TEMAS.indexOf(t as typeof TEMAS[number]) + 1) % TEMAS.length]);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'n') {
+    e.preventDefault();
+    ponerTema(document.documentElement.dataset.tema === 'noche' ? 'auto' : 'noche');
+  }
+});
+ponerTema(document.documentElement.dataset.tema ?? 'auto');
+
+window.addEventListener('hashchange', () => { void mostrar(); });
+void mostrar();
+
+// Sin conexión: el service worker guarda la app en la caché.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin service worker:', e));
+}
