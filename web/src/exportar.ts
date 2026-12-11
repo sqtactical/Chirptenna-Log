@@ -21,10 +21,10 @@ type Formato = 'adi' | 'adx' | 'csv' | 'cabrillo';
 type Alcance = 'todos' | 'pendientes' | 'fechas';
 
 const FORMATOS: { valor: Formato; nombre: string; desc: string; ext: string; tipo: string }[] = [
-  { valor: 'adi', nombre: 'ADIF', desc: 'Para LoTW, QRZ, Club Log y otros programas. Solo ASCII.', ext: '.adi', tipo: 'text/plain;charset=us-ascii' },
+  { valor: 'adi', nombre: 'ADIF', desc: 'Para LoTW, QRZ, Club Log y otros programas. Solo ASCII.', ext: '.adi', tipo: 'application/octet-stream' },
   { valor: 'adx', nombre: 'ADX', desc: 'ADIF en XML, con acentos completos.', ext: '.adx', tipo: 'application/xml;charset=utf-8' },
   { valor: 'csv', nombre: 'CSV', desc: 'Para Excel y otras hojas de cálculo.', ext: '.csv', tipo: 'text/csv;charset=utf-8' },
-  { valor: 'cabrillo', nombre: 'Cabrillo', desc: 'Para enviar el log al corrector del concurso.', ext: '.log', tipo: 'text/plain;charset=us-ascii' },
+  { valor: 'cabrillo', nombre: 'Cabrillo', desc: 'Para enviar el log al corrector del concurso.', ext: '.log', tipo: 'application/octet-stream' },
 ];
 
 /** Etiqueta encima del control. */

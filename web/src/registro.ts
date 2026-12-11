@@ -73,8 +73,16 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const rstRec = h('input', { id: 'r-rstr', inputmode: 'numeric', autocomplete: 'off' });
   const intEnv = h('input', { id: 'r-inte', autocomplete: 'off' });
   const intRec = h('input', { id: 'r-intr', autocomplete: 'off' });
-  const hora = h('input', { id: 'r-hora', class: 'mono', inputmode: 'numeric', autocomplete: 'off', placeholder: 'ahora', maxlength: '5', title: 'Vacío = la hora de ahora. HHMM o HH:MM en UTC.' });
-  const fecha = h('input', { id: 'r-fecha', type: 'date', title: 'Vacío = hoy (UTC)' });
+  const hora = h('input', { id: 'r-hora', class: 'mono', inputmode: 'numeric', autocomplete: 'off', placeholder: 'ahora', maxlength: '5', title: 'Vacío = la hora de ahora en UTC (la que se ve en gris). Escribe HHMM o HH:MM para apuntar otra.' });
+  const fecha = h('input', { id: 'r-fecha', type: 'date', title: 'Hoy en UTC: cambia sola a las 00:00 UTC. Cámbiala para apuntar otro día; vacía vuelve a hoy.' });
+  // La fecha se rellena sola con la de hoy (UTC) y avanza a medianoche, salvo que se haya puesto otra a mano.
+  const hoyUtc = () => new Date().toISOString().slice(0, 10);
+  let fechaManual = false;
+  const ponerFechaAuto = () => {
+    if (!fechaManual && fecha.value !== hoyUtc()) fecha.value = hoyUtc();
+    hora.placeholder = new Date().toISOString().slice(11, 16);
+  };
+  fecha.addEventListener('input', () => { fechaManual = !!fecha.value && fecha.value !== hoyUtc(); ponerFechaAuto(); });
   const notas = h('input', { id: 'r-notas', autocomplete: 'off', placeholder: 'Notas' });
   const qrz = h('a', { class: concurso ? 'boton-qrz' : 'boton-qrz peque', target: '_blank', rel: 'noopener noreferrer', title: 'Abrir en qrz.com · Alt+Q', 'aria-disabled': 'true' }, 'QRZ', icono('externo'));
   const info = h('div', { class: concurso ? 'info-indicativo' : 'ficha-pais', 'aria-live': 'polite' });
@@ -136,7 +144,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     if (!call) return null;
     const f = frec.value ? Number(frec.value.replace(',', '.')) : undefined;
     const ahora = new Date();
-    const dia = fecha.value || ahora.toISOString().slice(0, 10);
+    const dia = (fechaManual && fecha.value) || ahora.toISOString().slice(0, 10);
     const m = HORA.exec(hora.value.trim());
     const inicioUtc = m ? `${dia}T${m[1]}:${m[2]}:00Z` : `${dia}T${ahora.toISOString().slice(11, 16)}:00Z`;
     const q: Qso = {
@@ -224,6 +232,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const siguienteSerie = () => String(vivos().length + 1).padStart(3, '0');
   function limpiarCampos(): void {
     ind.value = ''; intRec.value = ''; notas.value = ''; hora.value = '';
+    ponerFechaAuto();
     rstEnv.value = RST_POR_DEFECTO(sel.modo); rstRec.value = RST_POR_DEFECTO(sel.modo);
     if (log.intercambio === 'rst-serie') intEnv.value = siguienteSerie();
     comprobar(); ind.focus();
@@ -451,6 +460,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   rstEnv.value = RST_POR_DEFECTO(sel.modo); rstRec.value = RST_POR_DEFECTO(sel.modo);
   if (log.intercambio === 'rst-serie') intEnv.value = siguienteSerie();
   pintarBanda(); pintarModo(); sugerir(); pintarLista(); pintarPaneles(); comprobar();
+  ponerFechaAuto();
+  const relojFecha = setInterval(ponerFechaAuto, 15000);
 
-  return { el, enfocar: () => ind.focus(), limpiar: () => document.removeEventListener('keydown', atajos) };
+  return { el, enfocar: () => ind.focus(), limpiar: () => { document.removeEventListener('keydown', atajos); clearInterval(relojFecha); } };
 }

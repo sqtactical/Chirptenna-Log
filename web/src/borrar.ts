@@ -28,7 +28,7 @@ export function botonEliminar(log: Log, perfil: Perfil, alEliminar: () => void, 
           ' No se puede deshacer. Si quieres conservarlos, descarga antes un ADIF.')
         : h('span', {}, h('strong', {}, `¿Eliminar «${log.nombre}»?`), ' No tiene QSOs. No se puede deshacer.'),
       h('span', { class: 'botones' },
-        qsos.length > 0 && h('button', { type: 'button', onclick: () => { descargar(nombreArchivo(log) + '.adi', exportarAdi(log, perfil, qsos), 'text/plain;charset=us-ascii'); } }, 'Descargar ADIF'),
+        qsos.length > 0 && h('button', { type: 'button', onclick: () => { descargar(nombreArchivo(log) + '.adi', exportarAdi(log, perfil, qsos), 'application/octet-stream'); } }, 'Descargar ADIF'),
         h('button', { type: 'button', onclick: inicial }, 'No'),
         si)));
     si.focus();

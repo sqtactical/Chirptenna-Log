@@ -23,6 +23,11 @@ Para publicar una versión:
 
 - Pasar a limpio en el núcleo guarda el modo como en ADIF (FT4 → MFSK/FT4), la frecuencia si se apuntó, y el RST habitual de cada modo; avisa de indicativos y bandas mal escritos, y una banda mal escrita no se hereda.
 - «Cerrar log» del pie del concurso pasa a ser «Resumen y cierre…».
+- En el registro, la fecha sale ya rellena con la de hoy (UTC) y avanza sola a medianoche; si se pone otra a mano se mantiene hasta vaciarla. La hora vacía enseña en gris la hora UTC con la que se guardará.
+
+### Corregido
+
+- Los ADIF (`.adi`) y Cabrillo (`.log`) se descargaban como `.adi.txt` o `.log.txt` en algunos navegadores (Safari, móviles): ahora se descargan con su extensión.
 
 ## [0.1-beta] — 2026-12-11
 
