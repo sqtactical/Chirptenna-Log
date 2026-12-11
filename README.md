@@ -4,7 +4,7 @@
 
 Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funcionará como programa instalado, como `.exe` portable y como web en github.io, sin conexión y sin cuentas.
 
-> **Estado: diseño.** Aún no hay programa que instalar. Este repositorio contiene la especificación de la versión 0.1, los datos que usará el programa (rareza de entidades DXCC e indicativos especiales) y la marca. El código empieza con la 0.1-alfa: el núcleo que lee y escribe ADIF, Cabrillo y CSV.
+> **Estado: 0.1-alfa en desarrollo.** Aún no hay programa que instalar. Ya está el [núcleo](nucleo/) que lee y escribe ADIF, Cabrillo y CSV, resuelve el DXCC y aplica las reglas de repetidos, con sus tests. Además están la especificación de la versión 0.1, los datos que usará el programa (rareza de entidades DXCC e indicativos especiales) y la marca.
 
 ## Qué hará la v0.1
 
@@ -23,11 +23,12 @@ Todo el detalle está en [docs/especificacion.md](docs/especificacion.md).
 | Carpeta | Qué hay |
 | --- | --- |
 | [`docs/`](docs/) | Especificación de la v0.1 |
+| [`nucleo/`](nucleo/) | Núcleo en TypeScript: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV |
 | [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
 | [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de los datos de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
 | [`marca/`](marca/) | Logo en SVG (normal, simplificado y modo noche), PNG de 16 a 1024 px, `favicon.ico` e `icon.ico` |
 
-Carpetas previstas cuando empiece el código: `nucleo/` (modelo de datos, DXCC, repetidos, ADIF, Cabrillo, CSV) y `app/` (interfaz y empaquetado con Tauri).
+Falta `app/`, con la interfaz y el empaquetado con Tauri, que llega en la 0.1-beta.
 
 ## Lista de rareza
 

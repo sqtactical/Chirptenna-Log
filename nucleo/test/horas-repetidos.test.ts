@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { localAUtc, leerHora, pasarALimpio, desfaseMinutos } from '../src/horas.ts';
+import { buscarRepetido, decidirRepetido, vecesTrabajado, PLANTILLAS } from '../src/repetidos.ts';
+import { bandaDeFrecuencia, normalizarModo, grupoModo } from '../src/bandas.ts';
+import type { ReglaRepetidos } from '../src/tipos.ts';
+import { qso } from './ayuda.ts';
+
+test('horario de verano europeo', () => {
+  assert.equal(desfaseMinutos(Date.parse('2026-01-15T12:00:00Z'), 'Europe/Madrid'), 60);
+  assert.equal(desfaseMinutos(Date.parse('2026-07-15T12:00:00Z'), 'Europe/Madrid'), 120);
+  assert.equal(desfaseMinutos(Date.parse('2026-01-15T12:00:00Z'), 'Atlantic/Canary'), 0);
+  assert.equal(desfaseMinutos(Date.parse('2026-07-15T12:00:00Z'), 'Atlantic/Canary'), 60);
+  // 2026: cambio el 29 de marzo y el 25 de octubre a la 01:00 UTC.
+  assert.equal(localAUtc('2026-03-29', 3 * 60 + 30, 'Europe/Madrid'), '2026-03-29T01:30:00Z');
+  assert.equal(localAUtc('2026-03-28', 23 * 60, 'Europe/Madrid'), '2026-03-28T22:00:00Z');
+  assert.equal(localAUtc('2026-10-25', 12 * 60, 'Europe/Madrid'), '2026-10-25T11:00:00Z');
+});
+
+test('01:30 CEST del 13/09 es 23:30 UTC del 12/09', () => {
+  assert.equal(localAUtc('2026-09-13', 90, 'Europe/Madrid'), '2026-09-12T23:30:00Z');
+});
+
+test('leer horas', () => {
+  assert.equal(leerHora('1814'), 18 * 60 + 14);
+  assert.equal(leerHora('18:14'), 18 * 60 + 14);
+  assert.equal(leerHora('814'), 8 * 60 + 14);
+  assert.equal(leerHora('2460'), null);
+  assert.equal(leerHora('25:00'), null);
+  assert.equal(leerHora('abc'), null);
+});
+
+test('pasar a limpio: herencia, medianoche y errores', () => {
+  const r = pasarALimpio([
+    { hora: '2350', indicativo: 'ea1aaa', banda: '40m', modo: 'SSB', rstEnv: '59', rstRec: '57' },
+    { hora: '23:58', indicativo: 'DL1ABC' },
+    { hora: '0005', indicativo: 'F5XYZ', modo: 'CW', rstEnv: '599', rstRec: '579' },
+    { hora: '99', indicativo: 'G0AAA' },
+    { hora: '0010', indicativo: '' },
+  ], { logId: 'l', fecha: '2026-09-12', referencia: 'local', zona: 'Europe/Madrid' });
+  assert.deepEqual(r.qsos.map((q) => q.inicioUtc), ['2026-09-12T21:50:00Z', '2026-09-12T21:58:00Z', '2026-09-12T22:05:00Z']);
+  assert.equal(r.qsos[1].banda, '40m');
+  assert.equal(r.qsos[1].rstRec, '57');
+  assert.equal(r.qsos[2].modo, 'CW');
+  assert.equal(r.qsos[2].horaApuntada, '2026-09-13 00:05');
+  assert.equal(r.qsos[2].referencia, 'local');
+  assert.equal(r.qsos[0].origen, 'pasado-a-limpio');
+  assert.deepEqual(r.errores.map((e) => e.linea), [4, 5]);
+});
+
+test('pasar a limpio en UTC', () => {
+  const r = pasarALimpio([{ hora: '1714', indicativo: 'DL1ABC', banda: '40m', modo: 'SSB' }], { logId: 'l', fecha: '2026-09-12', referencia: 'utc' });
+  assert.equal(r.qsos[0].inicioUtc, '2026-09-12T17:14:00Z');
+});
+
+test('bandas y modos', () => {
+  assert.equal(bandaDeFrecuencia(7.150), '40m');
+  assert.equal(bandaDeFrecuencia(144.300), '2m');
+  assert.equal(bandaDeFrecuencia(433.5), '70cm');
+  assert.equal(bandaDeFrecuencia(8), null);
+  assert.deepEqual(normalizarModo('usb'), { modo: 'SSB', submodo: 'USB' });
+  assert.deepEqual(normalizarModo('FT4'), { modo: 'MFSK', submodo: 'FT4' });
+  assert.deepEqual(normalizarModo('FT8'), { modo: 'FT8' });
+  assert.equal(grupoModo('FM'), 'fonia');
+  assert.equal(grupoModo('RTTY'), 'digital');
+});
+
+const regla = (p: keyof typeof PLANTILLAS, extra: Partial<ReglaRepetidos> = {}): ReglaRepetidos => ({ ...PLANTILLAS[p], accion: 'avisar', ...extra });
+
+// Ejemplo de la especificación: EA1AAA ya trabajado en 40m CW el sábado.
+const sabado = qso({ indicativo: 'EA1AAA', inicioUtc: '2026-09-12T16:48:00Z', modo: 'CW', rstEnv: '599', rstRec: '579' });
+const log = [sabado];
+const ssbSabado = { indicativo: 'EA1AAA', banda: '40m', modo: 'SSB', inicioUtc: '2026-09-12T18:00:00Z' };
+const cwDomingo = { indicativo: 'EA1AAA/P', banda: '40m', modo: 'CW', inicioUtc: '2026-09-13T09:00:00Z' };
+
+test('plantillas de repetidos con el ejemplo de la especificación', () => {
+  assert.equal(buscarRepetido(log, ssbSabado, regla('banda-modo-dia')), null);
+  assert.equal(buscarRepetido(log, cwDomingo, regla('banda-modo-dia')), null);
+  assert.equal(buscarRepetido(log, ssbSabado, regla('banda-modo')), null);
+  assert.equal(buscarRepetido(log, cwDomingo, regla('banda-modo'))?.id, sabado.id);
+  assert.equal(buscarRepetido(log, ssbSabado, regla('dia'))?.id, sabado.id);
+  assert.equal(buscarRepetido(log, cwDomingo, regla('dia')), null);
+  assert.equal(buscarRepetido(log, cwDomingo, regla('sin-repetidos'))?.id, sabado.id);
+});
+
+test('repetidos: prefijo distinto, modo agrupado, día local, borrados y acción', () => {
+  assert.equal(buscarRepetido(log, { ...cwDomingo, indicativo: 'EA8/EA1AAA' }, regla('sin-repetidos')), null);
+  const fonia = regla('banda-modo', { modo: 'grupo' });
+  const conSsb = [qso({ indicativo: 'EA1AAA', inicioUtc: '2026-09-12T10:00:00Z', modo: 'SSB' })];
+  assert.ok(buscarRepetido(conSsb, { ...ssbSabado, modo: 'AM' }, fonia));
+  assert.equal(buscarRepetido(conSsb, { ...ssbSabado, modo: 'AM' }, regla('banda-modo')), null);
+  // 23:30 UTC del 12 es ya día 13 en Madrid.
+  const tarde = [qso({ indicativo: 'EA1AAA', inicioUtc: '2026-09-12T23:30:00Z' })];
+  const manana = { ...ssbSabado, inicioUtc: '2026-09-13T08:00:00Z' };
+  assert.equal(buscarRepetido(tarde, manana, regla('dia')), null);
+  assert.ok(buscarRepetido(tarde, manana, regla('dia', { dia: 'local', zona: 'Europe/Madrid' })));
+  assert.equal(buscarRepetido([{ ...sabado, borrado: '2026-09-12T17:00:00Z' }], cwDomingo, regla('sin-repetidos')), null);
+  assert.equal(buscarRepetido(log, { ...sabado }, regla('sin-repetidos')), null, 'un QSO no es repetido de sí mismo');
+  const d = decidirRepetido(log, cwDomingo, regla('sin-repetidos', { accion: 'bloquear' }));
+  assert.ok(d.repetido && d.accion === 'bloquear' && d.anterior.inicioUtc === sabado.inicioUtc);
+  assert.equal(vecesTrabajado([...log, ...conSsb], 'EA1AAA/M'), 2);
+});

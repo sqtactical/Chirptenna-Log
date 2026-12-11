@@ -1,0 +1,13 @@
+{
+  "name": "@chirptenna-log/nucleo",
+  "version": "0.1.0-alfa",
+  "description": "Núcleo de Chirptenna Log: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "private": true,
+  "exports": "./src/index.ts",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  }
+}

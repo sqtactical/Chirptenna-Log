@@ -1,0 +1,327 @@
+// Chirptenna Log — ADIF 3.1.8: exportar .adi y .adx, importar .adi y .adx.
+// Copyright (C) 2026 Chirptenna
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { Log, Perfil, Qso } from './tipos.ts';
+import { bandaDeFrecuencia, normalizarModo } from './bandas.ts';
+import { resolverDxcc, type TablaCty, type DatosEspeciales } from './indicativos.ts';
+import { fechaValida } from './horas.ts';
+import { VERSION, PROGRAMA } from './version.ts';
+
+export const ADIF_VER = '3.1.8';
+
+// ---------- utilidades ----------
+
+/** Texto para .adi: solo ASCII imprimible. Quita acentos (á → a, ñ → n) y cambia saltos de línea por espacios. */
+export function aAscii(texto: string): string {
+  return texto
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[^\x20-\x7e]/g, '?');
+}
+
+function esAscii(texto: string): boolean {
+  return /^[\x20-\x7e]*$/.test(texto);
+}
+
+export function formatoFrecuencia(mhz: number): string {
+  const s = mhz.toFixed(6).replace(/0+$/, '');
+  const [ent, dec = ''] = s.split('.');
+  return `${ent}.${dec.padEnd(3, '0')}`;
+}
+
+function fechaAdif(iso: string): string { return iso.slice(0, 10).replaceAll('-', ''); }
+function horaAdif(iso: string): string {
+  const hhmm = iso.slice(11, 13) + iso.slice(14, 16);
+  const ss = iso.slice(17, 19);
+  return ss && ss !== '00' ? hhmm + ss : hhmm;
+}
+
+/** Campos de un QSO en orden de salida. Los valores son texto completo (con acentos si los hay). */
+function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
+  const c: [string, string][] = [];
+  const add = (k: string, v: string | number | undefined | null) => {
+    if (v === undefined || v === null || v === '') return;
+    c.push([k, String(v)]);
+  };
+  add('CALL', q.indicativo.toUpperCase());
+  add('QSO_DATE', fechaAdif(q.inicioUtc));
+  add('TIME_ON', horaAdif(q.inicioUtc));
+  add('BAND', q.banda.toLowerCase());
+  if (q.frecuenciaMhz !== undefined) add('FREQ', formatoFrecuencia(q.frecuenciaMhz));
+  add('MODE', q.modo.toUpperCase());
+  add('SUBMODE', q.submodo?.toUpperCase());
+  add('RST_SENT', q.rstEnv);
+  add('RST_RCVD', q.rstRec);
+  add('STATION_CALLSIGN', log.indicativoEstacion.toUpperCase());
+  add('OPERATOR', perfil.indicativo.toUpperCase());
+  add('MY_GRIDSQUARE', log.locator || perfil.locator);
+  add('DXCC', q.dxcc);
+  add('COUNTRY', q.pais);
+  add('CQZ', q.zonaCq);
+  const serie = log.intercambio === 'rst-serie';
+  for (const [valor, campo, campoTexto] of [[q.intercambioEnv, 'STX', 'STX_STRING'], [q.intercambioRec, 'SRX', 'SRX_STRING']] as const) {
+    if (!valor) continue;
+    if (serie && /^\d+$/.test(valor)) add(campo, valor); else add(campoTexto, valor);
+  }
+  add('COMMENT', q.notas);
+  if (q.repetido) add('APP_CHIRPTENNA_DUPE', 'Y');
+  const usados = new Set(c.map(([k]) => k));
+  for (const [k, v] of Object.entries(q.camposExtra ?? {})) {
+    const K = k.toUpperCase();
+    if (!usados.has(K)) add(K, v);
+  }
+  return c;
+}
+
+function vivos(qsos: readonly Qso[]): Qso[] {
+  return qsos.filter((q) => !q.borrado).sort((a, b) => a.inicioUtc.localeCompare(b.inicioUtc));
+}
+
+function marcaTiempo(ahora: Date): string {
+  const i = ahora.toISOString();
+  return `${fechaAdif(i)} ${i.slice(11, 13)}${i.slice(14, 16)}${i.slice(17, 19)}`;
+}
+
+// ---------- exportar .adi ----------
+
+function etiqueta(nombre: string, valor: string): string {
+  const v = aAscii(valor);
+  return `<${nombre}:${v.length}>${v}`;
+}
+
+export function exportarAdi(log: Log, perfil: Perfil, qsos: readonly Qso[], ahora = new Date()): string {
+  const out: string[] = [];
+  out.push(`Exportado con ${PROGRAMA} ${VERSION}`);
+  out.push([etiqueta('ADIF_VER', ADIF_VER), etiqueta('PROGRAMID', PROGRAMA), etiqueta('PROGRAMVERSION', VERSION)].join(' '));
+  out.push(etiqueta('CREATED_TIMESTAMP', marcaTiempo(ahora)));
+  out.push('<EOH>', '');
+  for (const q of vivos(qsos)) {
+    out.push(camposQso(q, log, perfil).map(([k, v]) => etiqueta(k, v)).join(' ') + ' <EOR>');
+  }
+  return out.join('\r\n') + '\r\n';
+}
+
+// ---------- exportar .adx ----------
+
+function xml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Campos con versión internacional en ADX: el normal va en ASCII y el _INTL con el texto completo. */
+const INTL: Record<string, string> = { COMMENT: 'COMMENT_INTL', COUNTRY: 'COUNTRY_INTL', NOTES: 'NOTES_INTL', NAME: 'NAME_INTL', QTH: 'QTH_INTL' };
+
+export function exportarAdx(log: Log, perfil: Perfil, qsos: readonly Qso[], ahora = new Date()): string {
+  const out: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', '<ADX>', '  <HEADER>'];
+  out.push(`    <ADIF_VER>${ADIF_VER}</ADIF_VER>`, `    <PROGRAMID>${xml(PROGRAMA)}</PROGRAMID>`, `    <PROGRAMVERSION>${xml(VERSION)}</PROGRAMVERSION>`);
+  out.push(`    <CREATED_TIMESTAMP>${marcaTiempo(ahora)}</CREATED_TIMESTAMP>`, '  </HEADER>', '  <RECORDS>');
+  for (const q of vivos(qsos)) {
+    out.push('    <RECORD>');
+    for (const [k, v] of camposQso(q, log, perfil)) {
+      const app = k.match(/^APP_([^_]+)_(.+)$/);
+      if (app) {
+        out.push(`      <APP PROGRAMID="${xml(app[1])}" FIELDNAME="${xml(app[2])}" TYPE="S">${xml(v)}</APP>`);
+      } else if (INTL[k] && !esAscii(v)) {
+        out.push(`      <${k}>${xml(aAscii(v))}</${k}>`, `      <${INTL[k]}>${xml(v)}</${INTL[k]}>`);
+      } else {
+        out.push(`      <${k}>${xml(v)}</${k}>`);
+      }
+    }
+    out.push('    </RECORD>');
+  }
+  out.push('  </RECORDS>', '</ADX>');
+  return out.join('\r\n') + '\r\n';
+}
+
+// ---------- leer ADIF ----------
+
+export type Registro = Record<string, string>;
+export interface ArchivoAdif { cabecera: Registro; registros: Registro[] }
+
+/** Lee un .adi. Las longitudes se cuentan en caracteres; los nombres de campo se pasan a mayúsculas. */
+export function leerAdi(texto: string): ArchivoAdif {
+  const cabecera: Registro = {};
+  const registros: Registro[] = [];
+  let actual: Registro = {};
+  let enCabecera = !texto.trimStart().startsWith('<');
+  let i = 0;
+  while (i < texto.length) {
+    const lt = texto.indexOf('<', i);
+    if (lt < 0) break;
+    const gt = texto.indexOf('>', lt);
+    if (gt < 0) break;
+    const partes = texto.slice(lt + 1, gt).split(':');
+    const nombre = partes[0].trim().toUpperCase();
+    i = gt + 1;
+    if (nombre === 'EOH') { enCabecera = false; actual = {}; continue; }
+    if (nombre === 'EOR') {
+      if (Object.keys(actual).length) registros.push(actual);
+      actual = {};
+      continue;
+    }
+    if (partes.length < 2) continue; // etiqueta sin longitud: se ignora
+    const largo = Number(partes[1]);
+    if (!Number.isInteger(largo) || largo < 0) continue;
+    const valor = texto.slice(i, i + largo);
+    i += largo;
+    (enCabecera ? cabecera : actual)[nombre] = valor;
+  }
+  return { cabecera, registros };
+}
+
+function desescapar(s: string): string {
+  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+
+/** Lee un .adx (XML). Sin dependencias: ADX es un XML plano de dos niveles. */
+export function leerAdx(texto: string): ArchivoAdif {
+  const leerBloque = (bloque: string): Registro => {
+    const r: Registro = {};
+    const re = /<APP\s+([^>]*)>([\s\S]*?)<\/APP>|<([A-Za-z0-9_]+)(?:\s[^>]*)?>([\s\S]*?)<\/\3>/g;
+    for (const m of bloque.matchAll(re)) {
+      if (m[1] !== undefined) {
+        const prog = m[1].match(/PROGRAMID="([^"]*)"/i)?.[1];
+        const campo = m[1].match(/FIELDNAME="([^"]*)"/i)?.[1];
+        if (prog && campo) r[`APP_${prog}_${campo}`.toUpperCase()] = desescapar(m[2]);
+      } else if (m[3] !== undefined) {
+        r[m[3].toUpperCase()] = desescapar(m[4]);
+      }
+    }
+    return r;
+  };
+  const cab = texto.match(/<HEADER>([\s\S]*?)<\/HEADER>/i);
+  const registros = [...texto.matchAll(/<RECORD>([\s\S]*?)<\/RECORD>/gi)].map((m) => leerBloque(m[1]));
+  return { cabecera: cab ? leerBloque(cab[1]) : {}, registros };
+}
+
+/** Lee .adi o .adx según el contenido. */
+export function leerAdif(texto: string): ArchivoAdif {
+  const t = texto.replace(/^﻿/, '');
+  return /^\s*<\?xml|<ADX>/i.test(t.slice(0, 500)) ? leerAdx(t) : leerAdi(t);
+}
+
+// ---------- registro ADIF → QSO ----------
+
+/** Campos que el núcleo convierte a campos propios; el resto va a camposExtra. */
+const PROPIOS = new Set([
+  'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'FREQ', 'MODE', 'SUBMODE', 'RST_SENT', 'RST_RCVD',
+  'STX', 'SRX', 'STX_STRING', 'SRX_STRING', 'DXCC', 'COUNTRY', 'COUNTRY_INTL', 'CQZ',
+  'COMMENT', 'COMMENT_INTL', 'APP_CHIRPTENNA_DUPE',
+]);
+
+export interface Conversion {
+  qso?: Qso;
+  errores: string[];
+  correcciones: string[];
+  stationCallsign?: string;
+}
+
+export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, especiales?: DatosEspeciales): Conversion {
+  const errores: string[] = [];
+  const correcciones: string[] = [];
+  const call = r.CALL?.trim().toUpperCase();
+  if (!call) errores.push('Falta CALL');
+  const d = r.QSO_DATE?.trim() ?? '';
+  const fecha = /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : '';
+  if (!d) errores.push('Falta QSO_DATE');
+  else if (!fechaValida(fecha)) errores.push(`Fecha que no existe: ${d}`);
+  const h = r.TIME_ON?.trim() ?? '';
+  let hora = '';
+  if (!h) errores.push('Falta TIME_ON');
+  else if (/^\d{4}(\d{2})?$/.test(h) && Number(h.slice(0, 2)) < 24 && Number(h.slice(2, 4)) < 60 && Number(h.slice(4, 6) || 0) < 60) {
+    hora = `${h.slice(0, 2)}:${h.slice(2, 4)}:${h.slice(4, 6) || '00'}`;
+  } else errores.push(`Hora no válida: ${h}`);
+  const freq = r.FREQ ? Number(r.FREQ) : undefined;
+  let banda = r.BAND?.trim().toLowerCase();
+  if (!banda && freq !== undefined) {
+    const b = bandaDeFrecuencia(freq);
+    if (b) { banda = b; correcciones.push(`Banda ${b} sacada de la frecuencia`); }
+  }
+  if (!banda) errores.push('Falta BAND y no hay FREQ para deducirla');
+  if (!r.MODE?.trim()) errores.push('Falta MODE');
+  const stationCallsign = r.STATION_CALLSIGN?.trim().toUpperCase() || undefined;
+  if (errores.length) return { errores, correcciones, stationCallsign };
+
+  const { modo, submodo } = normalizarModo(r.MODE, r.SUBMODE);
+  const qso: Qso = {
+    id: crypto.randomUUID(), logId,
+    indicativo: call as string,
+    inicioUtc: `${fecha}T${hora}Z`,
+    banda: banda as string, modo,
+    rstEnv: r.RST_SENT?.trim() ?? '', rstRec: r.RST_RCVD?.trim() ?? '',
+    origen: 'importado',
+  };
+  if (submodo) qso.submodo = submodo;
+  if (freq !== undefined && Number.isFinite(freq)) qso.frecuenciaMhz = freq;
+  const env = r.STX_STRING ?? r.STX;
+  const rec = r.SRX_STRING ?? r.SRX;
+  if (env) qso.intercambioEnv = env.trim();
+  if (rec) qso.intercambioRec = rec.trim();
+  const notas = r.COMMENT_INTL ?? r.COMMENT;
+  if (notas) qso.notas = notas;
+  if (r.APP_CHIRPTENNA_DUPE?.toUpperCase() === 'Y') qso.repetido = true;
+  if (r.DXCC) {
+    qso.dxcc = Number(r.DXCC);
+    if (r.COUNTRY_INTL ?? r.COUNTRY) qso.pais = r.COUNTRY_INTL ?? r.COUNTRY;
+    if (r.CQZ) qso.zonaCq = Number(r.CQZ);
+  } else if (tabla) {
+    const res = resolverDxcc(tabla, qso.indicativo, especiales);
+    if (res) {
+      if (res.entidad.dxcc) qso.dxcc = res.entidad.dxcc;
+      qso.pais = res.entidad.nombre;
+      qso.zonaCq = res.cq;
+      correcciones.push(`País calculado: ${res.entidad.nombre}`);
+    }
+  }
+  const extra: Record<string, string> = {};
+  for (const [k, v] of Object.entries(r)) if (!PROPIOS.has(k)) extra[k] = v;
+  if (Object.keys(extra).length) qso.camposExtra = extra;
+  return { qso, errores, correcciones, stationCallsign };
+}
+
+// ---------- análisis de importación ----------
+
+export interface AnalisisImportacion {
+  nuevos: { qso: Qso; correcciones: string[] }[];
+  yaEstaban: { qso: Qso; existente: Qso }[];
+  errores: { numero: number; motivos: string[]; registro: Registro }[];
+  /** STATION_CALLSIGN del archivo que no coinciden con el del log de destino. */
+  otrasEstaciones: string[];
+}
+
+const DOS_MINUTOS = 2 * 60 * 1000;
+
+/** Mismo MODE; el submodo solo cuenta si los dos lo traen (SSB = SSB/USB, pero MFSK/FT4 ≠ MFSK/JS8). */
+function mismoModo(a: Qso, b: Qso): boolean {
+  if (a.modo.toUpperCase() !== b.modo.toUpperCase()) return false;
+  return !a.submodo || !b.submodo || a.submodo.toUpperCase() === b.submodo.toUpperCase();
+}
+
+/**
+ * Clasifica los QSOs de un archivo antes de importarlos: nuevos (con sus correcciones), ya
+ * estaban (mismo indicativo, banda y modo con menos de 2 minutos de diferencia) y errores.
+ */
+export function analizarImportacion(
+  archivo: ArchivoAdif, destino: { log: Log; qsos: readonly Qso[] },
+  tabla?: TablaCty, especiales?: DatosEspeciales,
+): AnalisisImportacion {
+  const a: AnalisisImportacion = { nuevos: [], yaEstaban: [], errores: [], otrasEstaciones: [] };
+  const otras = new Set<string>();
+  const existentes = destino.qsos.filter((q) => !q.borrado);
+  const aceptados: Qso[] = [];
+  archivo.registros.forEach((r, i) => {
+    const c = registroAQso(r, destino.log.id, tabla, especiales);
+    if (c.stationCallsign && c.stationCallsign !== destino.log.indicativoEstacion.toUpperCase()) otras.add(c.stationCallsign);
+    if (!c.qso) { a.errores.push({ numero: i + 1, motivos: c.errores, registro: r }); return; }
+    const q = c.qso;
+    const t = Date.parse(q.inicioUtc);
+    const igual = [...existentes, ...aceptados].find((e) =>
+      e.indicativo.toUpperCase() === q.indicativo && e.banda === q.banda &&
+      mismoModo(e, q) && Math.abs(Date.parse(e.inicioUtc) - t) < DOS_MINUTOS);
+    if (igual) { a.yaEstaban.push({ qso: q, existente: igual }); return; }
+    aceptados.push(q);
+    a.nuevos.push({ qso: q, correcciones: c.correcciones });
+  });
+  a.otrasEstaciones = [...otras];
+  return a;
+}
