@@ -13,6 +13,15 @@ test('cty.csv real: todas las entidades tienen número DXCC', () => {
   assert.deepEqual(tabla.entidades.filter((e) => !e.dxcc).map((e) => e.prefijo), []);
 });
 
+test('cty.csv real: coordenadas con el este y el norte positivos', () => {
+  assert.deepEqual(tabla.entidades.filter((e) => e.lat === undefined || e.lon === undefined).map((e) => e.prefijo), []);
+  const punto = (c: string) => { const e = r(c)!.entidad; return [Math.round(e.lat!), Math.round(e.lon!)]; };
+  assert.deepEqual(punto('EA5XXX'), [40, -3], 'España: oeste negativo');
+  assert.deepEqual(punto('JA1ABC'), [36, 138], 'Japón: este positivo');
+  assert.deepEqual(punto('W1AW'), [38, -92]);
+  assert.deepEqual(punto('VK2ABC'), [-24, 132]);
+});
+
 test('cty.csv real: ejemplos de la especificación', () => {
   const casos: [string, number, string, number][] = [
     ['EA5XXX', 281, 'Spain', 14],

@@ -14,6 +14,9 @@ export interface Entidad {
   prefijo: string;
   /** Solo de la lista WAE del DARC, no es entidad DXCC (IT9, GM/s…). */
   wae: boolean;
+  /** Punto central en grados, con el este y el norte positivos (cty trae el oeste positivo: aquí ya va cambiado). */
+  lat?: number;
+  lon?: number;
 }
 
 /** Una entrada de la tabla: la entidad y, si la línea las cambia, otras zonas CQ e ITU. */
@@ -95,6 +98,8 @@ export function leerCtyCsv(texto: string): TablaCty {
       nombre: c[1].trim(), dxcc: Number(c[2]) || undefined, continente: c[3].trim(),
       cq: Number(c[4]), itu: Number(c[5]), prefijo: primario.replace(/^\*/, ''), wae: primario.startsWith('*'),
     };
+    const lat = Number(c[6]), lon = Number(c[7]);
+    if (c[6].trim() && c[7].trim() && Number.isFinite(lat) && Number.isFinite(lon)) { entidad.lat = lat; entidad.lon = lon === 0 ? 0 : -lon; }
     tabla.entidades.push(entidad);
     tabla.prefijos.set(entidad.prefijo, { entidad });
     for (const tok of c.slice(9).join(',').replace(/;\s*$/, '').split(/\s+/)) anadirToken(tabla, entidad, tok);

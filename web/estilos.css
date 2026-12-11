@@ -223,7 +223,7 @@ button.peligro-lleno { background: var(--error-borde); border-color: var(--error
 .estacion-evento .indicativo-evento { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--destacado); }
 .estacion-evento span:last-child { font-size: 13px; color: var(--suave); }
 .pastilla-regla { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--aviso-fondo); color: var(--aviso-texto) !important; font-size: 13px; font-weight: 600; text-decoration: none; }
-.controles-estacion { margin-left: auto; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.controles-estacion { margin-left: auto; display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
 .etiqueta-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
 .etiqueta-campo.crece { flex: 3 1 260px; }
 .etiqueta-campo.medio { flex: 1 1 90px; }
@@ -311,6 +311,66 @@ td button.editar-qso:hover, td button.editar-qso:focus-visible { border-bottom-c
 .rejilla-edicion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .rejilla-edicion input, .rejilla-edicion select { width: 100%; }
 .botones-edicion { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+
+/* Países trabajados: escala de un solo tono, de claro a intenso, en cada tema. */
+:root {
+  --calor-1: #DCE6F2; --calor-t1: #1D3557; --calor-2: #A9C2E0; --calor-t2: #1D3557; --calor-3: #6E95C7; --calor-t3: #0B1A2E;
+  --calor-4: #3B68A6; --calor-t4: #FFFFFF; --calor-5: #1D3557; --calor-t5: #FFFFFF;
+  --mapa-fondo: #EEF3F8; --mapa-tierra: #D5DCE4; --mapa-costa: #B9C2CD; --mapa-aro: #FFFFFF;
+}
+:root[data-tema="oscuro"] {
+  --calor-1: #262A5C; --calor-t1: #C9CDE6; --calor-2: #343B8A; --calor-t2: #E9EBFA; --calor-3: #4F46C8; --calor-t3: #FFFFFF;
+  --calor-4: #8A82EE; --calor-t4: #12152B; --calor-5: #C5BFFF; --calor-t5: #12152B;
+  --mapa-fondo: #12152B; --mapa-tierra: #23274A; --mapa-costa: #33386A; --mapa-aro: #12152B;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tema="auto"] {
+    --calor-1: #262A5C; --calor-t1: #C9CDE6; --calor-2: #343B8A; --calor-t2: #E9EBFA; --calor-3: #4F46C8; --calor-t3: #FFFFFF;
+    --calor-4: #8A82EE; --calor-t4: #12152B; --calor-5: #C5BFFF; --calor-t5: #12152B;
+    --mapa-fondo: #12152B; --mapa-tierra: #23274A; --mapa-costa: #33386A; --mapa-aro: #12152B;
+  }
+}
+:root[data-tema="noche"] {
+  --calor-1: #2A0703; --calor-t1: #9D1109; --calor-2: #4D0402; --calor-t2: #C8361F; --calor-3: #670704; --calor-t3: #E0402A;
+  --calor-4: #9D1109; --calor-t4: #060000; --calor-5: #C8361F; --calor-t5: #060000;
+  --mapa-fondo: #060000; --mapa-tierra: #120000; --mapa-costa: #2A0703; --mapa-aro: #060000;
+}
+.calor-1 { background: var(--calor-1); color: var(--calor-t1); fill: var(--calor-1); }
+.calor-2 { background: var(--calor-2); color: var(--calor-t2); fill: var(--calor-2); }
+.calor-3 { background: var(--calor-3); color: var(--calor-t3); fill: var(--calor-3); }
+.calor-4 { background: var(--calor-4); color: var(--calor-t4); fill: var(--calor-4); }
+.calor-5 { background: var(--calor-5); color: var(--calor-t5); fill: var(--calor-5); }
+.panel-paises > header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.panel-paises h2 { font-size: 18px; margin: 0; }
+.botones-paises { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.botones-paises button { min-height: 34px; font-size: 13px; }
+.botones-paises .segmentos button { min-height: 32px; }
+.vacio-paises { margin: 0; }
+.lista-paises { display: flex; flex-direction: column; gap: 10px; }
+.fila-continente { display: flex; gap: 12px; align-items: flex-start; }
+.nombre-continente { width: 110px; flex-shrink: 0; padding-top: 6px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.baldosas { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.baldosa { min-width: 64px; padding: 6px 8px; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+.calor-1.baldosa { box-shadow: inset 0 0 0 1px var(--borde); }
+.cifra-baldosa { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.lista-paises.grande .baldosa { width: 120px; height: 64px; padding: 8px 10px; }
+.lista-paises.grande .cifra-baldosa { font-size: 14px; }
+.nombre-baldosa { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapas { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.mapas figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mapa-mundo { flex: 2 1 520px; }
+.mapa-zoom { flex: 1 1 280px; }
+.mapas svg { width: 100%; height: auto; display: block; background: var(--mapa-fondo); border-radius: 8px; }
+.mapas figcaption { font-size: 12px; color: var(--suave); }
+.mapas .tierra { fill: var(--mapa-tierra); stroke: var(--mapa-costa); }
+.mapas .recuadro-zoom { fill: none; stroke: var(--suave); }
+.mapas circle { stroke: var(--mapa-aro); }
+.mapas circle.calor-1, .mapas circle.calor-2 { stroke: var(--calor-4); }
+.mapas circle:hover { stroke: var(--destacado); }
+.leyenda-calor { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--texto-2); margin-top: 10px; }
+.leyenda-calor > span:nth-child(odd):not(:first-child) { margin-right: 6px; }
+.punto-calor { width: 14px; height: 14px; border-radius: 7px; display: inline-block; }
+.punto-calor.calor-1 { box-shadow: inset 0 0 0 1px var(--borde); }
 
 /* Aviso de versión nueva, fijo abajo hasta que se pulsa. */
 .aviso-version { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: flex; gap: 10px; align-items: center; max-width: min(520px, calc(100vw - 2rem)); padding: 12px 14px; border-radius: 12px; background: var(--superficie); border: 2px solid var(--destacado); box-shadow: 0 8px 24px rgb(0 0 0 / .3); font-size: 14px; }
@@ -429,6 +489,9 @@ summary { cursor: pointer; }
 }
 @media (max-width: 640px) {
   .rejilla-edicion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fila-continente { flex-direction: column; gap: 4px; }
+  .nombre-continente { width: auto; padding-top: 0; }
+  .botones-paises { margin-left: 0; }
   .dialogo-edicion { padding: 16px; }
   html { font-size: 14px; }
   .app { padding: 12px; }

@@ -29,7 +29,8 @@ export function opcionesAgrupadas(grupos: string[], opciones: Opcion[]): HTMLEle
 
 /**
  * Selector en dos pasos: arriba el grupo (pastillas) y debajo las opciones de ese grupo (segmentos).
- * Si solo hay un grupo no se enseñan las pastillas; si el grupo tiene una sola opción, no se enseñan los segmentos.
+ * Si solo hay un grupo no se enseñan las pastillas. Las opciones se enseñan siempre, aunque sea una,
+ * salvo cuando esa única opción se llama como el grupo (CW).
  * Al cambiar de grupo se vuelve a la última opción usada en él.
  */
 export function selectorDosPasos(etiqueta: string, grupos: string[], opciones: Opcion[], grupoDe: (valor: string) => string, alElegir: (valor: string) => void) {
@@ -54,7 +55,8 @@ export function selectorDosPasos(etiqueta: string, grupos: string[], opciones: O
         onclick: () => { if (g !== grupo) alElegir(recuerdo.get(g) ?? unica[0].valor); },
       }, g);
     }));
-    filaOpciones.hidden = delGrupo.length < 2;
+    // La fila de abajo solo sobra si su única opción se llama igual que el grupo (CW).
+    filaOpciones.hidden = delGrupo.length === 1 && delGrupo[0].texto === grupo;
     poner(filaOpciones, delGrupo.map((o) => h('button', { type: 'button', 'aria-pressed': String(o.valor === actual), onclick: () => alElegir(o.valor) }, o.texto)));
   }
 

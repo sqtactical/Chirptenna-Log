@@ -15,6 +15,7 @@ import { cargarDatos } from './datos.ts';
 import { h, poner, avisar, uuid, icono } from './ui.ts';
 import { selectorDosPasos, opcionesAgrupadas, opcionesBanda, opcionesModo, gruposBanda, gruposModo, grupoDeBanda, grupoDeModo } from './selector.ts';
 import { editarQso, recalcularRepetidos } from './editar.ts';
+import { panelPaises } from './paises.ts';
 
 /** Frecuencias sugeridas (MHz) por banda y modo. Solo las de uso claro; si no hay, se escribe a mano. */
 const SUGERIDAS: Record<string, number> = {
@@ -85,6 +86,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const panelRitmo = h('section', { class: 'tarjeta ritmo', 'aria-label': 'Ritmo' });
   const cifras = h('div', { class: 'cifras' });
   const resultadoBusqueda = h('p', { class: 'resultado-busqueda', 'aria-live': 'polite' });
+  const paises = panelPaises(datos);
   const cuentaPie = h('span');
 
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
@@ -271,7 +273,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
         conIntercambio && etiqueta(etiquetaInt + ' rec.', intRec, 'medio'),
         h('button', { type: 'submit', class: 'principal guardar' }, 'Guardar · Enter')),
       h('div', { class: 'fila-secundaria' },
-        etiqueta('Hora UTC', hora), etiqueta('Fecha UTC', fecha), etiqueta('Notas', notas, 'crece')),
+        etiqueta('Frecuencia (MHz) · Alt+F', frec), etiqueta('Hora UTC', hora), etiqueta('Fecha UTC', fecha), etiqueta('Notas', notas, 'crece')),
       info, repetido, mensaje)
     : h('form', { class: 'tarjeta entrada nuevo-qso', 'aria-label': 'Nuevo QSO' },
       h('h2', {}, 'Nuevo QSO'),
@@ -345,6 +347,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   // ---------- contadores y ritmo ----------
   function pintarPaneles(): void {
     const todos = vivos();
+    paises.actualizar(todos);
     if (!concurso) {
       const hoy = new Date().toISOString().slice(0, 10);
       const pendientes = todos.filter((q) => (q.creado ?? '') > ultimaExportacion).length;
@@ -422,17 +425,16 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       log.reglaRepetidos && h('a', { class: 'pastilla-regla', href: '#/evento/' + log.id, title: 'Cambiar la regla en la configuración del concurso' }, icono('repetir'), textoRegla(log.reglaRepetidos)),
       h('div', { class: 'controles-estacion', role: 'group', 'aria-label': 'Banda, modo y frecuencia actuales' },
         h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Banda · Alt+B'), pasosBanda.el),
-        h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Modo · Alt+M'), pasosModo.el),
-        etiqueta('Frecuencia (MHz) · Alt+F', frec)));
+        h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Modo · Alt+M'), pasosModo.el)));
     el = h('div', { class: 'pila' }, barra, cerrado ? avisoCerrado : formulario,
       h('div', { class: 'columnas' }, h('div', { class: 'col-ancha' }, tabla), h('div', { class: 'col-estrecha' }, panelContadores, panelRitmo)),
-      pie);
+      paises.el, pie);
   } else {
     el = h('div', { class: 'pila' },
       h('div', { class: 'columnas' },
         h('div', { class: 'col-estrecha', style: 'flex-basis: 380px' }, formulario),
         h('div', { class: 'col-ancha' }, cifras, tabla)),
-      pie);
+      paises.el, pie);
   }
 
   // ---------- atajos ----------
