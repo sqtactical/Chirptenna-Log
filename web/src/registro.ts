@@ -7,9 +7,10 @@
 // Cada QSO se guarda en IndexedDB al momento.
 
 import type { Log, Perfil, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
-import { BANDAS, MODOS_ELEGIBLES, bandasElegibles, bandaDeFrecuencia, bandaPermitida, nombreModo, rstPorDefecto, type ModoElegible } from '../../nucleo/src/bandas.ts';
+import { BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, bandasElegibles, bandaDeFrecuencia, bandaPermitida, nombreModo, rstPorDefecto, type ModoElegible } from '../../nucleo/src/bandas.ts';
 import { resolverDxcc, comprobarEspecial, nivelRareza, urlQrz, normalizar } from '../../nucleo/src/indicativos.ts';
 import { decidirRepetido, vecesTrabajado } from '../../nucleo/src/repetidos.ts';
+import { trabajadoAntes, type Trabajado } from '../../nucleo/src/trabajado.ts';
 import { qsosDeLog, guardarQso, guardarQsos, guardarLog, guardarUltimoLog, leerUltimaExportacion } from './almacen.ts';
 import { cargarDatos } from './datos.ts';
 import { h, poner, avisar, uuid, icono } from './ui.ts';
@@ -254,11 +255,16 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     // Diario: ficha con el país, si es nuevo y cuántas veces se ha trabajado.
     const anteriores = vivos();
     const n = vecesTrabajado(qsos, q.indicativo);
+    const tipo = sel.modo?.tipo;
+    const t = trabajadoAntes(anteriores, { indicativo: q.indicativo, dxcc: r?.entidad.dxcc, pais: r?.entidad.nombre, banda: sel.banda, tipo });
+    const nombreTipo = (x?: string) => TIPOS_MODO.find((m) => m.tipo === x)?.nombre ?? '';
     if (r && !anteriores.some((x) => x.pais === r.entidad.nombre)) etiquetas.unshift(h('span', { class: 'etiqueta nuevo' }, 'País nuevo'));
     else if (r && !anteriores.some((x) => x.pais === r.entidad.nombre && x.banda === sel.banda)) etiquetas.unshift(h('span', { class: 'etiqueta nuevo' }, `Nuevo en ${sel.banda}`));
+    else if (r && tipo && !t.celda(sel.banda, tipo).pais) etiquetas.unshift(h('span', { class: 'etiqueta nuevo' }, `Nuevo en ${sel.banda} ${nombreTipo(tipo)}`));
     poner(info,
       h('div', { class: 'linea1' }, h('strong', {}, nombrePais), etiquetas, qrz),
-      h('span', { class: 'detalle' }, [detalle, n ? `trabajado ${n} ${n === 1 ? 'vez' : 'veces'}` : 'primera vez en este log'].filter(Boolean).join(' · ')));
+      h('span', { class: 'detalle' }, [detalle, n ? `trabajado ${n} ${n === 1 ? 'vez' : 'veces'}` : 'primera vez en este log'].filter(Boolean).join(' · ')),
+      t.totalPais > 0 && tablaTrabajado(t, q.indicativo, r?.entidad.nombre ?? '', sel.banda, tipo));
   }
   for (const c of [ind, rstEnv, rstRec, hora, fecha, intEnv, intRec, refOtro, locOtro]) c.addEventListener('input', comprobar);
   for (const c of [refOtro, locOtro]) c.addEventListener('input', () => { const p = c.selectionStart; c.value = c.value.toUpperCase().replace(/\s/g, c === refOtro ? ' ' : ''); c.setSelectionRange(p, p); });
@@ -504,4 +510,24 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const relojFecha = setInterval(ponerFechaAuto, 15000);
 
   return { el, enfocar: () => ind.focus(), limpiar: () => { document.removeEventListener('keydown', atajos); clearInterval(relojFecha); } };
+}
+
+const CORTO: Record<string, string> = { 'Fonía': 'Fonía', 'Voz digital': 'V. dig.', 'Digital': 'Digi', 'Telegrafía': 'CW' };
+
+/** Tabla banda × familia de modo: ● ya trabajada esta estación, ○ solo su país. */
+function tablaTrabajado(t: Trabajado, indicativo: string, pais: string, banda: string, tipo?: string): HTMLElement {
+  const texto = (c: { indicativo: number; pais: number }) =>
+    c.indicativo ? `${c.indicativo} con ${indicativo}${c.pais > c.indicativo ? ` y ${c.pais - c.indicativo} con otras estaciones de ${pais}` : ''}`
+      : c.pais ? `${c.pais} con ${pais}, ninguno con ${indicativo}` : 'nunca';
+  return h('div', { class: 'trabajado' },
+    h('div', { class: 'desplaza' }, h('table', { class: 'tabla-trabajado' },
+      h('caption', { class: 'solo-lector' }, `Trabajado antes por banda y modo: ${indicativo} y ${pais}`),
+      h('thead', {}, h('tr', {}, h('td', {}), t.bandas.map((b) => h('th', { scope: 'col', class: b === banda ? 'actual' : undefined }, b.replace(/m$/, ''))))),
+      h('tbody', {}, t.tipos.map((x) => h('tr', {}, h('th', { scope: 'row', class: x.tipo === tipo ? 'actual' : undefined, title: x.nombre }, CORTO[x.tipo] ?? x.nombre),
+        t.bandas.map((b) => {
+          const c = t.celda(b, x.tipo);
+          const clase = [c.indicativo ? 'est' : c.pais ? 'pais' : '', b === banda && x.tipo === tipo ? 'elegida' : ''].filter(Boolean).join(' ') || undefined;
+          return h('td', { class: clase, title: `${b} ${x.nombre}: ${texto(c)}`, 'aria-label': `${b} ${x.nombre}: ${texto(c)}` }, c.indicativo ? '●' : c.pais ? '○' : '·');
+        })))))),
+    h('span', { class: 'leyenda-trabajado' }, h('span', {}, '● esta estación'), h('span', {}, '○ solo el país'), h('span', {}, '▢ banda y modo elegidos')));
 }

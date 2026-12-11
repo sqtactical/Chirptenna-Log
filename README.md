@@ -38,7 +38,7 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 - Cerrar el log al acabar desde el resumen, y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
 
 **Logbook diario**
-- Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda y cuántas veces se ha trabajado el indicativo.
+- Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda o en este modo, cuántas veces se ha trabajado el indicativo y una tabla por banda y modo de dónde ya se trabajó la estación o su país.
 - Cifras de QSOs de hoy, total, países y QSOs sin exportar.
 - Opcional: locator del corresponsal, con distancia y rumbo desde el tuyo (se activa en los datos del operador).
 

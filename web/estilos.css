@@ -564,3 +564,15 @@ table.tabla-resumen tfoot th, table.tabla-resumen tfoot td { border-top: 2px sol
 .fila-programa input { width: 150px; }
 .ayuda-campo { display: block; min-height: 1.2em; font-size: 11px; color: var(--texto-2); margin-top: 3px; }
 .opciones-perfil .casilla-caja { align-items: flex-start; }
+
+/* ---------- trabajado antes por banda y modo (ficha del diario) ---------- */
+.trabajado { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+table.tabla-trabajado { border-collapse: separate; border-spacing: 1px; font-family: var(--mono); font-size: 11px; }
+.tabla-trabajado th { font-weight: 500; color: var(--texto-2); padding: 0 1px; text-align: center; white-space: nowrap; }
+.tabla-trabajado tbody th { text-align: left; font-family: var(--sans); padding-right: 6px; text-transform: none; letter-spacing: 0; }
+.tabla-trabajado th.actual { color: var(--texto); font-weight: 700; }
+.tabla-trabajado td { min-width: 20px; height: 20px; padding: 0; text-align: center; border-radius: 4px; color: var(--texto-2); opacity: .55; }
+.tabla-trabajado td.est, .tabla-trabajado td.pais { opacity: 1; color: var(--destacado); }
+.tabla-trabajado td.est { background: var(--activo-fondo); }
+.tabla-trabajado td.elegida { outline: 2px solid var(--primario); outline-offset: -2px; opacity: 1; }
+.leyenda-trabajado { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 11px; color: var(--texto-2); }

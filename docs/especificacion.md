@@ -149,7 +149,7 @@ Por eso Chirptenna Log lleva su propia lista, `rareza.json`, calculada por el pr
 | raro | DXCC raro (ámbar) | Solo la etiqueta |
 | Sin nivel | Ninguno |  |
 
-La etiqueta «Nuevo en 20m» sale cuando ese DXCC no está todavía en el logbook diario en esa banda.
+La etiqueta «Nuevo en 20m» sale cuando ese DXCC no está todavía en el logbook diario en esa banda, y «Nuevo en 20m CW» cuando está en la banda pero no en esa familia de modo (fonía, voz digital, digitales o CW). Debajo, la ficha enseña una tabla banda × familia de modo con el indicativo (● esa estación, contando EA5XXX y EA5XXX/P como la misma) y su país (○ solo el país). Columnas: 160 m y HF siempre, y las demás bandas si tienen QSOs o están elegidas.
 
 ## Bandas y modos
 

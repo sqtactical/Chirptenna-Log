@@ -11,6 +11,7 @@ TypeScript puro, sin interfaz y sin dependencias. Es el mismo en la versión de 
 | `horas.ts` | UTC y hora local (horario de verano europeo), pasar a limpio logs en papel (banda o frecuencia, modo ADIF y RST del modo) |
 | `copia.ts` | Copia de seguridad completa en JSON: crear, leer y comprobar, y qué añadiría restaurarla |
 | `referencias.ts` | Referencias POTA, SOTA y WWFF (formato y programa), activaciones, y locator Maidenhead con distancia y rumbo |
+| `trabajado.ts` | «Trabajado antes» de un indicativo y su país por banda y familia de modo, para la ficha del diario |
 | `resumen.ts` | Resumen de un concurso: válidos, repetidos, estaciones, países, banda × familia de modo, ritmo por hora y qué revisar |
 | `repetidos.ts` | Plantillas y reglas de repetidos |
 | `adif.ts` | Exportar `.adi` y `.adx`, leer ADIF y analizar una importación |
