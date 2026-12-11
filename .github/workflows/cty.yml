@@ -1,0 +1,49 @@
+# Chirptenna Log — cada mes trae el cty.csv de AD1C (country-files.com). Si es válido, ha cambiado y
+# los tests del núcleo pasan con él, lo sube a main y vuelve a publicar la web.
+name: Actualizar cty.csv
+
+on:
+  schedule:
+    # Día 3 de cada mes a las 06:17 UTC (AD1C suele publicar a final de mes).
+    - cron: '17 6 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cty
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Descargar y comprobar
+        id: cty
+        run: node herramientas/cty/actualizar.mjs
+      - name: Tests del núcleo con el archivo nuevo
+        if: steps.cty.outputs.cambiado == 'true'
+        working-directory: nucleo
+        run: node --test "test/*.test.ts"
+      - name: Subir a main
+        if: steps.cty.outputs.cambiado == 'true'
+        env:
+          FECHA: ${{ steps.cty.outputs.fecha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/cty/cty.csv datos/cty/LICENCIA.txt
+          git commit -m "cty.csv: Big CTY del $FECHA"
+          git push
+      - name: Volver a publicar la web
+        # Un push hecho con GITHUB_TOKEN no lanza otros workflows; workflow_dispatch sí.
+        if: steps.cty.outputs.cambiado == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run web.yml --ref main

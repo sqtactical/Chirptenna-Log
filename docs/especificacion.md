@@ -109,7 +109,7 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 
 ## Indicativos, DXCC y rareza
 
-El país se calcula con el archivo cty.csv de AD1C (Big CTY, [country-files.com](https://www.country-files.com/)), con licencia MIT, compatible con AGPL v3. Es la misma tabla que cty.dat, pero además trae el número de entidad DXCC que pide ADIF. Va incluido dentro del programa, con su aviso de licencia en la pantalla Acerca de y en el repositorio, y se actualiza desde Herramientas. El QSO guarda siempre el indicativo completo; el DXCC se resuelve con estas reglas, en orden:
+El país se calcula con el archivo cty.csv de AD1C (Big CTY, [country-files.com](https://www.country-files.com/)), con licencia MIT, compatible con AGPL v3. Es la misma tabla que cty.dat, pero además trae el número de entidad DXCC que pide ADIF. Va incluido dentro del programa, con su aviso de licencia en la pantalla Acerca de y en el repositorio. En la web se actualiza solo: el día 3 de cada mes una tarea de GitHub Actions descarga el cty.csv de AD1C, lo comprueba (que se lee, que todas las entidades tienen número DXCC y coordenadas, y que indicativos de siempre dan su país de siempre), pasa los tests y, si ha cambiado, lo sube y vuelve a publicar la web. En el escritorio se actualizará desde Herramientas. El QSO guarda siempre el indicativo completo; el DXCC se resuelve con estas reglas, en orden:
 
 1. Pasar a mayúsculas y quitar espacios.
 2. Si el indicativo completo está en las excepciones exactas de la tabla (entradas `=INDICATIVO`), usar esa entidad.

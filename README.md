@@ -106,9 +106,10 @@ Después de la v0.1, en la versión de escritorio, llegarán la subida a LoTW (a
 | [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo, fuentes y service worker |
 | [`nucleo/`](nucleo/) | Núcleo en TypeScript sin dependencias: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV, con sus tests |
 | [`docs/`](docs/) | [Especificación de la v0.1](docs/especificacion.md) |
-| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos, entidades DXCC y coordenadas), con su [licencia MIT](datos/cty/LICENCIA.txt) |
+| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos, entidades DXCC y coordenadas), con su [licencia MIT](datos/cty/LICENCIA.txt). Se actualiza solo cada mes |
 | [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
 | [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
+| [`herramientas/cty/`](herramientas/cty/) | Script que trae el `cty.csv` más reciente, lo comprueba y lo guarda si ha cambiado; lo lanza cada mes [una tarea de GitHub Actions](.github/workflows/cty.yml) |
 | [`herramientas/vista-previa/`](herramientas/vista-previa/) | Script que genera la imagen para compartir el enlace (GitHub y redes) |
 | [`marca/`](marca/) | Logo en SVG (normal, simplificado y noche), PNG de 16 a 1024 px, iconos e imagen para compartir |
 | [`.github/`](.github/) | Publicación automática de la web y plantilla de pull request |

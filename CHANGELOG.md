@@ -22,6 +22,7 @@ Para publicar una versión:
 - **Locator del corresponsal**, como opción en los datos del operador (desactivada por defecto): añade un campo Locator al apuntar y al editar un QSO, enseña la distancia y el rumbo desde tu locator y los exporta en `GRIDSQUARE` y `DISTANCE`. El resumen enseña el ODX.
 - **Aviso de otra pestaña abierta**: si Chirptenna Log está abierto en otra pestaña o ventana, avisa de que se use solo una (cada pestaña no ve lo que guarda la otra y los números de serie se podrían repetir). Al cerrar la otra, el aviso se quita y ofrece recargar.
 - **Trabajado antes por banda y modo** en la ficha del diario: al escribir un indicativo, una tabla de 160 a 10 m (y las demás bandas que tengan QSOs) por fonía, digitales y CW marca con ● dónde ya trabajaste esa estación y con ○ dónde solo su país, con la banda y el modo elegidos recuadrados. La etiqueta «Nuevo en…» avisa también de un modo nuevo en esa banda («Nuevo en 20m CW»).
+- **cty.csv al día cada mes**: una tarea de GitHub Actions trae el día 3 de cada mes la versión más reciente de AD1C, la comprueba y pasa los tests con ella; si ha cambiado, la sube y vuelve a publicar la web. El script (`herramientas/cty/actualizar.mjs`) también se puede lanzar a mano.
 - Núcleo: `trabajado.ts` (`trabajadoAntes`).
 - Núcleo: `referencias.ts` (formato de cada programa, `leerReferencias`, `esActivacion`, locator con `distanciaRumbo`).
 - Núcleo: `copia.ts` (`crearCopia`, `leerCopia`, `planRestaurar`), con el diario único respetado al restaurar.
