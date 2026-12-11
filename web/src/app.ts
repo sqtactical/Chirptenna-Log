@@ -74,6 +74,24 @@ window.addEventListener('hashchange', () => { void mostrar(); });
 void mostrar();
 
 // Sin conexión: el service worker guarda la app en la caché.
+// Cuando se publica una versión nueva, el service worker nuevo toma el control y aquí se avisa:
+// no se recarga solo para no cortar a nadie a mitad de un QSO.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin service worker:', e));
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaVersion) avisarVersionNueva(); });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    // Además de al abrir la página, se mira si hay versión nueva cada 30 minutos y al volver a la pestaña.
+    const mirar = () => { reg.update().catch(() => { /* sin conexión */ }); };
+    setInterval(mirar, 30 * 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mirar(); });
+  }).catch((e) => console.warn('Sin service worker:', e));
+}
+
+function avisarVersionNueva(): void {
+  if (document.getElementById('aviso-version')) return;
+  const aviso = h('div', { id: 'aviso-version', class: 'aviso-version', role: 'status' },
+    h('span', {}, h('strong', {}, 'Hay una versión nueva de Chirptenna Log. '), 'Tus QSOs no se tocan.'),
+    h('button', { type: 'button', class: 'principal', onclick: () => location.reload() }, 'Actualizar'),
+    h('button', { type: 'button', 'aria-label': 'Más tarde', title: 'Más tarde', onclick: () => aviso.remove() }, '✕'));
+  document.body.append(aviso);
 }

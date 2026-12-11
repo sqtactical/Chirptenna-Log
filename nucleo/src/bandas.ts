@@ -106,23 +106,46 @@ export interface ModoElegible {
   submodo?: string;
 }
 
+/** Familias de modos en el orden en que se enseñan, con el nombre que ve el usuario. */
+export const TIPOS_MODO: readonly { tipo: ModoElegible['tipo']; nombre: string }[] = [
+  { tipo: 'Fonía', nombre: 'Fonía' },
+  { tipo: 'Voz digital', nombre: 'Voz digital' },
+  { tipo: 'Digital', nombre: 'Digitales' },
+  { tipo: 'Telegrafía', nombre: 'CW' },
+];
+
 /**
- * Modos del selector. P25 y NXDN no tienen submodo en ADIF 3.1.8: se guardan como
+ * Modos del selector, por familia. P25 y NXDN no tienen submodo en ADIF 3.1.8: se guardan como
  * DIGITALVOICE y el nombre va en APP_CHIRPTENNA_SUBMODE para no perderlo.
  */
 export const MODOS_ELEGIBLES: readonly ModoElegible[] = [
-  { nombre: 'FT8', tipo: 'Digital', modo: 'FT8' },
-  { nombre: 'FT4', tipo: 'Digital', modo: 'MFSK', submodo: 'FT4' },
-  { nombre: 'CW', tipo: 'Telegrafía', modo: 'CW' },
   { nombre: 'SSB', tipo: 'Fonía', modo: 'SSB' },
   { nombre: 'AM', tipo: 'Fonía', modo: 'AM' },
   { nombre: 'FM', tipo: 'Fonía', modo: 'FM' },
   { nombre: 'DMR', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'DMR' },
   { nombre: 'C4FM', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'C4FM' },
   { nombre: 'D-STAR', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'DSTAR' },
+  { nombre: 'FreeDV', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'FREEDV' },
+  { nombre: 'M17', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'M17' },
   { nombre: 'P25', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'P25' },
   { nombre: 'NXDN', tipo: 'Voz digital', modo: 'DIGITALVOICE', submodo: 'NXDN' },
+  { nombre: 'FT8', tipo: 'Digital', modo: 'FT8' },
+  { nombre: 'FT4', tipo: 'Digital', modo: 'MFSK', submodo: 'FT4' },
+  { nombre: 'RTTY', tipo: 'Digital', modo: 'RTTY' },
+  { nombre: 'PSK31', tipo: 'Digital', modo: 'PSK', submodo: 'PSK31' },
+  { nombre: 'JS8', tipo: 'Digital', modo: 'MFSK', submodo: 'JS8' },
+  { nombre: 'SSTV', tipo: 'Digital', modo: 'SSTV' },
+  { nombre: 'CW', tipo: 'Telegrafía', modo: 'CW' },
 ];
+
+/** Control habitual para cada modo: 59 en fonía, 599 en CW, RTTY y PSK, 595 en SSTV, -10 dB en FT8, FT4 y JS8. */
+export function rstPorDefecto(m: Pick<ModoElegible, 'modo'>): string {
+  const x = m.modo.toUpperCase();
+  if (x === 'FT8' || x === 'MFSK') return '-10';
+  if (x === 'SSTV') return '595';
+  if (x === 'CW' || x === 'RTTY' || x === 'PSK') return '599';
+  return '59';
+}
 
 /** Submodos de DIGITALVOICE que define ADIF 3.1.8. Los demás (P25, NXDN) van en un campo propio. */
 export const SUBMODOS_VOZ_ADIF = new Set(['C4FM', 'DMR', 'DSTAR', 'FREEDV', 'M17']);

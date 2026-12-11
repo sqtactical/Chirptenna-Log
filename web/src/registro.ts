@@ -7,12 +7,14 @@
 // Cada QSO se guarda en IndexedDB al momento.
 
 import type { Log, Perfil, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
-import { BANDAS, GRUPOS_BANDA, MODOS_ELEGIBLES, bandasElegibles, bandaDeFrecuencia, bandaPermitida, datosBanda, nombreModo, type ModoElegible } from '../../nucleo/src/bandas.ts';
+import { BANDAS, MODOS_ELEGIBLES, bandasElegibles, bandaDeFrecuencia, bandaPermitida, nombreModo, rstPorDefecto, type ModoElegible } from '../../nucleo/src/bandas.ts';
 import { resolverDxcc, comprobarEspecial, nivelRareza, urlQrz, normalizar } from '../../nucleo/src/indicativos.ts';
 import { decidirRepetido, vecesTrabajado } from '../../nucleo/src/repetidos.ts';
-import { qsosDeLog, guardarQso, guardarLog, guardarUltimoLog, leerUltimaExportacion } from './almacen.ts';
+import { qsosDeLog, guardarQso, guardarQsos, guardarLog, guardarUltimoLog, leerUltimaExportacion } from './almacen.ts';
 import { cargarDatos } from './datos.ts';
 import { h, poner, avisar, uuid, icono } from './ui.ts';
+import { selectorDosPasos, opcionesAgrupadas, opcionesBanda, opcionesModo, gruposBanda, gruposModo, grupoDeBanda, grupoDeModo } from './selector.ts';
+import { editarQso, recalcularRepetidos } from './editar.ts';
 
 /** Frecuencias sugeridas (MHz) por banda y modo. Solo las de uso claro; si no hay, se escribe a mano. */
 const SUGERIDAS: Record<string, number> = {
@@ -23,7 +25,7 @@ const SUGERIDAS: Record<string, number> = {
   '2m SSB': 144.3, '70cm SSB': 432.2, '2m CW': 144.05, '70cm CW': 432.05,
 };
 
-const RST_POR_DEFECTO = (m: ModoElegible) => (m.tipo === 'Digital' ? '-10' : m.tipo === 'Telegrafía' ? '599' : '59');
+const RST_POR_DEFECTO = (m: ModoElegible) => rstPorDefecto(m);
 const HORA = /^([01]\d|2[0-3]):?([0-5]\d)$/;
 const HORA_MS = 3600000;
 
@@ -55,13 +57,15 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const ultimo = vivos().at(-1);
   const sel = {
     banda: (ultimo && bandasLog.find((b) => b.nombre === ultimo.banda)?.nombre) ?? (bandasLog.find((b) => b.nombre === '20m') ?? bandasLog[0])?.nombre ?? '20m',
-    modo: (ultimo && modosLog.find((m) => m.nombre === nombreModo(ultimo.modo, ultimo.submodo))) ?? modosLog[0],
+    modo: (ultimo && modosLog.find((m) => m.nombre === nombreModo(ultimo.modo, ultimo.submodo))) ?? modosLog.find((m) => m.nombre === 'FT8') ?? modosLog[0],
   };
 
   // ---------- controles ----------
+  // Diario: listas desplegables agrupadas. Concurso: grupo y luego banda o modo, en botones.
   const selBanda = h('select', { id: 'r-banda', title: 'Banda · Alt+B' });
-  const selModo = h('select', { id: 'r-modo', title: 'Modo · Alt+M' }, modosLog.map((m) => h('option', { value: m.nombre }, m.nombre)));
-  const cajaModo = h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Modo' });
+  const selModo = h('select', { id: 'r-modo', title: 'Modo · Alt+M' }, opcionesAgrupadas(gruposModo(), opcionesModo(modosLog)));
+  const pasosBanda = selectorDosPasos('Banda', gruposBanda(), opcionesBanda(bandasLog), grupoDeBanda, (b) => elegirBanda(b, true));
+  const pasosModo = selectorDosPasos('Modo', gruposModo(), opcionesModo(modosLog), grupoDeModo, (n) => { const m = modosLog.find((x) => x.nombre === n); if (m) elegirModo(m); });
   const frec = h('input', { id: 'r-frec', class: 'mono', inputmode: 'decimal', autocomplete: 'off', placeholder: 'MHz', title: 'Frecuencia · Alt+F' });
   const ind = h('input', { id: 'r-ind', class: 'indicativo', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
   const rstEnv = h('input', { id: 'r-rste', inputmode: 'numeric', autocomplete: 'off' });
@@ -76,25 +80,26 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const repetido = h('div', { class: 'mensaje aviso con-accion', role: 'alert', hidden: true });
   const mensaje = h('p', { class: 'mensaje', role: 'alert', hidden: true });
   const lista = h('tbody');
-  const buscar = h('input', { type: 'search', placeholder: 'Buscar indicativo o país…', 'aria-label': 'Buscar en el log', oninput: () => pintarLista() });
+  const buscar = h('input', { type: 'search', class: 'buscar-log', placeholder: 'Buscar en todo el log…', title: 'Indicativo, país, banda, modo, intercambio o nota', 'aria-label': 'Buscar en todo el log', oninput: () => pintarLista() });
   const panelContadores = h('section', { class: 'tarjeta contadores', 'aria-label': 'QSOs por banda y modo' });
   const panelRitmo = h('section', { class: 'tarjeta ritmo', 'aria-label': 'Ritmo' });
   const cifras = h('div', { class: 'cifras' });
+  const resultadoBusqueda = h('p', { class: 'resultado-busqueda', 'aria-live': 'polite' });
   const cuentaPie = h('span');
 
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
   const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
 
   const pintarBanda = () => {
-    const grupos = GRUPOS_BANDA.filter((g) => bandasLog.some((b) => b.grupo === g));
-    poner(selBanda, grupos.map((g) => h('optgroup', { label: g }, bandasLog.filter((b) => b.grupo === g).map((b) => h('option', { value: b.nombre }, b.nombre)))));
-    // Una frecuencia puede llevar a una banda que no es del evento: se enseña igual, marcada.
+    if (concurso) { pasosBanda.poner(sel.banda); return; }
+    poner(selBanda, opcionesAgrupadas(gruposBanda(), opcionesBanda(bandasLog)));
+    // Una frecuencia puede llevar a una banda que no está en la lista: se enseña igual, marcada.
     if (!bandasLog.some((b) => b.nombre === sel.banda)) selBanda.append(h('option', { value: sel.banda }, sel.banda + ' (fuera)'));
     selBanda.value = sel.banda;
   };
   const pintarModo = () => {
-    selModo.value = sel.modo.nombre;
-    poner(cajaModo, modosLog.map((m) => h('button', { type: 'button', 'aria-pressed': String(m === sel.modo), onclick: () => elegirModo(m) }, m.nombre)));
+    if (concurso) pasosModo.poner(sel.modo.nombre);
+    else selModo.value = sel.modo.nombre;
   };
   const sugerir = () => {
     const s = SUGERIDAS[`${sel.banda} ${sel.modo.nombre}`];
@@ -291,12 +296,19 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   function pintarLista(): void {
     const todos = vivos();
     cuentaPie.textContent = `${log.nombre} · ${todos.length} QSOs`;
+    // La búsqueda mira todo el log, no solo las filas que se ven.
     const filtro = buscar.value.trim().toUpperCase();
-    const mostrados = (filtro ? todos.filter((q) => q.indicativo.includes(filtro) || (q.pais ?? '').toUpperCase().includes(filtro)) : todos)
-      .slice().reverse().slice(0, concurso ? 50 : 200);
+    const coincide = (q: Qso) => [q.indicativo, q.pais ?? '', q.banda, nombreModo(q.modo, q.submodo), q.notas ?? '', q.intercambioRec ?? '']
+      .some((t) => t.toUpperCase().includes(filtro));
+    const encontrados = filtro ? todos.filter(coincide) : todos;
+    const limite = filtro ? 500 : concurso ? 50 : 200;
+    const mostrados = encontrados.slice().reverse().slice(0, limite);
+    resultadoBusqueda.textContent = filtro
+      ? `${encontrados.length} ${encontrados.length === 1 ? 'QSO coincide' : 'QSOs coinciden'}${encontrados.length > limite ? ` · se ven los ${limite} últimos` : ''}`
+      : 'Pulsa un indicativo para corregir el QSO.';
     poner(lista, mostrados.map((q) => h('tr', { class: q.repetido ? 'repetido' : undefined },
       h('td', { class: 'hora' }, cuando(q.inicioUtc)),
-      h('td', { class: 'ind' }, q.indicativo),
+      h('td', { class: 'ind' }, h('button', { type: 'button', class: 'editar-qso', title: 'Editar este QSO', onclick: () => void editar(q) }, q.indicativo)),
       h('td', {}, q.banda),
       h('td', {}, nombreModo(q.modo, q.submodo)),
       h('td', { class: 'mono' }, q.rstEnv + '/' + q.rstRec),
@@ -305,6 +317,22 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       !concurso && h('td', { class: 'suave' }, q.notas ?? ''),
       h('td', {}, h('button', { type: 'button', class: 'enlace', title: 'Borrar este QSO', 'aria-label': `Borrar ${q.indicativo}`, onclick: () => borrar(q) }, '✕')))));
     if (!mostrados.length) poner(lista, h('tr', {}, h('td', { colspan: '10', class: 'vacio' }, filtro ? 'Ningún QSO coincide con la búsqueda.' : 'Aún no hay QSOs en este log.')));
+  }
+  async function editar(q: Qso): Promise<void> {
+    const r = await editarQso(q, log, datos);
+    if (!r) return;
+    if (r.accion === 'borrar') { await borrar(q); return; }
+    await guardarQso(r.qso);
+    qsos = await qsosDeLog(log.id);
+    // En un concurso, cambiar banda, modo, hora o indicativo puede cambiar qué QSOs son repetidos.
+    let cambian = 0;
+    if (concurso && log.reglaRepetidos) {
+      const cambiados = recalcularRepetidos(qsos, log.reglaRepetidos);
+      cambian = cambiados.length;
+      if (cambian) { await guardarQsos(cambiados.map((c) => ({ ...c, modificado: new Date().toISOString() }))); qsos = await qsosDeLog(log.id); }
+    }
+    pintarLista(); pintarPaneles(); comprobar();
+    avisar(`✓ QSO con ${r.qso.indicativo} corregido${cambian ? ` · ${cambian} ${cambian === 1 ? 'marca' : 'marcas'} de repetido actualizada${cambian === 1 ? '' : 's'}` : ''}`);
   }
   async function borrar(q: Qso): Promise<void> {
     q.borrado = new Date().toISOString();
@@ -375,7 +403,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
 
   const columnasTabla = ['UTC', 'Indicativo', 'Banda', 'Modo', 'RST e/r', conIntercambio ? 'Interc. e/r' : null, 'País', concurso ? null : 'Notas', ''].filter((x) => x !== null) as string[];
   const tabla = h('section', { class: 'panel-tabla', 'aria-labelledby': 'h-lista' },
-    h('header', {}, h('h2', { id: 'h-lista' }, concurso ? 'Últimas estaciones' : 'Últimos QSOs'), !concurso && buscar),
+    h('header', {}, h('h2', { id: 'h-lista' }, concurso ? 'Últimas estaciones' : 'Últimos QSOs'), buscar),
+    resultadoBusqueda,
     h('div', { class: 'desplaza' }, h('table', {},
       h('thead', {}, h('tr', {}, columnasTabla.map((t) => h('th', { scope: 'col' }, t)))), lista)));
 
@@ -392,8 +421,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('div', { class: 'estacion-evento' }, h('span', { class: 'indicativo-evento' }, log.indicativoEstacion), h('span', {}, [log.nombre, log.club && 'club ' + log.club].filter(Boolean).join(' · '))),
       log.reglaRepetidos && h('a', { class: 'pastilla-regla', href: '#/evento/' + log.id, title: 'Cambiar la regla en la configuración del concurso' }, icono('repetir'), textoRegla(log.reglaRepetidos)),
       h('div', { class: 'controles-estacion', role: 'group', 'aria-label': 'Banda, modo y frecuencia actuales' },
-        etiqueta('Banda · Alt+B', selBanda),
-        h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Modo · Alt+M'), cajaModo),
+        h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Banda · Alt+B'), pasosBanda.el),
+        h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Modo · Alt+M'), pasosModo.el),
         etiqueta('Frecuencia (MHz) · Alt+F', frec)));
     el = h('div', { class: 'pila' }, barra, cerrado ? avisoCerrado : formulario,
       h('div', { class: 'columnas' }, h('div', { class: 'col-ancha' }, tabla), h('div', { class: 'col-estrecha' }, panelContadores, panelRitmo)),
@@ -410,8 +439,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const atajos = (e: KeyboardEvent) => {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
     const accion: Record<string, () => void> = {
-      KeyB: () => selBanda.focus(),
-      KeyM: () => (concurso ? (cajaModo.querySelector('[aria-pressed="true"]') as HTMLElement | null) : selModo)?.focus(),
+      KeyB: () => (concurso ? pasosBanda.enfocar() : selBanda.focus()),
+      KeyM: () => (concurso ? pasosModo.enfocar() : selModo.focus()),
       KeyF: () => frec.focus(),
       KeyQ: () => { if (qrz.getAttribute('href')) window.open(qrz.getAttribute('href')!, '_blank', 'noopener'); },
     };

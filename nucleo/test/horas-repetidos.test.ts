@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { localAUtc, leerHora, pasarALimpio, desfaseMinutos } from '../src/horas.ts';
 import { buscarRepetido, decidirRepetido, vecesTrabajado, PLANTILLAS } from '../src/repetidos.ts';
-import { bandaDeFrecuencia, normalizarModo, grupoModo, nombreModo, bandasElegibles, bandaPermitida, BANDAS, MODOS_ELEGIBLES, type GrupoBanda } from '../src/bandas.ts';
+import { bandaDeFrecuencia, normalizarModo, grupoModo, nombreModo, bandasElegibles, bandaPermitida, BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, rstPorDefecto, type GrupoBanda } from '../src/bandas.ts';
 import type { ReglaRepetidos } from '../src/tipos.ts';
 import { qso } from './ayuda.ts';
 
@@ -87,7 +87,14 @@ test('grupos de bandas y bandas de concurso', () => {
   assert.equal(bandaPermitida('diario', '17m'), true);
   assert.equal(bandaPermitida('concurso', '40M'), true);
   assert.equal(bandaDeFrecuencia(10368.1), '3cm');
-  assert.deepEqual(MODOS_ELEGIBLES.map((m) => m.nombre), ['FT8', 'FT4', 'CW', 'SSB', 'AM', 'FM', 'DMR', 'C4FM', 'D-STAR', 'P25', 'NXDN']);
+  assert.deepEqual(MODOS_ELEGIBLES.map((m) => m.nombre), ['SSB', 'AM', 'FM', 'DMR', 'C4FM', 'D-STAR', 'FreeDV', 'M17', 'P25', 'NXDN', 'FT8', 'FT4', 'RTTY', 'PSK31', 'JS8', 'SSTV', 'CW']);
+  // Cada modo del selector sale con su nombre corto y cae en una familia conocida.
+  for (const m of MODOS_ELEGIBLES) {
+    assert.equal(nombreModo(m.modo, m.submodo), m.nombre);
+    assert.ok(TIPOS_MODO.some((t) => t.tipo === m.tipo));
+  }
+  assert.deepEqual(['SSB', 'CW', 'FT8', 'FT4', 'JS8', 'RTTY', 'PSK31', 'SSTV', 'DMR'].map((n) => rstPorDefecto(MODOS_ELEGIBLES.find((m) => m.nombre === n)!)),
+    ['59', '599', '-10', '-10', '-10', '599', '599', '595', '59']);
 });
 
 const regla = (p: keyof typeof PLANTILLAS, extra: Partial<ReglaRepetidos> = {}): ReglaRepetidos => ({ ...PLANTILLAS[p], accion: 'avisar', ...extra });

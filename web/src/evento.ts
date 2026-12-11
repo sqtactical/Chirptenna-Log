@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Log, Perfil, Qso, ReglaRepetidos, Intercambio } from '../../nucleo/src/tipos.ts';
-import { BANDAS, GRUPOS_BANDA, MODOS_ELEGIBLES, bandasElegibles, type GrupoBanda } from '../../nucleo/src/bandas.ts';
+import { BANDAS, GRUPOS_BANDA, MODOS_ELEGIBLES, TIPOS_MODO, bandasElegibles, type GrupoBanda } from '../../nucleo/src/bandas.ts';
 import { PLANTILLAS, decidirRepetido } from '../../nucleo/src/repetidos.ts';
 import { exportarAdi } from '../../nucleo/src/adif.ts';
 import { leerLog, guardarLog, guardarUltimoLog } from './almacen.ts';
@@ -81,9 +81,8 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
 
   // ---------- modos ----------
   const cajaModos = h('div', { class: 'pila-peque' });
-  const tipos = [...new Set(MODOS_ELEGIBLES.map((m) => m.tipo))];
-  const pintarModos = () => poner(cajaModos, tipos.map((t) => h('div', { class: 'fila-modos' },
-    h('span', { class: 'etiqueta-fila' }, t),
+  const pintarModos = () => poner(cajaModos, TIPOS_MODO.map(({ tipo: t, nombre }) => h('div', { class: 'fila-modos' },
+    h('span', { class: 'etiqueta-fila' }, nombre),
     h('div', { class: 'chips-cuadrados' }, MODOS_ELEGIBLES.filter((m) => m.tipo === t).map((m) => {
       const on = estado.modos.has(m.nombre);
       return h('button', { type: 'button', class: 'bajo', 'aria-pressed': String(on), onclick: () => { on ? estado.modos.delete(m.nombre) : estado.modos.add(m.nombre); pintarModos(); resumir(); } }, (on ? '✓ ' : '') + m.nombre);

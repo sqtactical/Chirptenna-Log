@@ -289,6 +289,32 @@ tr.repetido td { color: var(--suave); }
 tbody tr:hover td { background: var(--fila-hover); }
 td button.enlace { text-decoration: none; color: var(--suave) !important; }
 td button.enlace:hover { color: var(--error-borde) !important; }
+.panel-tabla > header input.buscar-log { width: min(320px, 100%); }
+.resultado-busqueda { margin: -6px 16px 8px; font-size: 12px; color: var(--suave); }
+td button.editar-qso { all: unset; cursor: pointer; font: inherit; border-bottom: 1px dashed transparent; }
+td button.editar-qso:hover, td button.editar-qso:focus-visible { border-bottom-color: var(--destacado); color: var(--destacado); }
+
+/* Banda y modo en dos pasos (concurso): grupo en pastillas, opciones en segmentos. */
+.dos-pasos { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.pasos-grupo { display: flex; gap: 4px; flex-wrap: wrap; }
+.pasos-grupo button { min-height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; font-weight: 600; color: var(--suave) !important; background: transparent; }
+.pasos-grupo button[aria-pressed="true"] { border-color: var(--destacado); color: var(--destacado) !important; }
+.dos-pasos .segmentos button { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+
+/* Ventana de edición de un QSO. */
+.dialogo-edicion { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 1px solid var(--borde); border-radius: 17px; padding: 22px 24px; background: var(--superficie); color: var(--texto); }
+.dialogo-edicion::backdrop { background: rgb(0 0 0 / .55); }
+.dialogo-edicion form { display: flex; flex-direction: column; gap: 12px; }
+.dialogo-edicion h2 { margin: 0; font-size: 20px; }
+.dialogo-edicion p { margin: 0; font-size: 13px; }
+.dialogo-edicion input.indicativo { font-size: 22px; height: 48px; }
+.rejilla-edicion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rejilla-edicion input, .rejilla-edicion select { width: 100%; }
+.botones-edicion { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+
+/* Aviso de versión nueva, fijo abajo hasta que se pulsa. */
+.aviso-version { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: flex; gap: 10px; align-items: center; max-width: min(520px, calc(100vw - 2rem)); padding: 12px 14px; border-radius: 12px; background: var(--superficie); border: 2px solid var(--destacado); box-shadow: 0 8px 24px rgb(0 0 0 / .3); font-size: 14px; }
+.aviso-version span { flex: 1; }
 
 .contadores h2, .ritmo h2 { font-size: 17px; }
 .cabecera-panel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -402,6 +428,8 @@ summary { cursor: pointer; }
   .marca-lema, .version, .reloj-cabecera { display: none; }
 }
 @media (max-width: 640px) {
+  .rejilla-edicion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dialogo-edicion { padding: 16px; }
   html { font-size: 14px; }
   .app { padding: 12px; }
   .cabecera { padding: 8px 12px; gap: 8px; }

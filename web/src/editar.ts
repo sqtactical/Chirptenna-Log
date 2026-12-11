@@ -1,0 +1,149 @@
+// Chirptenna Log web — editar un QSO ya guardado.
+// Copyright (C) 2026 Chirptenna
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Ventana con todos los campos del QSO. Si cambia el indicativo se vuelve a calcular el país;
+// si cambia la frecuencia, la banda. En un concurso se recalcula qué QSOs son repetidos.
+
+import type { Log, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
+import { MODOS_ELEGIBLES, bandaDeFrecuencia, bandasElegibles, datosBanda, nombreModo } from '../../nucleo/src/bandas.ts';
+import { resolverDxcc, normalizar } from '../../nucleo/src/indicativos.ts';
+import { decidirRepetido } from '../../nucleo/src/repetidos.ts';
+import type { Datos } from './datos.ts';
+import { h } from './ui.ts';
+import { gruposBanda, gruposModo, opcionesAgrupadas, opcionesBanda, opcionesModo } from './selector.ts';
+
+const HORA = /^([01]\d|2[0-3]):?([0-5]\d)$/;
+const ORIGINAL = '__original';
+
+export type Resultado = { accion: 'guardar'; qso: Qso } | { accion: 'borrar' } | null;
+
+/** Abre la ventana de edición. Devuelve el QSO cambiado (sin guardar), 'borrar' o null si se cancela. */
+export function editarQso(q: Qso, log: Log, datos: Datos): Promise<Resultado> {
+  const concurso = log.tipo === 'concurso';
+  const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
+  const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
+
+  const ind = h('input', { class: 'indicativo', value: q.indicativo, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
+  const fecha = h('input', { type: 'date', value: q.inicioUtc.slice(0, 10), required: true });
+  const hora = h('input', { class: 'mono', value: q.inicioUtc.slice(11, 16), inputmode: 'numeric', maxlength: '5', autocomplete: 'off' });
+  const bandas = bandasElegibles('diario');
+  const selBanda = h('select', {}, opcionesAgrupadas(gruposBanda(), opcionesBanda(bandas)));
+  if (!bandas.some((b) => b.nombre === q.banda)) selBanda.append(h('option', { value: q.banda }, q.banda));
+  selBanda.value = q.banda;
+  const elegible = MODOS_ELEGIBLES.find((m) => m.modo === q.modo.toUpperCase() && (m.submodo ?? '') === (q.submodo?.toUpperCase() ?? ''));
+  const selModo = h('select', {}, opcionesAgrupadas(gruposModo(), opcionesModo(MODOS_ELEGIBLES)));
+  // Un modo importado que no está en la lista (OLIVIA, Q65…) se conserva tal cual.
+  if (!elegible) selModo.prepend(h('option', { value: ORIGINAL }, nombreModo(q.modo, q.submodo) + ' (como se importó)'));
+  selModo.value = elegible ? elegible.nombre : ORIGINAL;
+  const frec = h('input', { class: 'mono', inputmode: 'decimal', autocomplete: 'off', value: q.frecuenciaMhz ?? '', placeholder: 'MHz' });
+  const rstEnv = h('input', { class: 'mono', value: q.rstEnv, autocomplete: 'off' });
+  const rstRec = h('input', { class: 'mono', value: q.rstRec, autocomplete: 'off' });
+  const intEnv = h('input', { class: 'mono', value: q.intercambioEnv ?? '', autocomplete: 'off' });
+  const intRec = h('input', { class: 'mono', value: q.intercambioRec ?? '', autocomplete: 'off' });
+  const notas = h('input', { value: q.notas ?? '', autocomplete: 'off' });
+  const pais = h('p', { class: 'suave pais-edicion', 'aria-live': 'polite' });
+  const error = h('p', { class: 'mensaje error', role: 'alert', hidden: true });
+
+  const verPais = () => {
+    const call = normalizar(ind.value);
+    const r = call ? resolverDxcc(datos.cty, call, datos.especiales) : null;
+    pais.textContent = r ? `${r.entidad.nombre} · ${r.entidad.prefijo} · CQ ${r.cq}` : call ? 'País desconocido' : '';
+  };
+  ind.addEventListener('input', () => { const p = ind.selectionStart; ind.value = ind.value.toUpperCase().replace(/\s/g, ''); ind.setSelectionRange(p, p); verPais(); });
+  frec.addEventListener('input', () => {
+    const b = bandaDeFrecuencia(Number(frec.value.replace(',', '.')));
+    if (frec.value && b && [...selBanda.options].some((o) => o.value === b)) selBanda.value = b;
+  });
+
+  const campo = (texto: string, control: HTMLElement, clase = '') => h('label', { class: 'etiqueta-campo ' + clase }, texto, control);
+  const dialogo = h('dialog', { class: 'dialogo-edicion', 'aria-labelledby': 'titulo-edicion' });
+  const formulario = h('form', { method: 'dialog' },
+    h('h2', { id: 'titulo-edicion' }, 'Editar QSO'),
+    h('p', { class: 'suave' }, `Guardado el ${(q.creado ?? q.inicioUtc).slice(0, 10)}${q.origen === 'importado' ? ' · importado' : ''}${q.modificado && q.modificado !== q.creado ? ` · último cambio ${q.modificado.slice(0, 16).replace('T', ' ')} UTC` : ''}`),
+    campo('Indicativo', ind), pais,
+    h('div', { class: 'rejilla-edicion' },
+      campo('Fecha UTC', fecha), campo('Hora UTC', hora), campo('Frecuencia (MHz)', frec),
+      campo('Banda', selBanda), campo('Modo', selModo),
+      campo('RST env.', rstEnv), campo('RST rec.', rstRec),
+      conIntercambio && campo(etiquetaInt + ' env.', intEnv), conIntercambio && campo(etiquetaInt + ' rec.', intRec)),
+    campo('Notas', notas),
+    error,
+    h('div', { class: 'botones-edicion' },
+      h('button', { type: 'button', class: 'peligro', value: 'borrar', onclick: () => cerrar({ accion: 'borrar' }) }, 'Borrar QSO'),
+      h('span', { class: 'crece' }),
+      h('button', { type: 'button', onclick: () => cerrar(null) }, 'Cancelar'),
+      h('button', { type: 'submit', class: 'principal' }, 'Guardar cambios')));
+  dialogo.append(formulario);
+  verPais();
+
+  let resolver!: (r: Resultado) => void;
+  const promesa = new Promise<Resultado>((ok) => { resolver = ok; });
+  function cerrar(r: Resultado): void { resolver(r); dialogo.close(); dialogo.remove(); }
+  dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(null); });
+
+  const fallo = (texto: string, foco: HTMLElement) => { error.hidden = false; error.textContent = '✖ ' + texto; foco.focus(); };
+  formulario.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const call = normalizar(ind.value);
+    if (!call || !/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(call)) return fallo('El indicativo solo puede llevar letras, cifras y /.', ind);
+    if (!fecha.value) return fallo('Falta la fecha.', fecha);
+    const m = HORA.exec(hora.value.trim());
+    if (!m) return fallo('Hora no válida: escribe HHMM o HH:MM en UTC.', hora);
+    let f: number | undefined;
+    if (frec.value.trim()) {
+      f = Number(frec.value.replace(',', '.'));
+      const b = Number.isFinite(f) ? bandaDeFrecuencia(f) : null;
+      if (!b) return fallo(`${frec.value} MHz no está en ninguna banda de radioaficionado.`, frec);
+      if (b !== selBanda.value) return fallo(`${frec.value} MHz es de ${b}, no de ${selBanda.value}.`, selBanda);
+    }
+    if (!rstEnv.value.trim() || !rstRec.value.trim()) return fallo('Falta el RST.', rstEnv.value.trim() ? rstRec : rstEnv);
+    if (concurso && !datosBanda(selBanda.value)?.concurso) return fallo(`${selBanda.value} no se permite en concursos.`, selBanda);
+
+    const nuevo: Qso = { ...q, indicativo: call, banda: selBanda.value, rstEnv: rstEnv.value.trim(), rstRec: rstRec.value.trim() };
+    const segundos = q.inicioUtc.slice(17, 19) || '00';
+    nuevo.inicioUtc = `${fecha.value}T${m[1]}:${m[2]}:${segundos}Z`;
+    if (nuevo.inicioUtc.slice(0, 16) !== q.inicioUtc.slice(0, 16)) { nuevo.horaApuntada = `${m[1]}:${m[2]}`; nuevo.referencia = 'utc'; }
+    if (selModo.value !== ORIGINAL) {
+      const e = MODOS_ELEGIBLES.find((x) => x.nombre === selModo.value)!;
+      nuevo.modo = e.modo;
+      if (e.submodo) nuevo.submodo = e.submodo; else delete nuevo.submodo;
+    }
+    if (f !== undefined) nuevo.frecuenciaMhz = f; else delete nuevo.frecuenciaMhz;
+    const texto = (v: string) => v.trim().toUpperCase() || undefined;
+    if (conIntercambio) { nuevo.intercambioEnv = texto(intEnv.value); nuevo.intercambioRec = texto(intRec.value); }
+    nuevo.notas = notas.value.trim() || undefined;
+    if (call !== q.indicativo) {
+      const r = resolverDxcc(datos.cty, call, datos.especiales);
+      delete nuevo.dxcc; delete nuevo.pais; delete nuevo.zonaCq;
+      if (r) { if (r.entidad.dxcc) nuevo.dxcc = r.entidad.dxcc; nuevo.pais = r.entidad.nombre; nuevo.zonaCq = r.cq; }
+    }
+    for (const k of Object.keys(nuevo) as (keyof Qso)[]) if (nuevo[k] === undefined) delete nuevo[k];
+    cerrar({ accion: 'guardar', qso: nuevo });
+  });
+
+  document.body.append(dialogo);
+  dialogo.showModal();
+  ind.focus();
+  ind.select();
+  return promesa;
+}
+
+/**
+ * Vuelve a marcar los repetidos de un concurso en orden de hora: cada QSO se compara con los anteriores.
+ * Devuelve solo los QSOs cuya marca cambia, para guardarlos.
+ */
+export function recalcularRepetidos(qsos: readonly Qso[], regla: ReglaRepetidos): Qso[] {
+  const vivos = qsos.filter((q) => !q.borrado).slice()
+    .sort((a, b) => a.inicioUtc.localeCompare(b.inicioUtc) || (a.creado ?? '').localeCompare(b.creado ?? ''));
+  const cambiados: Qso[] = [];
+  vivos.forEach((q, i) => {
+    const rep = decidirRepetido(vivos.slice(0, i), q, regla).repetido;
+    if (rep !== !!q.repetido) {
+      const c = { ...q };
+      if (rep) c.repetido = true; else delete c.repetido;
+      cambiados.push(c);
+    }
+  });
+  return cambiados;
+}
