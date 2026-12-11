@@ -33,11 +33,18 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 - La pantalla «Así puntúa» enseña con ejemplos qué cuenta como repetido antes de empezar, y «Así se exportará» enseña un QSO de ejemplo en ADIF.
 - Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos. Banda y modo se eligen en dos pasos: primero el grupo y luego la banda o el modo.
 - QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
-- Cerrar el log al acabar y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
+- Resumen del concurso: QSOs válidos (la puntuación declarada en el Cabrillo), repetidos, estaciones, países, tiempo en el aire, QSOs por banda y modo, ritmo de cada hora, países con más QSOs y lo que conviene revisar antes de enviarlo (sin intercambio, fuera de bandas o de fechas).
+- Cerrar el log al acabar desde el resumen, y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
 
 **Logbook diario**
 - Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda y cuántas veces se ha trabajado el indicativo.
 - Cifras de QSOs de hoy, total, países y QSOs sin exportar.
+
+**Pasar a limpio un log en papel**
+- Una hoja como la de papel: hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas. Banda, modo y RST se mantienen de una línea a la siguiente.
+- La hora apuntada en hora local (península o Canarias, con el horario de verano) o en UTC. Si la hora baja, se entiende que pasó la medianoche.
+- Cada línea enseña al momento la hora UTC con la que se guardará, el país o qué le falta, y si es repetida. Se puede pegar desde Excel o LibreOffice, y el borrador se guarda hasta terminar.
+- Va al diario o a cualquier concurso; en concursos con número de serie, los que falten se numeran solos.
 
 **Buscar, editar y borrar**
 - Búsqueda en todo el log por indicativo, país, banda, modo, intercambio o nota.
@@ -80,8 +87,6 @@ Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servid
 
 Para cerrar la v0.1, según la [especificación](docs/especificacion.md):
 
-- Pasar a limpio logs en papel desde la web (el [núcleo](nucleo/) ya sabe hacerlo, en hora local o UTC).
-- Resumen del concurso al cerrarlo.
 - Versiones de escritorio con Tauri: instalada (`.msi`) y `.exe` portable, guardando en SQLite.
 - Probarlo en una activación real.
 

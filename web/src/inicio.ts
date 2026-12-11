@@ -78,8 +78,9 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
         h('span', { class: 'meta' }, 'Cada evento lleva su propio log')),
       tarjetaSeguir()),
 
-    diario && h('nav', { class: 'mas-opciones', 'aria-label': 'Más opciones' },
-      h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), 'Importar o exportar el diario')),
+    h('nav', { class: 'mas-opciones', 'aria-label': 'Más opciones' },
+      h('a', { class: 'boton', href: '#/limpio' }, icono('lapiz'), 'Pasar a limpio un log en papel'),
+      diario && h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), 'Importar o exportar el diario')),
 
     h('section', { class: 'lista-eventos', 'aria-labelledby': 'h-eventos' },
       h('header', {}, h('h2', { id: 'h-eventos' }, 'Tus concursos y activaciones'), h('a', { href: '#/evento/nuevo' }, 'Nuevo…')),
@@ -91,6 +92,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
           h('span', { class: 'estado' + (l.estado === 'abierto' ? ' abierto' : '') }, l.estado === 'abierto' ? 'En curso' : 'Cerrado'),
           h('span', { class: 'botones' },
             h('a', { class: 'boton principal', href: '#/log/' + l.id }, 'Abrir'),
+            h('a', { class: 'boton', href: '#/resumen/' + l.id }, 'Resumen'),
             h('a', { class: 'boton', href: '#/exportar/' + l.id }, 'Exportar'),
             h('a', { class: 'boton', href: '#/evento/' + l.id }, 'Configurar')),
           botonEliminar(l, perfil, () => window.dispatchEvent(new HashChangeEvent('hashchange')), 'Eliminar')))

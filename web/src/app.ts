@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Rutas (en el hash, para que funcione en GitHub Pages sin servidor):
-//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id>
+//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>]
 
 import { leerPerfil, leerLog } from './almacen.ts';
 import { VERSION } from '../../nucleo/src/version.ts';
@@ -13,6 +13,8 @@ import { pantallaInicio } from './inicio.ts';
 import { pantallaEvento } from './evento.ts';
 import { pantallaRegistro } from './registro.ts';
 import { pantallaExportar } from './exportar.ts';
+import { pantallaResumen } from './resumen.ts';
+import { pantallaLimpio } from './limpio.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
 let limpiar: (() => void) | undefined;
@@ -27,11 +29,13 @@ async function mostrar(): Promise<void> {
   try {
     if (!perfil || ruta[0] === 'arranque') { poner(raiz, await pantallaArranque(perfil)); return; }
     if (ruta[0] === 'evento') { poner(raiz, await pantallaEvento(perfil, ruta[1] === 'nuevo' ? undefined : ruta[1])); return; }
-    if (ruta[0] === 'log' || ruta[0] === 'exportar') {
+    if (ruta[0] === 'limpio') { poner(raiz, await pantallaLimpio(perfil, ruta[1])); return; }
+    if (ruta[0] === 'log' || ruta[0] === 'exportar' || ruta[0] === 'resumen') {
       const log = await leerLog(ruta[1] ?? '');
       if (!log) { location.hash = '#/'; return; }
       estacion.textContent = log.indicativoEstacion;
       if (ruta[0] === 'log') { const p = await pantallaRegistro(perfil, log); poner(raiz, p.el); limpiar = p.limpiar; p.enfocar(); }
+      else if (ruta[0] === 'resumen') poner(raiz, await pantallaResumen(perfil, log));
       else poner(raiz, await pantallaExportar(perfil, log));
       return;
     }

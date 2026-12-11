@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localAUtc, leerHora, pasarALimpio, desfaseMinutos } from '../src/horas.ts';
+import { localAUtc, leerHora, pasarALimpio, desfaseMinutos, leerBandaPapel } from '../src/horas.ts';
 import { buscarRepetido, decidirRepetido, vecesTrabajado, PLANTILLAS } from '../src/repetidos.ts';
 import { bandaDeFrecuencia, normalizarModo, grupoModo, nombreModo, bandasElegibles, bandaPermitida, BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, rstPorDefecto, type GrupoBanda } from '../src/bandas.ts';
 import type { ReglaRepetidos } from '../src/tipos.ts';
@@ -51,6 +51,24 @@ test('pasar a limpio: herencia, medianoche y errores', () => {
 test('pasar a limpio en UTC', () => {
   const r = pasarALimpio([{ hora: '1714', indicativo: 'DL1ABC', banda: '40m', modo: 'SSB' }], { logId: 'l', fecha: '2026-09-12', referencia: 'utc' });
   assert.equal(r.qsos[0].inicioUtc, '2026-09-12T17:14:00Z');
+});
+
+test('pasar a limpio: frecuencias, modos ADIF y RST del modo', () => {
+  assert.deepEqual(leerBandaPapel('40'), { banda: '40m' });
+  assert.deepEqual(leerBandaPapel('70CM'), { banda: '70cm' });
+  assert.deepEqual(leerBandaPapel('7.074'), { banda: '40m', frecuenciaMhz: 7.074 });
+  assert.deepEqual(leerBandaPapel('145,500'), { banda: '2m', frecuenciaMhz: 145.5 });
+  assert.equal(leerBandaPapel('8'), null);
+  const r = pasarALimpio([
+    { hora: '1000', indicativo: 'ea1aaa', banda: '14.074', modo: 'ft4' },
+    { hora: '1005', indicativo: 'EA2/F5ABC', banda: '9', modo: 'SSB' },
+    { hora: '1010', indicativo: 'EA 3', banda: '20' },
+  ], { logId: 'l', fecha: '2026-09-12', referencia: 'utc' });
+  assert.equal(r.qsos[0].modo, 'MFSK');
+  assert.equal(r.qsos[0].submodo, 'FT4');
+  assert.equal(r.qsos[0].rstEnv, '-10');
+  assert.equal(r.qsos[0].frecuenciaMhz, 14.074);
+  assert.deepEqual(r.errores.map((e) => e.linea), [2, 3]);
 });
 
 test('bandas y modos', () => {

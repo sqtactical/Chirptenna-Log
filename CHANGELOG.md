@@ -13,7 +13,16 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
-Nada todavía.
+### Añadido
+
+- **Pasar a limpio un log en papel** (`#/limpio`): hoja con hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas; hora local o UTC; cada línea enseña la hora UTC, el país o el error; se puede pegar desde una hoja de cálculo y guarda el borrador. Se abre desde el inicio y desde el pie de cada log.
+- **Resumen y cierre del concurso** (`#/resumen/<id>`): QSOs válidos, repetidos, estaciones, países, tiempo en el aire y mejor hora; QSOs válidos por banda y familia de modo; ritmo por hora; países con más QSOs; avisos de QSOs sin intercambio o fuera de bandas o fechas; exportar y cerrar o volver a abrir el log.
+- Núcleo: `resumirLog` y `tipoDeModo` en `resumen.ts`, y `leerBandaPapel` para escribir la banda como «40m», «40» o una frecuencia.
+
+### Cambiado
+
+- Pasar a limpio en el núcleo guarda el modo como en ADIF (FT4 → MFSK/FT4), la frecuencia si se apuntó, y el RST habitual de cada modo; avisa de indicativos y bandas mal escritos, y una banda mal escrita no se hereda.
+- «Cerrar log» del pie del concurso pasa a ser «Resumen y cierre…».
 
 ## [0.1-beta] — 2026-12-11
 

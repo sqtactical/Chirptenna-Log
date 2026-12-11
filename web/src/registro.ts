@@ -396,10 +396,6 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   }
 
   // ---------- estructura ----------
-  const cerrar = async () => {
-    if (!confirm(`¿Cerrar «${log.nombre}»? Se puede seguir exportando; para añadir QSOs habrá que volver a abrirlo.`)) return;
-    log.estado = 'cerrado'; await guardarLog(log); location.reload();
-  };
   const cerrado = log.estado === 'cerrado';
   const avisoCerrado = h('div', { class: 'mensaje aviso con-accion' }, 'Este log está cerrado: se puede consultar y exportar.',
     h('button', { type: 'button', class: 'derecha', onclick: async () => { log.estado = 'abierto'; await guardarLog(log); location.reload(); } }, 'Volver a abrirlo'));
@@ -415,7 +411,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     h('span', { class: 'punto' }, 'Guardado en este navegador'), cuentaPie,
     h('span', { class: 'derecha' },
       concurso && h('a', { class: 'boton', href: '#/evento/' + log.id }, 'Configurar'),
-      concurso && !cerrado && h('button', { type: 'button', onclick: cerrar }, 'Cerrar log'),
+      h('a', { class: 'boton', href: '#/limpio/' + log.id, title: 'Añadir a este log QSOs apuntados en papel' }, 'Pasar a limpio…'),
+      concurso && h('a', { class: 'boton', href: '#/resumen/' + log.id }, 'Resumen y cierre…'),
       h('a', { class: 'boton principal', href: '#/exportar/' + log.id }, 'Importar / exportar…')));
 
   let el: HTMLElement;

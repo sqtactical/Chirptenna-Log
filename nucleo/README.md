@@ -8,7 +8,8 @@ TypeScript puro, sin interfaz y sin dependencias. Es el mismo en la versión de 
 | `version.ts` | Nombre y versión del programa (la web y la imagen para compartir la leen de aquí) |
 | `bandas.ts` | Bandas ADIF de LF a SHF por grupos, bandas permitidas en concursos (sin WARC ni 60 m), modos del selector por familia (`TIPOS_MODO`), submodos y RST por defecto de cada modo |
 | `indicativos.ts` | Lee `cty.dat` y `cty.csv`, resuelve el DXCC (con las coordenadas de cada entidad), indicativo base, QRZ, especiales y rareza |
-| `horas.ts` | UTC y hora local (horario de verano europeo), pasar a limpio logs en papel |
+| `horas.ts` | UTC y hora local (horario de verano europeo), pasar a limpio logs en papel (banda o frecuencia, modo ADIF y RST del modo) |
+| `resumen.ts` | Resumen de un concurso: válidos, repetidos, estaciones, países, banda × familia de modo, ritmo por hora y qué revisar |
 | `repetidos.ts` | Plantillas y reglas de repetidos |
 | `adif.ts` | Exportar `.adi` y `.adx`, leer ADIF y analizar una importación |
 | `cabrillo.ts` | Exportar Cabrillo 3.0 |
@@ -28,6 +29,7 @@ npm test
 | `test/indicativos.test.ts` | DXCC con prefijos y sufijos, especiales, rareza y QRZ, con una tabla de ejemplo |
 | `test/cty-real.test.ts` | El `cty.csv` real: números DXCC, entidades WAE, coordenadas y los ejemplos de la especificación |
 | `test/horas-repetidos.test.ts` | Bandas y modos, hora local, pasar a limpio y reglas de repetidos |
+| `test/resumen.test.ts` | Resumen de concurso y familia de modo de cada QSO |
 | `test/formatos.test.ts` | ADIF, ADX, Cabrillo, CSV e importación ADIF |
 
 GitHub Actions los pasa en cada `push` y en cada pull request; si fallan, la web no se publica.

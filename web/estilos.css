@@ -509,3 +509,40 @@ summary { cursor: pointer; }
   .fila-entrada .etiqueta-campo.crece { flex-basis: 100%; }
   .panel-tabla > header input { width: 100%; }
 }
+
+/* ---------- pasar a limpio ---------- */
+.opciones-limpio { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
+.opciones-limpio .etiqueta-campo.crece { flex: 2 1 280px; }
+.opciones-limpio .grupo-botones .opcion { min-height: 40px; }
+table.hoja-limpio td { padding: 3px 4px; vertical-align: middle; }
+table.hoja-limpio th { padding: 8px 4px; }
+table.hoja-limpio th:first-child, table.hoja-limpio td:first-child { padding-left: 16px; }
+table.hoja-limpio td.num { font-family: var(--mono); font-size: 12px; text-align: right; padding-right: 8px; }
+table.hoja-limpio input { height: 34px; padding: 0 7px; border-radius: 5px; }
+table.hoja-limpio input::placeholder { font-style: italic; }
+table.hoja-limpio tr.con-error input { border-color: var(--error-borde); }
+table.hoja-limpio tr.lista td.num { color: var(--ok-texto); }
+td.resultado-linea { font-size: 13px; color: var(--texto-2); min-width: 15em; white-space: normal; line-height: 1.3; }
+.error-linea { color: var(--error-texto); display: inline-flex; gap: 6px; align-items: center; }
+.aviso-linea, .nota-linea { color: var(--aviso-texto); }
+.pie-hoja { display: flex; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--linea); }
+.pie-hoja button { min-height: 34px; font-size: 13px; }
+.resumen-limpio { font-size: 14px; }
+.resumen-limpio:empty { display: none; }
+
+/* ---------- resumen del concurso ---------- */
+table.tabla-resumen th, table.tabla-resumen td { padding: 7px 10px; }
+table.tabla-resumen th:first-child, table.tabla-resumen td:first-child { padding-left: 4px; }
+table.tabla-resumen .num { text-align: right; font-family: var(--mono); }
+table.tabla-resumen tbody th { font-family: var(--mono); font-weight: 700; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--texto); background: none; }
+table.tabla-resumen .tot, table.tabla-resumen tfoot td { font-weight: 700; }
+table.tabla-resumen tfoot th, table.tabla-resumen tfoot td { border-top: 2px solid var(--borde); }
+.barras.barras-resumen { height: 120px; gap: 2px; }
+.barras.barras-resumen span { min-height: 0; }
+.lista-resumen { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+.lista-resumen li > * { display: inline; }
+.lista-resumen li { display: list-item; }
+.lista-resumen li strong { float: right; }
+.botones-cierre { display: flex; gap: 10px; flex-wrap: wrap; }
+.barras-resumen + .ejes-barras { gap: 2px; font-size: 10px; }
+.cifra small { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; }
