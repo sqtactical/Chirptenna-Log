@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 const RAIZ = path.resolve(import.meta.dirname, '..', '..');
 const SALIDA = path.join(RAIZ, 'marca', 'png', 'vista-previa-social.png');
 const url = (p) => pathToFileURL(path.join(RAIZ, p)).href;
+const version = /VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(RAIZ, 'nucleo', 'src', 'version.ts'), 'utf8'))[1];
 const mapa = /CONTINENTES = '([^']+)'/.exec(fs.readFileSync(path.join(RAIZ, 'web', 'src', 'mapa.ts'), 'utf8'))[1];
 
 // Países de muestra (lon, lat, QSOs) para dar idea del mapa de calor; no son datos de nadie.
@@ -62,7 +63,7 @@ h1 span { color: #E0B84F; }
   </div>
   <div class="pastillas"><span>ADIF</span><span>ADX</span><span>Cabrillo</span><span>CSV</span></div>
 </div>
-<div class="pie"><span class="web">sqtactical.github.io/Chirptenna-Log</span><span>v0.1-beta · Código abierto · AGPL v3</span></div>
+<div class="pie"><span class="web">sqtactical.github.io/Chirptenna-Log</span><span>v${version} · Código abierto · AGPL v3</span></div>
 </body></html>`;
 
 const navegador = process.argv[2] ?? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',

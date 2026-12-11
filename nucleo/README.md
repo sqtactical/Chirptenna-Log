@@ -5,8 +5,9 @@ TypeScript puro, sin interfaz y sin dependencias. Es el mismo en la versión de 
 | Módulo | Qué hace |
 | --- | --- |
 | `tipos.ts` | Perfil, log, QSO y regla de repetidos |
-| `bandas.ts` | Bandas ADIF de LF a SHF por grupos, bandas permitidas en concursos (sin WARC ni 60 m), modos del selector y submodos |
-| `indicativos.ts` | Lee `cty.dat` y `cty.csv`, resuelve el DXCC, indicativo base, QRZ, especiales y rareza |
+| `version.ts` | Nombre y versión del programa (la web y la imagen para compartir la leen de aquí) |
+| `bandas.ts` | Bandas ADIF de LF a SHF por grupos, bandas permitidas en concursos (sin WARC ni 60 m), modos del selector por familia (`TIPOS_MODO`), submodos y RST por defecto de cada modo |
+| `indicativos.ts` | Lee `cty.dat` y `cty.csv`, resuelve el DXCC (con las coordenadas de cada entidad), indicativo base, QRZ, especiales y rareza |
 | `horas.ts` | UTC y hora local (horario de verano europeo), pasar a limpio logs en papel |
 | `repetidos.ts` | Plantillas y reglas de repetidos |
 | `adif.ts` | Exportar `.adi` y `.adx`, leer ADIF y analizar una importación |
@@ -22,6 +23,17 @@ cd nucleo
 npm test
 ```
 
+| Archivo | Qué prueba |
+| --- | --- |
+| `test/indicativos.test.ts` | DXCC con prefijos y sufijos, especiales, rareza y QRZ, con una tabla de ejemplo |
+| `test/cty-real.test.ts` | El `cty.csv` real: números DXCC, entidades WAE, coordenadas y los ejemplos de la especificación |
+| `test/horas-repetidos.test.ts` | Bandas y modos, hora local, pasar a limpio y reglas de repetidos |
+| `test/formatos.test.ts` | ADIF, ADX, Cabrillo, CSV e importación ADIF |
+
+GitHub Actions los pasa en cada `push` y en cada pull request; si fallan, la web no se publica.
+
 ## DXCC
 
 El programa usa `cty.csv` ([`datos/cty/`](../datos/cty/)): es la misma tabla que `cty.dat`, pero trae el número de entidad DXCC de ADIF, que hace falta para rellenar el campo `DXCC` y para pasar las entidades solo WAE (Sicilia) a su entidad DXCC (Italia). `leerCtyDat` sigue disponible para la herramienta de rareza.
+
+`cty.csv` trae la longitud con el oeste en positivo; `leerCtyCsv` la cambia de signo, así que en `Entidad` el este y el norte son positivos, como en cualquier mapa.

@@ -4,6 +4,7 @@
 
 import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 import { nombreModo } from '../../nucleo/src/bandas.ts';
+import { VERSION } from '../../nucleo/src/version.ts';
 import { listarLogs, guardarLog, leerUltimoLog, qsosDeLog, contarSinExportar } from './almacen.ts';
 import { h, uuid, icono } from './ui.ts';
 import { botonEliminar } from './borrar.ts';
@@ -95,7 +96,8 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
           botonEliminar(l, perfil, () => window.dispatchEvent(new HashChangeEvent('hashchange')), 'Eliminar')))
         : h('div', { class: 'fila-evento suave' }, 'Aún no tienes ninguno. Crea uno con «Nuevo concurso / activación».')),
 
-    h('p', { class: 'pie suave' }, 'Chirptenna Log 0.1-beta (web) · ',
+    h('p', { class: 'pie suave' }, `Chirptenna Log ${VERSION} (web) · `,
+      h('a', { href: 'https://github.com/sqtactical/Chirptenna-Log/blob/main/CHANGELOG.md', rel: 'noopener' }, 'Novedades'), ' · ',
       h('a', { href: 'https://github.com/sqtactical/Chirptenna-Log', rel: 'noopener' }, 'Código (AGPL v3)'), ' · ', h('a', { href: 'datos/cty-LICENCIA.txt' }, 'cty.csv de AD1C (MIT)'), ' · Letras Inter, Space Grotesk y JetBrains Mono (',
       h('a', { href: 'fuentes/OFL-Inter.txt' }, 'OFL'), ')'),
   );

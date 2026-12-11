@@ -1,0 +1,95 @@
+# Novedades
+
+Todos los cambios que se notan en Chirptenna Log, de lo más nuevo a lo más antiguo. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [versionado semántico](https://semver.org/lang/es/) (`0.1.0-beta` se escribe aquí como 0.1-beta).
+
+Cada versión agrupa los cambios en **Añadido**, **Cambiado**, **Corregido** y **Quitado**. Lo que ya está en `main`, y por tanto en la web, pero aún no tiene número de versión va en **Sin publicar**. Cada versión tiene su etiqueta de git (`v0.1-beta`, `v0.1-alfa`, `v0.0`).
+
+Para publicar una versión:
+
+1. Pasar lo de «Sin publicar» a una sección nueva con su número y fecha, y actualizar los enlaces del final.
+2. Cambiar `VERSION` en [`nucleo/src/version.ts`](nucleo/src/version.ts) (la web y la imagen para compartir la leen de ahí) y `version` en [`nucleo/package.json`](nucleo/package.json).
+3. Volver a generar la imagen para compartir con `node herramientas/vista-previa/generar.mjs` y subirla también en la *social preview* de GitHub.
+4. Crear la etiqueta (`git tag v0.2 && git push origin v0.2`).
+
+## [Sin publicar]
+
+Nada todavía.
+
+## [0.1-beta] — 2026-12-11
+
+Primera versión que se puede usar: la web en [sqtactical.github.io/Chirptenna-Log](https://sqtactical.github.io/Chirptenna-Log/), publicada en GitHub Pages en cada cambio de `main`.
+
+### Añadido
+
+**Web**
+- Página sin servidor: los QSOs se guardan en el navegador (IndexedDB), funciona sin conexión gracias al service worker y se puede instalar como aplicación.
+- Primer arranque con indicativo, nombre, locator e idioma.
+- Inicio con saludo, tarjetas para el diario, un concurso nuevo y «Seguir con» el último log, y la lista de concursos con Abrir, Exportar, Configurar y Eliminar.
+- Configurar concurso o activación: indicativo, nombre, fechas, locator, club, bandas por grupos, modos por familia, intercambio (RST, número de serie o provincia) y regla de repetidos, con los paneles «Así puntúa» y «Así se exportará».
+- Registro de concurso: barra de estación con la regla de repetidos, banda y modo en dos pasos (grupo y luego banda o modo), entrada rápida grande, aviso de repetido, últimas estaciones, QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
+- Logbook diario: ficha del país con «País nuevo», «Nuevo en banda», DXCC raro, indicativo especial y veces trabajado; cifras de hoy, total, países y sin exportar.
+- Buscar en todo el log por indicativo, país, banda, modo, intercambio o nota.
+- Editar un QSO pulsando su indicativo: país recalculado, banda según la frecuencia y, en concursos, repetidos recalculados.
+- Borrar un QSO con opción de deshacer.
+- Eliminar un concurso entero con todos sus QSOs, con confirmación y la opción de descargar antes un ADIF.
+- Panel «Países trabajados»: lista por continente o mapamundi con Europa ampliada, con más color cuantos más QSOs.
+- Exportar ADIF (`.adi` y `.adx`), Cabrillo y CSV, eligiendo todo, lo no exportado o un rango de fechas, con vista previa del archivo real y comprobaciones (campos que faltan, frecuencias fuera de banda, repetidos, cabecera de Cabrillo).
+- Importar ADIF de otros programas, separando lo nuevo, lo que ya estaba y lo que tiene errores.
+- Aviso cuando hay 50 QSOs o más sin exportar.
+- Aviso de versión nueva con un botón para actualizar; la página nunca se recarga sola.
+- Temas automático, claro, oscuro y noche (solo rojo), con los colores del prototipo de escritorio.
+- Atajos: Enter, Ctrl+Enter, Esc, Alt+B, Alt+M, Alt+F, Alt+Q y Ctrl+Mayús+N.
+- Tipos de letra Inter, Space Grotesk y JetBrains Mono incluidos en la web (OFL 1.1): no se pide nada a Google.
+- Imagen para compartir el enlace (Open Graph) y *social preview* del repositorio.
+
+**Núcleo**
+- Modos FreeDV, M17, RTTY, PSK31, JS8 y SSTV, y el RST habitual de cada modo (`rstPorDefecto`).
+- Familias de modos (`TIPOS_MODO`): Fonía, Voz digital, Digitales y CW.
+- Latitud y longitud de cada entidad, leídas de `cty.csv` con el oeste y el sur en negativo.
+
+**Proyecto**
+- GitHub Actions: tests del núcleo, compilación de la web y publicación en Pages.
+- `herramientas/vista-previa/generar.mjs` para volver a generar la imagen para compartir.
+- Este CHANGELOG y el README con la versión web.
+
+### Cambiado
+
+- Los modos van ordenados por familia: fonía, voz digital, digitales y CW.
+- En el diario, el modo se elige en una lista desplegable agrupada por familia.
+- En concursos, la frecuencia pasa a la fila de la hora y la fecha.
+
+## [0.1-alfa] — 2026-12-11
+
+Primera versión del [núcleo](nucleo/), sin interfaz.
+
+### Añadido
+
+- Núcleo en TypeScript sin dependencias, con tests en Node.
+- DXCC con `cty.dat` o `cty.csv` (CTY-3639 de AD1C, licencia MIT) y las reglas de prefijos y sufijos de la especificación. `cty.csv` aporta el número DXCC de ADIF.
+- Las entidades solo WAE (Sicilia) pasan a su entidad DXCC (Italia).
+- Indicativos especiales y de concurso, rareza DXCC, clave de repetidos y plantillas de reglas.
+- Hora local con el horario de verano europeo y pasar a limpio logs en papel.
+- Bandas de LF a SHF agrupadas en LF/MF, HF, VHF, UHF y SHF; en concursos no salen las WARC ni 60 m.
+- Modos FT8, FT4, CW, SSB, AM, FM, DMR, C4FM, D-STAR, P25 y NXDN. P25 y NXDN no son submodos de ADIF 3.1.8: van como `DIGITALVOICE` más `APP_CHIRPTENNA_SUBMODE`.
+- Exportar ADIF 3.1.8 (`.adi` y `.adx`), Cabrillo 3.0 y CSV; leer y analizar importaciones ADIF.
+
+### Cambiado
+
+- El ejemplo `DE/EA4XYZ` de la especificación pasa a `DL/EA4XYZ`: `DE` no es un prefijo de transmisión en cty.
+
+## [0.0] — 2026-12-10
+
+Punto de partida del proyecto, antes de tener código.
+
+### Añadido
+
+- [Especificación de la v0.1](docs/especificacion.md).
+- `datos/especiales.json`: indicativos especiales y de concurso por país, cada uno con su fuente oficial.
+- `herramientas/rareza/`: cálculo de la rareza DXCC con datos de la Reverse Beacon Network.
+- Logo e iconos (CC BY-ND 4.0).
+- Licencia AGPL v3 o posterior y avisos de terceros.
+
+[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-beta...main
+[0.1-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-alfa...v0.1-beta
+[0.1-alfa]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.0...v0.1-alfa
+[0.0]: https://github.com/sqtactical/Chirptenna-Log/tree/v0.0

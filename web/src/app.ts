@@ -6,6 +6,7 @@
 //   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id>
 
 import { leerPerfil, leerLog } from './almacen.ts';
+import { VERSION } from '../../nucleo/src/version.ts';
 import { h, poner } from './ui.ts';
 import { pantallaArranque } from './arranque.ts';
 import { pantallaInicio } from './inicio.ts';
@@ -52,6 +53,10 @@ function ponerTema(t: string): void {
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', t === 'noche' ? '#050000' : t === 'oscuro' ? '#171A33' : '#1D3557');
 }
+
+// Versión de la cabecera, sacada del núcleo para no tenerla escrita en dos sitios.
+const etiquetaVersion = document.querySelector('.cabecera .version');
+if (etiquetaVersion) etiquetaVersion.textContent = 'v' + VERSION;
 
 // Reloj UTC de la cabecera.
 const reloj = document.getElementById('reloj') as HTMLElement;

@@ -9,5 +9,6 @@
 
 ## Comprobaciones
 
-- [ ] He probado el cambio.
+- [ ] He probado el cambio y pasan los tests del núcleo (`npm test` en `nucleo/`).
+- [ ] He apuntado el cambio en «Sin publicar» del `CHANGELOG.md`, si se nota al usar el programa.
 - [ ] Acepto que mi contribución se publique bajo la AGPL v3 o posterior.

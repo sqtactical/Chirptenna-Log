@@ -1,41 +1,137 @@
-<p align="center"><img src="marca/png/icon-256.png" width="160" alt="Logo de Chirptenna Log: un grillo con un libro de guardia, un lápiz y una QSL"></p>
+<p align="center"><img src="marca/png/vista-previa-social.png" width="720" alt="Chirptenna Log, logbook para radioaficionados: diario, concursos y activaciones en el navegador, con un mapamundi de países trabajados"></p>
+
+<p align="center">
+  <a href="https://sqtactical.github.io/Chirptenna-Log/"><b>Abrir Chirptenna Log</b></a> ·
+  <a href="CHANGELOG.md">Novedades</a> ·
+  <a href="docs/especificacion.md">Especificación</a> ·
+  <a href="#desarrollo">Desarrollo</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sqtactical/Chirptenna-Log/actions/workflows/web.yml"><img src="https://github.com/sqtactical/Chirptenna-Log/actions/workflows/web.yml/badge.svg" alt="Tests y publicación de la web"></a>
+</p>
 
 # Chirptenna Log
 
-Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funcionará como programa instalado, como `.exe` portable y como web en github.io, sin conexión y sin cuentas.
+Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funciona en el navegador, sin cuenta y sin conexión, y exporta ADIF, Cabrillo y CSV para LoTW, QRZ, Club Log o el corrector del concurso.
 
-> **Estado: 0.1-beta en desarrollo.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya registra QSOs del diario y de concursos y exporta ADIF, Cabrillo y CSV. Funciona en el navegador, sin conexión y sin cuentas; los datos se quedan en ese navegador, así que conviene exportar un ADIF de vez en cuando. Debajo está el [núcleo](nucleo/), con sus tests.
+> **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: exporta un ADIF de vez en cuando como copia. Las versiones de escritorio (instalada y `.exe` portable) llegarán después, sobre la misma base. Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
 
-## Qué hará la v0.1
+## Qué hace
 
-- Entrada rápida de QSOs con detección de repetidos según las reglas de cada concurso.
-- País DXCC al escribir el indicativo, con prefijos y sufijos (`DL/EA4XYZ`, `EA5XXX/P`, `EA8/EA5XXX`).
+**Registro rápido**
+- País DXCC al escribir el indicativo, también con prefijos y sufijos (`DL/EA4XYZ`, `EA5XXX/P`, `EA8/EA5XXX`), con zona CQ, continente y número DXCC de ADIF.
 - Aviso de DXCC raro y muy raro, y de indicativo especial o de concurso (`AM`, `AO`, `EG`, `ED`, `TM`, `GB`, 1x1 de EE. UU.…).
-- Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos, y modos FT8, FT4, CW, SSB, AM, FM, DMR, C4FM, D-STAR, P25 y NXDN.
-- Exportar ADIF 3.1.8 (`.adi` y `.adx`), Cabrillo 3.0 y CSV; importar ADIF.
-- Pasar a limpio logs en papel, en hora local o UTC.
-- Temas claro, oscuro y noche (solo rojo, para no perder la visión nocturna).
 - Botón para abrir el indicativo en QRZ.
+- RST por defecto según el modo: 59 en fonía, 599 en CW, RTTY y PSK, 595 en SSTV y -10 en FT8, FT4 y JS8.
+- La frecuencia elige la banda sola, y se sugiere la frecuencia habitual de cada banda y modo.
+- Hora vacía = la de ahora en UTC; también se puede apuntar a mano.
 
-Todo el detalle está en [docs/especificacion.md](docs/especificacion.md).
+**Concursos y activaciones**
+- Un log por evento, con su indicativo, fechas, locator, club, bandas, modos e intercambio (RST, número de serie o provincia).
+- Reglas de repetidos configurables: por banda, por modo (exacto o por familia) y por día, en UTC o en hora local. Un repetido se puede avisar, bloquear o guardar marcado.
+- La pantalla «Así puntúa» enseña con ejemplos qué cuenta como repetido antes de empezar, y «Así se exportará» enseña un QSO de ejemplo en ADIF.
+- Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos. Banda y modo se eligen en dos pasos: primero el grupo y luego la banda o el modo.
+- QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
+- Cerrar el log al acabar y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
 
-## Contenido
+**Logbook diario**
+- Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda y cuántas veces se ha trabajado el indicativo.
+- Cifras de QSOs de hoy, total, países y QSOs sin exportar.
+
+**Buscar, editar y borrar**
+- Búsqueda en todo el log por indicativo, país, banda, modo, intercambio o nota.
+- Editar cualquier QSO pulsando su indicativo: el país se vuelve a calcular y, en concursos, también los repetidos.
+- Borrar un QSO con opción de deshacer.
+
+**Países trabajados**
+- Lista por continente o mapamundi con Europa ampliada, con más color cuantos más QSOs (1, 2–3, 4–7, 8–15, 16 o más).
+
+**Importar y exportar**
+- ADIF 3.1.8 (`.adi` y `.adx`), Cabrillo 3.0 y CSV, con vista previa del archivo real y comprobaciones antes de exportar.
+- Exportar todo, solo lo que aún no se ha exportado o un rango de fechas.
+- Importar ADIF de otros programas, separando lo nuevo, lo que ya estaba y lo que tiene errores.
+
+**Para usar en cualquier sitio**
+- Temas claro, oscuro, automático y noche (solo rojo, para no perder la visión nocturna).
+- Se adapta al móvil y se puede instalar como aplicación desde el navegador.
+- Funciona sin conexión una vez abierta, y avisa cuando hay una versión nueva sin cortarte a mitad de un QSO.
+
+### Teclado
+
+| Tecla | Qué hace |
+| --- | --- |
+| **Enter** | Guarda el QSO |
+| **Ctrl+Enter** | Guarda un repetido, marcado como tal |
+| **Esc** | Limpia los campos |
+| **Alt+B** / **Alt+M** / **Alt+F** | Va a la banda, al modo o a la frecuencia |
+| **Alt+Q** | Abre el indicativo en QRZ |
+| **Ctrl+Mayús+N** | Activa o quita el modo noche |
+
+### Tus datos
+
+Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servidor, ni cuenta, ni nada que se suba. Por eso:
+
+- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Exporta un ADIF de vez en cuando; la app avisa cuando hay 50 QSOs o más sin exportar.
+- Para pasar el log a otro ordenador o navegador, exporta un ADIF en uno e impórtalo en el otro.
+- Eliminar un concurso es definitivo. Borrar un QSO suelto se puede deshacer.
+
+## Qué falta
+
+Para cerrar la v0.1, según la [especificación](docs/especificacion.md):
+
+- Pasar a limpio logs en papel desde la web (el [núcleo](nucleo/) ya sabe hacerlo, en hora local o UTC).
+- Resumen del concurso al cerrarlo.
+- Versiones de escritorio con Tauri: instalada (`.msi`) y `.exe` portable, guardando en SQLite.
+- Probarlo en una activación real.
+
+Fuera de la v0.1 quedan, entre otras cosas, el multioperador, la subida a LoTW, eQSL, Club Log o QRZ, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
+
+## Contenido del repositorio
 
 | Carpeta | Qué hay |
 | --- | --- |
-| [`docs/`](docs/) | Especificación de la v0.1 |
-| [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo |
-| [`nucleo/`](nucleo/) | Núcleo en TypeScript: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV |
-| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos y entidades DXCC), con su [licencia MIT](datos/cty/LICENCIA.txt) |
+| [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo, fuentes y service worker |
+| [`nucleo/`](nucleo/) | Núcleo en TypeScript sin dependencias: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV, con sus tests |
+| [`docs/`](docs/) | [Especificación de la v0.1](docs/especificacion.md) |
+| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos, entidades DXCC y coordenadas), con su [licencia MIT](datos/cty/LICENCIA.txt) |
 | [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
-| [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de los datos de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
-| [`marca/`](marca/) | Logo en SVG (normal, simplificado y modo noche), PNG de 16 a 1024 px, `favicon.ico` e `icon.ico` |
+| [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
+| [`herramientas/vista-previa/`](herramientas/vista-previa/) | Script que genera la imagen para compartir el enlace (GitHub y redes) |
+| [`marca/`](marca/) | Logo en SVG (normal, simplificado y noche), PNG de 16 a 1024 px, iconos e imagen para compartir |
+| [`.github/`](.github/) | Publicación automática de la web y plantilla de pull request |
 
-Falta el empaquetado de escritorio con Tauri, que envolverá la misma web.
+## Desarrollo
 
-## Lista de rareza
+Hace falta **Node 24** o posterior (el núcleo solo necesita 23.6). No hay dependencias que instalar: Node ejecuta y compila el TypeScript directamente.
 
-Ninguna lista de DXCC «más buscados» tiene una licencia que permita incluirla en un programa libre, así que Chirptenna Log calcula la suya: cuenta en cuántos días del último año se oyó cada entidad en la Reverse Beacon Network. Para regenerarla hace falta Node 18 o posterior y el `cty.dat` de [country-files.com](https://www.country-files.com/):
+```
+cd nucleo
+npm test
+```
+
+```
+node web/construir.mjs
+node web/servir.mjs
+```
+
+y abrir http://localhost:5180/. Para que el navegador no siga sirviendo la versión anterior desde la caché sin conexión, en las herramientas de desarrollo marca **Application → Service workers → Update on reload**.
+
+Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica en GitHub Pages ([`.github/workflows/web.yml`](.github/workflows/web.yml)). Los pull requests también pasan los tests, pero no publican. Más detalles en [`web/README.md`](web/README.md) y [`nucleo/README.md`](nucleo/README.md).
+
+### Imagen para compartir
+
+`marca/png/vista-previa-social.png` (1280 × 640) es la imagen que sale al compartir el enlace de la web y la *social preview* del repositorio. Se vuelve a generar con Chrome o Edge:
+
+```
+node herramientas/vista-previa/generar.mjs
+```
+
+La de GitHub se sube a mano en **Settings → General → Social preview**.
+
+### Lista de rareza
+
+Ninguna lista de DXCC «más buscados» tiene una licencia que permita incluirla en un programa libre, así que Chirptenna Log calcula la suya: cuenta en cuántos días del último año se oyó cada entidad en la Reverse Beacon Network. Para regenerarla hace falta el `cty.dat` de [country-files.com](https://www.country-files.com/):
 
 ```
 cd herramientas/rareza
@@ -46,10 +142,15 @@ La primera vez descarga un año de datos de la RBN (varios GB), que se guardan e
 
 ## Contribuir
 
-Las correcciones a `rareza.json` y las reglas nuevas de `especiales.json` necesitan una **fuente primaria**: un anuncio de la expedición, la autoridad de telecomunicaciones del país, la lista de entidades de la ARRL… No se aceptan datos copiados de listas de terceros (Club Log, GDXF, DX Magazine…).
+Los fallos y las ideas se pueden abrir como [issues](https://github.com/sqtactical/Chirptenna-Log/issues). Para un pull request:
+
+- Que pasen los tests del núcleo (`npm test` en `nucleo/`) y, si toca la interfaz, probarlo en la web en local.
+- Apuntar el cambio en la sección «Sin publicar» del [CHANGELOG](CHANGELOG.md).
+- Las correcciones a `rareza.json` y las reglas nuevas de `especiales.json` necesitan una **fuente primaria**: un anuncio de la expedición, la autoridad de telecomunicaciones del país, la lista de entidades de la ARRL… No se aceptan datos copiados de listas de terceros (Club Log, GDXF, DX Magazine…).
+- Las contribuciones se publican bajo la misma licencia que el proyecto.
 
 ## Licencia
 
 - **Código y datos:** [GNU Affero General Public License v3.0 o posterior](LICENSE).
 - **Logo y marca** (`marca/`): [CC BY-ND 4.0](marca/LICENCIA.md). Se pueden usar sin modificarlos para referirse a Chirptenna Log; un fork con cambios debe usar otro nombre y otro logo.
-- **Componentes de terceros:** ver [NOTICE.md](NOTICE.md).
+- **Componentes de terceros** (cty.csv, datos de la RBN, tipos de letra Inter, Space Grotesk y JetBrains Mono): ver [NOTICE.md](NOTICE.md).
