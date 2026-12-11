@@ -62,6 +62,8 @@ const MARCA = path.join(RAIZ, 'marca');
 for (const f of ['logo-chirptenna-log-pequeno.svg', 'logo-chirptenna-log-pequeno-noche.svg']) archivos.push(copiar(path.join(MARCA, f), 'marca/' + f));
 archivos.push(copiar(path.join(MARCA, 'favicon.ico'), 'favicon.ico'));
 for (const f of ['icon-192-maskable.png', 'icon-512-maskable.png', 'icon-256.png', 'apple-touch-icon.png']) archivos.push(copiar(path.join(MARCA, 'png', f), 'iconos/' + f));
+// Imagen para compartir el enlace (Open Graph). Solo la piden las redes, así que no va a la caché del service worker.
+copiar(path.join(MARCA, 'png', 'vista-previa-social.png'), 'vista-previa.png');
 
 // Service worker: lista de archivos y versión según su contenido, para que se actualice solo
 const huella = crypto.createHash('sha256');
