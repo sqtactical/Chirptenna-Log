@@ -6,9 +6,11 @@
 // una carpeta una vez y, desde entonces, cada cambio en el log escribe ahí la copia del día, poco
 // después de guardar. Si la carpeta es de Google Drive, OneDrive o Dropbox, la copia sube a la nube.
 // El navegador puede pedir otra vez permiso al volver a abrir la app: entonces se avisa con un botón.
+// En la versión de escritorio no hay que elegir nada: la copia va siempre a la carpeta «copias» de los datos.
 
 import { crearCopia, copiaATexto, nombreCopia } from '../../nucleo/src/copia.ts';
 import { leerPerfil, listarLogs, todosLosQsos, leerConfig, guardarConfig, cambios } from './almacen.ts';
+import { esEscritorio, infoEscritorio, guardarCopiaEscritorio } from './escritorio.ts';
 
 interface Carpeta extends FileSystemDirectoryHandle {
   queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>;
@@ -21,7 +23,7 @@ type ConSelector = Window & { showDirectoryPicker?: (o?: Record<string, unknown>
 export const COPIAS_GUARDADAS = 30;
 const ESPERA_MS = 20000;
 
-export const copiaAutomaticaPosible = (): boolean => typeof (window as ConSelector).showDirectoryPicker === 'function' && window.isSecureContext;
+export const copiaAutomaticaPosible = (): boolean => esEscritorio() || typeof (window as ConSelector).showDirectoryPicker === 'function' && window.isSecureContext;
 
 export async function textoCopiaCompleta(): Promise<{ nombre: string; texto: string; qsos: number; logs: number }> {
   const [perfil, logs, qsos] = await Promise.all([leerPerfil(), listarLogs(), todosLosQsos()]);
@@ -40,6 +42,7 @@ export type EstadoCopia =
   | { estado: 'activa'; carpeta: string };
 
 export async function estadoCopia(): Promise<EstadoCopia> {
+  if (esEscritorio()) return { estado: 'activa', carpeta: (await infoEscritorio()).copias };
   if (!copiaAutomaticaPosible()) return { estado: 'sin-soporte' };
   const c = await leerCarpeta();
   if (!c) return { estado: 'sin-carpeta' };
@@ -77,6 +80,17 @@ export const errorCopia = () => ultimoError;
 
 /** Escribe la copia del día en la carpeta y borra las que pasen de COPIAS_GUARDADAS. */
 export async function copiarAhora(): Promise<boolean> {
+  if (esEscritorio()) {
+    try {
+      const { nombre, texto } = await textoCopiaCompleta();
+      await guardarCopiaEscritorio(nombre, texto, COPIAS_GUARDADAS);
+      await marcarCopia();
+      ultimoError = '';
+    } catch (e) { ultimoError = (e as Error).message || String(e); }
+    pendiente = false;
+    avisarEstado();
+    return !ultimoError;
+  }
   const c = await leerCarpeta();
   if (!c || (await c.queryPermission({ mode: 'readwrite' }).catch(() => 'denied')) !== 'granted') { avisarEstado(); return false; }
   try {

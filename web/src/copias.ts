@@ -9,6 +9,7 @@ import {
   copiarAhora, leerUltimaCopia, marcarCopia, errorCopia, estadoCambia, COPIAS_GUARDADAS,
 } from './copia-auto.ts';
 import { h, poner, avisar, descargar, icono } from './ui.ts';
+import { esEscritorio } from './escritorio.ts';
 
 const cuando = (iso: string) => {
   if (!iso) return 'nunca';
@@ -66,8 +67,8 @@ export async function pantallaCopias(): Promise<HTMLElement> {
       h('p', { class: 'suave nota' }, `Se guarda unos segundos después de cada cambio y al salir de la app. Un archivo por día; se conservan los ${COPIAS_GUARDADAS} últimos.`),
       h('div', { class: 'acciones izquierda' },
         h('button', { type: 'button', onclick: async () => { if (await copiarAhora()) avisar('✓ Copia guardada'); void pintarTodo(); } }, 'Copiar ahora'),
-        h('button', { type: 'button', onclick: async () => { const n = await elegirCarpeta(); if (n) avisar(`✓ Copia automática en «${n}»`); void pintarTodo(); } }, 'Cambiar de carpeta…'),
-        h('button', { type: 'button', class: 'enlace', onclick: async () => { await dejarDeCopiar(); avisar('Copia automática desactivada. La carpeta y sus copias no se tocan.'); void pintarTodo(); } }, 'Dejar de hacer copias')));
+        !esEscritorio() && h('button', { type: 'button', onclick: async () => { const n = await elegirCarpeta(); if (n) avisar(`✓ Copia automática en «${n}»`); void pintarTodo(); } }, 'Cambiar de carpeta…'),
+        !esEscritorio() && h('button', { type: 'button', class: 'enlace', onclick: async () => { await dejarDeCopiar(); avisar('Copia automática desactivada. La carpeta y sus copias no se tocan.'); void pintarTodo(); } }, 'Dejar de hacer copias')));
   }
 
   // ---------- restaurar ----------
@@ -116,7 +117,7 @@ export async function pantallaCopias(): Promise<HTMLElement> {
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
       h('div', {}, h('h1', {}, 'Copias de seguridad'),
-        h('p', {}, 'En la versión web los QSOs viven en este navegador. Una copia completa guarda todo (perfil, diario, concursos con su configuración y QSOs) para recuperarlo aquí o en otro ordenador.')),
+        h('p', {}, esEscritorio() ? 'Los QSOs se guardan en la carpeta de datos del programa, y cada día se hace solo una copia completa. Una copia completa' : 'En la versión web los QSOs viven en este navegador. Una copia completa guarda todo (perfil, diario, concursos con su configuración y QSOs) para recuperarlo aquí o en otro ordenador.')),
       h('a', { href: '#/' }, '← Volver al inicio')),
     h('div', { class: 'columnas' },
       h('div', { class: 'col-ancha' },

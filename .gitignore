@@ -23,3 +23,7 @@ desktop.ini
 
 # Documentos internos: notas de trabajo que no se publican
 interno/
+
+# Tauri: iconos generados desde marca/ y esquemas
+escritorio/icons/
+escritorio/gen/

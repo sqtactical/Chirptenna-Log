@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { esEscritorio, guardarComo } from './escritorio.ts';
+
 export type Hijo = Node | string | number | null | undefined | false | Hijo[];
 type Atributos = Record<string, unknown>;
 
@@ -43,8 +45,12 @@ export function avisar(texto: string, boton?: { texto: string; accion: () => voi
   temporizador = setTimeout(() => { caja.hidden = true; }, boton ? 8000 : 4000) as unknown as number;
 }
 
-/** Descarga un texto como archivo. */
+/** Descarga un texto como archivo. En la versión de escritorio abre «Guardar como…». */
 export function descargar(nombre: string, contenido: string, tipo: string): void {
+  if (esEscritorio()) {
+    guardarComo(nombre, contenido).then((ruta) => { if (ruta) avisar(`✓ Guardado en ${ruta}`); }, (e) => avisar(`✖ ${(e as Error).message ?? e}`));
+    return;
+  }
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
   const a = h('a', { href: url, download: nombre });
   document.body.appendChild(a);

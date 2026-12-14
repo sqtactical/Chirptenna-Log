@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "principal",
+  "description": "Ventana principal: solo los permisos básicos de Tauri. Las órdenes propias (guardar archivos, TQSL, LoTW, QRZ y claves) están en src/main.rs.",
+  "windows": ["principal"],
+  "permissions": ["core:default"]
+}

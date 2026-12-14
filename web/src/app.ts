@@ -19,6 +19,7 @@ import { pantallaCopias } from './copias.ts';
 import { pantallaConfirmaciones } from './confirmaciones.ts';
 import { iniciarCopiaAutomatica } from './copia-auto.ts';
 import { vigilarPestanas } from './pestanas.ts';
+import { esEscritorio } from './escritorio.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
 let limpiar: (() => void) | undefined;
@@ -94,7 +95,8 @@ void mostrar();
 // Sin conexión: el service worker guarda la app en la caché.
 // Cuando se publica una versión nueva, el service worker nuevo toma el control y aquí se avisa:
 // no se recarga solo para no cortar a nadie a mitad de un QSO.
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+// En el programa de escritorio la web va dentro: no hace falta service worker.
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !esEscritorio()) {
   const habiaVersion = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaVersion) avisarVersionNueva(); });
   navigator.serviceWorker.register('sw.js').then((reg) => {
