@@ -97,7 +97,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
       concursos.length
         ? concursos.map((l) => h('div', { class: 'fila-evento' },
           h('div', { class: 'nombre' }, h('strong', {}, l.nombre),
-            h('span', {}, [l.indicativoEstacion, ...programasDe(l).map((p) => `${p.programa} ${p.referencia}`), [fechaCorta(l.inicio), fechaCorta(l.fin)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))),
+            h('span', {}, [l.indicativoEstacion, ...programasDe(l).map((p) => `${p.nombre} ${p.referencia}`), [fechaCorta(l.inicio), fechaCorta(l.fin)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))),
           h('span', { class: 'cuenta' }, `${de(l).length} QSOs`),
           h('span', { class: 'estado' + (l.estado === 'abierto' ? ' abierto' : '') }, l.estado === 'abierto' ? 'En curso' : 'Cerrado'),
           h('span', { class: 'botones' },

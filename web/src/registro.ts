@@ -17,7 +17,7 @@ import { h, poner, avisar, uuid, icono } from './ui.ts';
 import { selectorDosPasos, opcionesAgrupadas, opcionesBanda, opcionesModo, gruposBanda, gruposModo, grupoDeBanda, grupoDeModo } from './selector.ts';
 import { editarQso, recalcularRepetidos } from './editar.ts';
 import { panelPaises } from './paises.ts';
-import { esActivacion, programasDe, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo, PROGRAMAS } from '../../nucleo/src/referencias.ts';
+import { esActivacion, programasDe, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo, definicion, refsAQso, refsDeQso } from '../../nucleo/src/referencias.ts';
 
 /** Frecuencias sugeridas (MHz) por banda y modo. Solo las de uso claro; si no hay, se escribe a mano. */
 const SUGERIDAS: Record<string, number> = {
@@ -108,7 +108,9 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const programas = programasDe(log);
   const conLocator = !!perfil.opciones?.locatorCorresponsal;
   const miLocator = log.locator || perfil.locator;
-  refOtro.placeholder = programas.map((p) => PROGRAMAS.find((x) => x.programa === p.programa)!.ejemplo).join(', ') || 'EA-0123';
+  refOtro.placeholder = programas.filter((p) => p.programa !== 'OTRO').map((p) => definicion(p.programa).ejemplo).join(', ') || 'EA-0123';
+  // Si un formato vale para dos programas (EA-0289: POTA o Ermitas), gana el de esta activación.
+  const preferidos = programas.map((p) => p.programa);
   const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
 
   const pintarBanda = () => {
@@ -169,10 +171,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     if (notas.value.trim()) q.notas = notas.value.trim();
     if (hora.value.trim()) { q.horaApuntada = hora.value.trim(); q.referencia = 'utc'; }
     if (activacion && refOtro.value.trim()) {
-      const r = leerReferencias(refOtro.value);
-      if (r.pota) q.refPota = r.pota;
-      if (r.sota) q.refSota = r.sota;
-      if (r.wwff) q.refWwff = r.wwff;
+      for (const [k, v] of Object.entries(refsAQso(leerReferencias(refOtro.value, preferidos)))) if (v) (q as unknown as Record<string, string>)[k] = v;
     }
     const loc = conLocator && normalizarLocator(locOtro.value);
     if (loc) q.locator = loc;
@@ -191,8 +190,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     if (concurso && log.bandas?.length && !log.bandas.includes(sel.banda)) return { aviso: `${sel.banda} está fuera de las bandas del evento.` };
     if (q && !/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(q.indicativo)) return { error: 'El indicativo solo puede llevar letras, cifras y /.' };
     if (activacion && refOtro.value.trim()) {
-      const malas = leerReferencias(refOtro.value).errores;
-      if (malas.length) return { error: `Referencia que no es POTA, SOTA ni WWFF: ${malas.join(', ')}. Se escriben como EA-0123, EA4/MD-001 o EAFF-0123.` };
+      const malas = leerReferencias(refOtro.value, preferidos).errores;
+      if (malas.length) return { error: `No se reconoce la referencia ${malas.join(', ')}. Se escriben como EA-0123 (POTA), EA4/MD-001 (SOTA), EAFF-0123 (WWFF), EU-001 (IOTA) o con el diploma delante: DME 46250, DEE EVA-001.` };
     }
     if (conLocator && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return { error: 'El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.' };
     return {};
@@ -200,8 +199,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
 
   function pintarAyudas(): void {
     if (activacion) {
-      const r = leerReferencias(refOtro.value);
-      ayudaRef.textContent = refOtro.value.trim() ? (r.errores.length ? '' : textoReferencias(r).replace(/^/, 'Parque a parque: ')) : 'Solo si el otro también está activando';
+      const r = refsDeQso(refsAQso(leerReferencias(refOtro.value, preferidos)));
+      ayudaRef.textContent = refOtro.value.trim() ? (leerReferencias(refOtro.value, preferidos).errores.length ? '' : 'Se guarda: ' + textoReferencias(r, true)) : 'Solo si el otro también está activando';
     }
     if (conLocator) {
       const loc = normalizarLocator(locOtro.value);
@@ -369,7 +368,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('td', {}, nombreModo(q.modo, q.submodo)),
       h('td', { class: 'mono' }, q.rstEnv + '/' + q.rstRec),
       conIntercambio ? h('td', { class: 'mono' }, (q.intercambioEnv ?? '') + '/' + (q.intercambioRec ?? '')) : null,
-      activacion ? h('td', { class: 'mono' }, textoReferencias({ pota: q.refPota, sota: q.refSota, wwff: q.refWwff })) : null,
+      activacion ? h('td', { class: 'mono' }, textoReferencias(refsDeQso(q))) : null,
       h('td', { class: 'pais' }, q.pais ?? '', q.repetido && h('span', { class: 'etiqueta repetido' }, 'repetido'),
         (q.lotw?.confirmado || q.qrz?.confirmado) && h('span', { class: 'etiqueta confirmado', title: [q.lotw?.confirmado && `Confirmado en LoTW el ${q.lotw.confirmado}`, q.qrz?.confirmado && `Confirmado en QRZ el ${q.qrz.confirmado}`].filter(Boolean).join(' · ') }, '✓ ' + [q.lotw?.confirmado && 'LoTW', q.qrz?.confirmado && 'QRZ'].filter(Boolean).join(' '))),
       !concurso && h('td', { class: 'suave' }, q.notas ?? ''),
@@ -474,7 +473,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   let el: HTMLElement;
   if (concurso) {
     const barra = h('div', { class: 'barra-estacion' },
-      h('div', { class: 'estacion-evento' }, h('span', { class: 'indicativo-evento' }, log.indicativoEstacion), h('span', {}, [log.nombre, log.club && 'club ' + log.club, ...programas.map((p) => `${p.programa} ${p.referencia}`)].filter(Boolean).join(' · '))),
+      h('div', { class: 'estacion-evento' }, h('span', { class: 'indicativo-evento' }, log.indicativoEstacion), h('span', {}, [log.nombre, log.club && 'club ' + log.club, ...programas.map((p) => `${p.nombre} ${p.referencia}`)].filter(Boolean).join(' · '))),
       log.reglaRepetidos && h('a', { class: 'pastilla-regla', href: '#/evento/' + log.id, title: 'Cambiar la regla en la configuración del concurso' }, icono('repetir'), textoRegla(log.reglaRepetidos)),
       h('div', { class: 'controles-estacion', role: 'group', 'aria-label': 'Banda, modo y frecuencia actuales' },
         h('div', { class: 'etiqueta-campo' }, h('span', {}, 'Banda · Alt+B'), pasosBanda.el),

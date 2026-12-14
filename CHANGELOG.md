@@ -13,6 +13,15 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+### Más programas de activación
+
+- **IOTA, WCA y diplomas españoles** en las activaciones, con el formato de referencia y lo que pide cada uno, comprobado en sus bases: IOTA (sin mínimo), WCA castillos (50 QSOs), DME municipios (1 hora), DEE ermitas (125 QSOs), DVGE vértices geodésicos (1 hora o 100 QSOs) y DCE castillos (1,5 horas y 125 QSOs).
+- **Otro diploma**: nombre, referencia y, si quieres, cuántos QSOs pide.
+- El resumen tiene en cuenta el tiempo en el aire (del primer al último QSO) además de los QSOs.
+- En **tus datos**, «Programas que activo»: los que salen al crear una activación (los demás, con «Ver todos los programas»).
+- ADIF: IOTA y MY_IOTA, y los diplomas en SIG/SIG_INFO y MY_SIG/MY_SIG_INFO. Como el ADIF solo admite un diploma por QSO, al exportar se elige cuál y se saca un archivo para cada uno.
+- En la referencia del otro, si un formato vale para dos programas (EA-0289 es POTA o Ermitas), gana el de tu activación; también se puede escribir el programa delante: «DEE EA-0289», «DME 46250».
+- Arreglado: al quitar «Pedir el locator del corresponsal» se perdían las demás opciones del perfil.
 ### Escritorio (en pruebas)
 
 - Versión de escritorio para Windows con Tauri, compilada en GitHub Actions: instalador `.msi`, instalador `.exe` y portable en `.zip`. La instalada guarda los datos en Documentos › Chirptenna Log; la portable, en la carpeta `datos` de al lado.

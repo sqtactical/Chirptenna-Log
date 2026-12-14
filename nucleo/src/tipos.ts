@@ -4,6 +4,8 @@
 //
 // Todas las fechas y horas son cadenas ISO 8601 en UTC ("2026-09-12T17:14:00Z").
 
+import type { ClavePrograma, Referencias } from './referencias.ts';
+
 export type Idioma = 'es' | 'en' | 'ca';
 
 export interface Perfil {
@@ -12,7 +14,7 @@ export interface Perfil {
   locator?: string;
   idioma: Idioma;
   /** Opciones de pantalla. locatorCorresponsal: pedir el locator del otro y enseñar distancia y rumbo. */
-  opciones?: { locatorCorresponsal?: boolean };
+  opciones?: { locatorCorresponsal?: boolean; /** Programas que se ofrecen al crear una activación (si no, POTA, SOTA y WWFF). */ programas?: ClavePrograma[] };
 }
 
 export type Intercambio = 'rst' | 'rst-serie' | 'rst-provincia';
@@ -42,7 +44,7 @@ export interface CabeceraCabrillo {
 export interface Log {
   id: string;
   tipo: 'diario' | 'concurso';
-  /** Un log de evento es un concurso (por defecto) o una activación POTA, SOTA o WWFF. */
+  /** Un log de evento es un concurso (por defecto) o una activación (POTA, SOTA, WWFF, IOTA, diplomas…). */
   actividad?: 'concurso' | 'activacion';
   nombre: string;
   indicativoEstacion: string;
@@ -55,8 +57,10 @@ export interface Log {
   reglaRepetidos?: ReglaRepetidos;
   intercambio?: Intercambio;
   cabeceraCabrillo?: CabeceraCabrillo;
-  /** Referencias propias de una activación (los programas elegidos): van en MY_POTA_REF, MY_SOTA_REF y MY_WWFF_REF. */
-  referencias?: { pota?: string; sota?: string; wwff?: string };
+  /** Referencias propias de una activación (los programas elegidos): MY_POTA_REF, MY_SOTA_REF, MY_WWFF_REF, MY_IOTA y, para los diplomas, MY_SIG/MY_SIG_INFO. */
+  referencias?: Referencias;
+  /** Diploma que va en MY_SIG al exportar, si la activación tiene varios (el ADIF solo admite uno). */
+  sigAdif?: ClavePrograma;
   estado: 'abierto' | 'cerrado';
 }
 
@@ -85,10 +89,14 @@ export interface Qso {
   notas?: string;
   /** Locator del corresponsal (GRIDSQUARE). */
   locator?: string;
-  /** Referencias del corresponsal: POTA_REF (una o varias, separadas por comas), SOTA_REF y WWFF_REF. */
+  /** Referencias del corresponsal: POTA_REF (una o varias, separadas por comas), SOTA_REF, WWFF_REF e IOTA. */
   refPota?: string;
   refSota?: string;
   refWwff?: string;
+  refIota?: string;
+  /** Diploma del corresponsal sin campo propio (SIG/SIG_INFO): «DME» y «46250». */
+  sig?: string;
+  sigInfo?: string;
   /** LoTW: fecha (AAAA-MM-DD) en que se subió y en que llegó la confirmación. LOTW_QSL_SENT/RCVD en ADIF. */
   lotw?: { subido?: string; confirmado?: string };
   /** QRZ Logbook: fechas de subida y confirmación, y el logid que da QRZ al subirlo. */

@@ -73,7 +73,8 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | id | UUID |  |
 | tipo | diario o concurso |  |
 | actividad | concurso o activación | Solo eventos. Una activación no usa intercambio ni Cabrillo y admite WARC y 60 m |
-| referencias | POTA, SOTA, WWFF | Solo activaciones: EA-0123, EA4/MD-001, EAFF-0123 |
+| referencias | POTA, SOTA, WWFF, IOTA, WCA, DME, DEE, DVGE, DCE y otro diploma (nombre, referencia y QSOs que pide) | Solo activaciones: EA-0123, EA4/MD-001, EAFF-0123, EU-001, EA-01234, 46250, EVA-001, VGV-243, CM-001 |
+| sig\_adif | programa | Qué diploma va en MY\_SIG al exportar si hay varios (el ADIF solo admite uno) |
 | nombre | texto | Feria de Albacete |
 | indicativo\_estacion | texto | AM5FAB. Va a STATION\_CALLSIGN |
 | inicio, fin | fecha y hora UTC | Solo concursos; avisa de QSOs fuera |
@@ -100,7 +101,8 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | dxcc, pais, zona\_cq | número, texto, número | Calculados al guardar; editables |
 | notas | texto |  |
 | locator | texto, opcional | Del corresponsal, 4, 6 u 8 caracteres |
-| ref\_pota, ref\_sota, ref\_wwff | texto, opcional | Del corresponsal si también activa; POTA admite varias separadas por comas |
+| ref\_pota, ref\_sota, ref\_wwff, ref\_iota | texto, opcional | Del corresponsal si también activa; POTA admite varias separadas por comas |
+| sig, sig\_info | texto, opcional | Diploma del corresponsal sin campo propio (DME 46250, DEE EVA-001…): uno por QSO |
 | repetido | sí o no | Calculado; se guarda si se aceptó a sabiendas |
 | origen | tecleado, importado, pasado a limpio |  |
 | hora\_apuntada, referencia | texto, local o UTC | Solo al pasar a limpio, para poder revisarlo |
@@ -255,6 +257,9 @@ Exportado con Chirptenna Log 0.1
 | GRIDSQUARE, DISTANCE | locator del corresponsal y km desde el propio | IN80DK · 312 | Si hay locator |
 | POTA\_REF, SOTA\_REF, WWFF\_REF | referencias del corresponsal | EA-0456 | Si las hay |
 | MY\_POTA\_REF, MY\_SOTA\_REF, MY\_WWFF\_REF | referencias de la activación | EA-0123 | Solo activaciones |
+| IOTA, MY\_IOTA | isla del corresponsal y la propia | EU-001 | Si las hay |
+| SIG, SIG\_INFO | diploma del corresponsal | DVGE · VGV-243 | Si lo hay |
+| MY\_SIG, MY\_SIG\_INFO | diploma de la activación (uno por archivo) | DME · 46250 | Solo activaciones con diploma |
 | COMMENT | notas | Club EB5RCA | Si hay notas |
 | APP\_CHIRPTENNA\_DUPE | repetido marcado | Y | Solo repetidos |
 | Campos importados no usados | campos\_extra | APP\_WSJTX\_… | Tal como llegaron |

@@ -583,3 +583,8 @@ table.tabla-trabajado { border-collapse: separate; border-spacing: 1px; font-fam
 .fila-subida { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .fila-subida > strong { min-width: 90px; padding-bottom: 10px; }
 .separa-panel { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde); }
+
+/* Activaciones: más programas y «Otro diploma» */
+.otro-diploma { display: grid; grid-template-columns: 1.4fr 1fr 110px; gap: 8px; }
+.rejilla-programas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
+input.corto { width: 100%; }

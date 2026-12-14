@@ -8,7 +8,7 @@
 import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 import { TIPOS_MODO, nombreModo } from '../../nucleo/src/bandas.ts';
 import { resumirLog } from '../../nucleo/src/resumen.ts';
-import { esActivacion, programasDe } from '../../nucleo/src/referencias.ts';
+import { esActivacion, programasDe, definicion, textoMinimo } from '../../nucleo/src/referencias.ts';
 import { qsosDeLog, guardarLog } from './almacen.ts';
 import { h, avisar, icono } from './ui.ts';
 
@@ -73,11 +73,16 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
   const revisar = h('div', { class: 'comprobaciones' },
     h('h2', { class: 'titulo-seccion' }, 'Antes de enviarlo'),
     !r.total && linea('info', 'El log está vacío.'),
-    r.activacion.map((a) => a.validos >= a.minimo
-      ? linea('bien', `${a.programa} ${a.referencia}: ${plural(a.validos, 'QSO válido', 'QSOs válidos')}, la activación cuenta (pide ${a.minimo}).`)
-      : linea('aviso', `${a.programa} ${a.referencia}: ${plural(a.validos, 'QSO válido', 'QSOs válidos')}. Faltan ${a.minimo - a.validos} para que la activación cuente (pide ${a.minimo}).`)),
-    r.activacion.some((a) => a.programa === 'POTA') && h('span', { class: 'suave nota' }, 'En POTA los 10 QSOs tienen que ser del mismo día UTC.'),
-    r.activacion.some((a) => a.programa === 'WWFF') && h('span', { class: 'suave nota' }, 'En WWFF los 44 QSOs pueden sumarse en varias activaciones de la misma referencia.'),
+    r.activacion.map((a) => {
+      const tiempo = a.minutos >= 60 ? `${Math.floor(a.minutos / 60)} h ${a.minutos % 60} min` : `${a.minutos} min`;
+      const hecho = `${a.nombre} ${a.referencia}: ${plural(a.validos, 'QSO válido', 'QSOs válidos')}${a.minimo?.minutos ? ` en ${tiempo}` : ''}`;
+      if (a.cumple === null) return linea('info', `${hecho}. ${a.programa === 'OTRO' ? 'Sin mínimo apuntado.' : 'No pide un mínimo de QSOs.'}`);
+      if (a.cumple) return linea('bien', `${hecho}, la activación cuenta (pide ${textoMinimo(a.minimo)}).`);
+      const faltan = a.minimo!.qsos !== undefined && a.validos < a.minimo!.qsos ? `faltan ${a.minimo!.qsos - a.validos} QSOs` : '';
+      const faltaTiempo = a.minimo!.minutos !== undefined && a.minutos < a.minimo!.minutos ? `faltan ${a.minimo!.minutos - a.minutos} min en el aire` : '';
+      return linea('aviso', `${hecho}. Pide ${textoMinimo(a.minimo)}: ${[faltan, faltaTiempo].filter(Boolean).join(a.minimo!.cualquiera ? ' o ' : ' y ')}.`);
+    }),
+    r.activacion.map((a) => definicion(a.programa).nota && h('span', { class: 'suave nota' }, `${a.nombre}: ${definicion(a.programa).nota}`)),
     sinIntercambio.length > 0 && linea('aviso', `${plural(sinIntercambio.length, 'QSO', 'QSOs')} sin intercambio recibido: ${lista(sinIntercambio)}`),
     fueraDeBandas.length > 0 && linea('aviso', `${plural(fueraDeBandas.length, 'QSO', 'QSOs')} fuera de las bandas ${evento}: ${lista(fueraDeBandas)}`),
     fueraDeFechas.length > 0 && linea('aviso', `${plural(fueraDeFechas.length, 'QSO', 'QSOs')} fuera de las fechas ${evento}: ${lista(fueraDeFechas)}`),
@@ -98,7 +103,7 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
     h('h2', { id: 'h-cierre', class: 'titulo-seccion' }, cerrado ? 'Log cerrado' : 'Cerrar el log'),
     h('span', { class: 'suave' }, cerrado
       ? 'No se pueden añadir QSOs desde el registro. Puedes exportarlo cuando quieras o volver a abrirlo.'
-      : activacion ? 'Cuando acabes: exporta el ADIF y súbelo a la web del programa (POTA, SOTA o WWFF) y a tu logbook, y cierra el log para que no se añadan QSOs por error.'
+      : activacion ? 'Cuando acabes: exporta el ADIF, mándalo a cada programa o diploma y a tu logbook, y cierra el log para que no se añadan QSOs por error.'
       : 'Cuando acabes: exporta el Cabrillo para el corrector y el ADIF para tu logbook, y cierra el log para que no se añadan QSOs por error.'),
     h('div', { class: 'botones-cierre' },
       h('a', { class: 'boton principal', href: '#/exportar/' + log.id }, icono('importar'), activacion ? 'Exportar ADIF' : 'Exportar Cabrillo o ADIF'),
@@ -108,7 +113,7 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
     h('div', { class: 'titulo-grande' },
       h('div', {},
         h('h1', {}, 'Resumen de ', log.nombre),
-        h('p', {}, [log.indicativoEstacion, ...programasDe(log).map((p) => `${p.programa} ${p.referencia}`), [fecha(log.inicio), fecha(log.fin)].filter(Boolean).join(' – '), plural(r.total, 'QSO', 'QSOs'), cerrado ? 'cerrado' : 'en curso'].filter(Boolean).join(' · '))),
+        h('p', {}, [log.indicativoEstacion, ...programasDe(log).map((p) => `${p.nombre} ${p.referencia}`), [fecha(log.inicio), fecha(log.fin)].filter(Boolean).join(' – '), plural(r.total, 'QSO', 'QSOs'), cerrado ? 'cerrado' : 'en curso'].filter(Boolean).join(' · '))),
       h('a', { href: '#/log/' + log.id }, '← Volver al log')),
     cifras,
     h('div', { class: 'columnas' },

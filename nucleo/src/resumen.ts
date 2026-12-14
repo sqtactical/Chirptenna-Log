@@ -8,7 +8,7 @@
 import type { Log, Qso } from './tipos.ts';
 import { BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, grupoModo, type ModoElegible } from './bandas.ts';
 import { claveIndicativo } from './indicativos.ts';
-import { distanciaRumbo, programasDe, MINIMO_ACTIVACION, type Programa } from './referencias.ts';
+import { distanciaRumbo, programasDe, minimoDe, cumpleMinimo, type Minimo, type Programa } from './referencias.ts';
 
 type Tipo = ModoElegible['tipo'];
 
@@ -46,7 +46,8 @@ export interface Resumen {
   /** Kilómetros de los QSOs válidos con locator (hace falta el locator propio), y el más lejano. */
   distancia?: { qsos: number; km: number; odx: { indicativo: string; locator: string; km: number } };
   /** Programas de la activación (POTA, SOTA, WWFF) con los QSOs que piden y los que hay. */
-  activacion: { programa: Programa; referencia: string; minimo: number; validos: number }[];
+  /** Por programa: lo que pide, QSOs válidos, minutos del primero al último y si llega (null: no hay mínimo). */
+  activacion: { programa: Programa; referencia: string; nombre: string; minimo: Minimo | null; validos: number; minutos: number; cumple: boolean | null }[];
   /** Cosas que conviene revisar antes de enviar el log. */
   revisar: { sinIntercambio: Qso[]; fueraDeBandas: Qso[]; fueraDeFechas: Qso[] };
 }
@@ -103,7 +104,12 @@ export function resumirLog(log: Log, qsos: readonly Qso[], miLocator = log.locat
       if (d.km > distancia.odx.km) distancia.odx = { indicativo: q.indicativo, locator: q.locator!, km: d.km };
     }
   }
-  const activacion = programasDe(log).map((p) => ({ ...p, minimo: MINIMO_ACTIVACION[p.programa], validos: validos.length }));
+  // Tiempo en el aire: del primer al último QSO válido.
+  const minutos = validos.length > 1 ? Math.round((Date.parse(validos.at(-1)!.inicioUtc) - Date.parse(validos[0].inicioUtc)) / 60000) : 0;
+  const activacion = programasDe(log).map((p) => {
+    const minimo = minimoDe(p.programa, log.referencias);
+    return { ...p, minimo, validos: validos.length, minutos, cumple: cumpleMinimo(minimo, validos.length, minutos) };
+  });
 
   return {
     distancia, activacion,

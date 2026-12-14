@@ -9,6 +9,7 @@ import { exportarCsv } from '../../nucleo/src/csv.ts';
 import { nombreModo, bandaDeFrecuencia } from '../../nucleo/src/bandas.ts';
 import { qsosDeLog, guardarQsos, guardarLog, marcarExportado, leerUltimaExportacion } from './almacen.ts';
 import { cargarDatos } from './datos.ts';
+import { diplomasSig, definicion, type ClavePrograma } from '../../nucleo/src/referencias.ts';
 import { h, poner, descargar, avisar, icono } from './ui.ts';
 
 /** Nombre de archivo sin caracteres raros: EA5XXX_Feria-de-Albacete_2026-09-12. */
@@ -35,7 +36,13 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
   const ultimaExportacion = await leerUltimaExportacion();
   let qsos = await qsosDeLog(log.id);
   const vivos = () => qsos.filter((q) => !q.borrado);
-  const base = nombreArchivo(log);
+  // El ADIF solo admite un diploma en MY_SIG: si la activación tiene varios, se elige y se saca un archivo por cada uno.
+  const sigs = diplomasSig(log);
+  let sigElegido: ClavePrograma | undefined = sigs.find((s) => definicion(s.programa).clave === log.sigAdif) ? log.sigAdif : sigs[0] && definicion(sigs[0].programa).clave;
+  const conSig = (): Log => ({ ...log, sigAdif: sigElegido });
+  const nombreSig = () => sigs.length > 1 ? '_' + (sigs.find((s) => definicion(s.programa).clave === sigElegido)?.nombre ?? '').replace(/[^A-Za-z0-9]+/g, '-') : '';
+  const base0 = nombreArchivo(log);
+  let base = base0;
   // Cabrillo solo para concursos: una activación se sube en ADIF a la web del programa.
   const concurso = log.tipo === 'concurso' && log.actividad !== 'activacion';
 
@@ -73,8 +80,8 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     return v.filter((q) => (!desde.value || q.inicioUtc.slice(0, 10) >= desde.value) && (!hasta.value || q.inicioUtc.slice(0, 10) <= hasta.value));
   };
   const generar = (lista: Qso[]): string => {
-    if (estado.formato === 'adi') return exportarAdi(log, perfil, lista);
-    if (estado.formato === 'adx') return exportarAdx(log, perfil, lista);
+    if (estado.formato === 'adi') return exportarAdi(conSig(), perfil, lista);
+    if (estado.formato === 'adx') return exportarAdx(conSig(), perfil, lista);
     if (estado.formato === 'csv') return exportarCsv(log, lista, { estilo: estado.csv });
     return exportarCabrillo(log, perfil, lista, cabecera());
   };
@@ -88,6 +95,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
   const botonExportar = h('button', { type: 'button', class: 'principal grande' });
 
   function pintar(): void {
+    base = base0 + (estado.formato === 'adi' || estado.formato === 'adx' ? nombreSig() : '');
     const lista = seleccion();
     const f = formato();
     const v = vivos();
@@ -118,6 +126,11 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
           etiqueta('Nombre del concurso (CONTEST)', contest), etiqueta('Potencia', potencia),
           etiqueta('Estación', tipoEstacion), etiqueta('Tu nombre (opcional)', nombre), etiqueta('Correo (opcional)', email)),
         etiqueta('Comentario (SOAPBOX)', soapbox)),
+      sigs.length > 1 && (estado.formato === 'adi' || estado.formato === 'adx') && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-sig' },
+        h('h2', { id: 'h-sig', class: 'titulo-seccion' }, 'Diploma de este archivo'),
+        h('div', { class: 'pastillas', role: 'group', 'aria-label': 'Diploma en MY_SIG' },
+          sigs.map((s) => { const clave = definicion(s.programa).clave; return h('button', { type: 'button', 'aria-pressed': String(clave === sigElegido), onclick: () => { sigElegido = clave; pintar(); } }, `${s.nombre} ${s.referencia}`); })),
+        h('span', { class: 'suave' }, 'El ADIF solo lleva un diploma en MY_SIG. Saca un archivo para cada uno y mándalo a su diploma; POTA, SOTA, WWFF e IOTA van siempre en sus campos.')),
       estado.formato === 'csv' && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-csv' },
         h('h2', { id: 'h-csv', class: 'titulo-seccion' }, 'Separador'),
         h('div', { class: 'pastillas', role: 'group', 'aria-label': 'Separador' },

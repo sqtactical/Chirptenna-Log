@@ -7,7 +7,7 @@ import { bandaDeFrecuencia, normalizarModo, SUBMODOS_VOZ_ADIF } from './bandas.t
 import { resolverDxcc, type TablaCty, type DatosEspeciales } from './indicativos.ts';
 import { fechaValida } from './horas.ts';
 import { VERSION, PROGRAMA } from './version.ts';
-import { distanciaRumbo, normalizarLocator, esActivacion } from './referencias.ts';
+import { distanciaRumbo, normalizarLocator, esActivacion, diplomasSig, definicion } from './referencias.ts';
 
 export const ADIF_VER = '3.1.8';
 
@@ -69,10 +69,17 @@ function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
   add('POTA_REF', q.refPota);
   add('SOTA_REF', q.refSota);
   add('WWFF_REF', q.refWwff);
+  add('IOTA', q.refIota);
+  if (q.sig && q.sigInfo) { add('SIG', q.sig); add('SIG_INFO', q.sigInfo); }
   const mias = esActivacion(log) ? log.referencias : undefined;
   add('MY_POTA_REF', mias?.pota);
   add('MY_SOTA_REF', mias?.sota);
   add('MY_WWFF_REF', mias?.wwff);
+  add('MY_IOTA', mias?.iota);
+  // Solo cabe un diploma en MY_SIG: el elegido al exportar o, si no, el primero.
+  const sigs = diplomasSig(log);
+  const sig = sigs.find((p) => definicion(p.programa).clave === log.sigAdif) ?? sigs[0];
+  if (sig) { add('MY_SIG', sig.nombre); add('MY_SIG_INFO', sig.referencia); }
   const serie = log.intercambio === 'rst-serie';
   for (const [valor, campo, campoTexto] of [[q.intercambioEnv, 'STX', 'STX_STRING'], [q.intercambioRec, 'SRX', 'SRX_STRING']] as const) {
     if (!valor) continue;
@@ -228,7 +235,7 @@ const PROPIOS = new Set([
   'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'FREQ', 'MODE', 'SUBMODE', 'RST_SENT', 'RST_RCVD',
   'STX', 'SRX', 'STX_STRING', 'SRX_STRING', 'DXCC', 'COUNTRY', 'COUNTRY_INTL', 'CQZ',
   'COMMENT', 'COMMENT_INTL', 'APP_CHIRPTENNA_DUPE', 'APP_CHIRPTENNA_SUBMODE',
-  'GRIDSQUARE', 'POTA_REF', 'SOTA_REF', 'WWFF_REF',
+  'GRIDSQUARE', 'POTA_REF', 'SOTA_REF', 'WWFF_REF', 'IOTA',
 ]);
 
 export interface Conversion {
@@ -287,6 +294,9 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   if (r.POTA_REF?.trim()) qso.refPota = r.POTA_REF.trim().toUpperCase();
   if (r.SOTA_REF?.trim()) qso.refSota = r.SOTA_REF.trim().toUpperCase();
   if (r.WWFF_REF?.trim()) qso.refWwff = r.WWFF_REF.trim().toUpperCase();
+  if (r.IOTA?.trim()) qso.refIota = r.IOTA.trim().toUpperCase();
+  const sig = (r.SIG_INTL ?? r.SIG)?.trim(), sigInfo = (r.SIG_INFO_INTL ?? r.SIG_INFO)?.trim();
+  if (sig && sigInfo) { qso.sig = sig.toUpperCase(); qso.sigInfo = sigInfo.toUpperCase(); }
   const fecha8 = (v?: string) => (v && /^\d{8}$/.test(v.trim()) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : undefined);
   const si = (v?: string) => v?.trim().toUpperCase() === 'Y';
   // Sin fecha se apunta la del QSO: se sabe que está subido o confirmado, no cuándo.
@@ -294,6 +304,7 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   if (lotw.subido || lotw.confirmado) qso.lotw = limpio(lotw);
   // Solo se quitan de los campos extra los que se han leído: un LOTW_QSL_SENT=R (pedido) se conserva.
   const leidos = new Set<string>();
+  if (qso.sig) for (const k of ['SIG', 'SIG_INFO', 'SIG_INTL', 'SIG_INFO_INTL']) leidos.add(k);
   if (lotw.subido) leidos.add('LOTW_QSL_SENT').add('LOTW_QSLSDATE');
   if (lotw.confirmado) leidos.add('LOTW_QSL_RCVD').add('LOTW_QSLRDATE');
   const qrz = {

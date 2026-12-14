@@ -34,7 +34,7 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 - Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos. Banda y modo se eligen en dos pasos: primero el grupo y luego la banda o el modo.
 - QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
 - Resumen del concurso: QSOs válidos (la puntuación declarada en el Cabrillo), repetidos, estaciones, países, tiempo en el aire, QSOs por banda y modo, ritmo de cada hora, países con más QSOs y lo que conviene revisar antes de enviarlo (sin intercambio, fuera de bandas o de fechas).
-- Activaciones POTA, SOTA y WWFF: al crear el evento se elige concurso o activación. Tu referencia y la del otro (parque a parque) van al ADIF, y el resumen dice cuántos QSOs faltan para que la activación cuente.
+- Activaciones: POTA, SOTA, WWFF, IOTA y castillos WCA; los diplomas españoles DME (municipios), DEE (ermitas), DVGE (vértices geodésicos) y DCE (castillos); y «Otro diploma» para cualquier otro. Tu referencia y la del otro van al ADIF (los diplomas, en MY_SIG/SIG), y el resumen dice qué falta para que la activación cuente según las bases de cada programa: QSOs, tiempo en el aire o las dos cosas. En tus datos eliges qué programas te salen.
 - Cerrar el log al acabar desde el resumen, y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
 
 **Logbook diario**

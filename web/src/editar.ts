@@ -6,7 +6,7 @@
 // si cambia la frecuencia, la banda. En un concurso se recalcula qué QSOs son repetidos.
 
 import type { Log, Perfil, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts';
-import { esActivacion, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo } from '../../nucleo/src/referencias.ts';
+import { esActivacion, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo, programasDe, refsAQso, refsDeQso } from '../../nucleo/src/referencias.ts';
 import { MODOS_ELEGIBLES, bandaDeFrecuencia, bandasElegibles, datosBanda, nombreModo } from '../../nucleo/src/bandas.ts';
 import { resolverDxcc, normalizar } from '../../nucleo/src/indicativos.ts';
 import { decidirRepetido } from '../../nucleo/src/repetidos.ts';
@@ -44,9 +44,12 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const intRec = h('input', { class: 'mono', value: q.intercambioRec ?? '', autocomplete: 'off' });
   const notas = h('input', { value: q.notas ?? '', autocomplete: 'off' });
   // Se enseñan si el log es una activación o la opción está puesta, y siempre que el QSO ya los tenga.
-  const verRef = esActivacion(log) || !!(q.refPota || q.refSota || q.refWwff);
+  const verRef = esActivacion(log) || !!(q.refPota || q.refSota || q.refWwff || q.refIota || q.sig);
+  // Un SIG de un diploma que Chirptenna Log no conoce (importado) no se toca: se conserva tal cual.
+  const { otro: sigAjeno, otroNombre: _n, ...refsConocidas } = refsDeQso(q);
+  const preferidos = programasDe(log).map((p) => p.programa);
   const verLoc = !!perfil?.opciones?.locatorCorresponsal || !!q.locator;
-  const refOtro = h('input', { class: 'mono', value: textoReferencias({ pota: q.refPota, sota: q.refSota, wwff: q.refWwff }).replace(/ · /g, ', '), autocomplete: 'off', spellcheck: 'false', placeholder: 'EA-0123' });
+  const refOtro = h('input', { class: 'mono', value: textoReferencias(refsConocidas).replace(/ · /g, ', '), autocomplete: 'off', spellcheck: 'false', placeholder: 'EA-0123' });
   const locOtro = h('input', { class: 'mono', value: q.locator ?? '', autocomplete: 'off', spellcheck: 'false', maxlength: '8', placeholder: 'IN80' });
   const ayudaLoc = h('small', { class: 'ayuda-campo' });
   const miLoc = log.locator || perfil?.locator;
@@ -112,8 +115,8 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
       if (b !== selBanda.value) return fallo(`${frec.value} MHz es de ${b}, no de ${selBanda.value}.`, selBanda);
     }
     if (!rstEnv.value.trim() || !rstRec.value.trim()) return fallo('Falta el RST.', rstEnv.value.trim() ? rstRec : rstEnv);
-    const refs = leerReferencias(refOtro.value);
-    if (verRef && refs.errores.length) return fallo(`Referencia que no es POTA, SOTA ni WWFF: ${refs.errores.join(', ')}.`, refOtro);
+    const refs = leerReferencias(refOtro.value, preferidos);
+    if (verRef && refs.errores.length) return fallo(`No se reconoce la referencia ${refs.errores.join(', ')}. Pon el programa delante si hace falta: DME 46250, DEE EVA-001.`, refOtro);
     if (verLoc && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return fallo('El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.', locOtro);
     if (concurso && !esActivacion(log) && !datosBanda(selBanda.value)?.concurso) return fallo(`${selBanda.value} no se permite en concursos.`, selBanda);
 
@@ -130,7 +133,11 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
     const texto = (v: string) => v.trim().toUpperCase() || undefined;
     if (conIntercambio) { nuevo.intercambioEnv = texto(intEnv.value); nuevo.intercambioRec = texto(intRec.value); }
     nuevo.notas = notas.value.trim() || undefined;
-    if (verRef) { nuevo.refPota = refs.pota; nuevo.refSota = refs.sota; nuevo.refWwff = refs.wwff; }
+    if (verRef) {
+      const r = refsAQso(refs);
+      Object.assign(nuevo, r);
+      if (!r.sig && sigAjeno) { nuevo.sig = q.sig; nuevo.sigInfo = q.sigInfo; }
+    }
     if (verLoc) nuevo.locator = normalizarLocator(locOtro.value) ?? undefined;
     if (call !== q.indicativo) {
       const r = resolverDxcc(datos.cty, call, datos.especiales);
