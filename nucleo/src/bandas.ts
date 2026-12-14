@@ -1,3 +1,4 @@
+import { t } from './idioma.ts';
 // Chirptenna Log — bandas y modos según ADIF 3.1.8.
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
@@ -108,9 +109,9 @@ export interface ModoElegible {
 
 /** Familias de modos en el orden en que se enseñan, con el nombre que ve el usuario. */
 export const TIPOS_MODO: readonly { tipo: ModoElegible['tipo']; nombre: string }[] = [
-  { tipo: 'Fonía', nombre: 'Fonía' },
-  { tipo: 'Voz digital', nombre: 'Voz digital' },
-  { tipo: 'Digital', nombre: 'Digitales' },
+  { tipo: 'Fonía', nombre: t('Fonía') },
+  { tipo: 'Voz digital', nombre: t('Voz digital') },
+  { tipo: 'Digital', nombre: t('Digitales') },
   { tipo: 'Telegrafía', nombre: 'CW' },
 ];
 

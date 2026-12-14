@@ -7,6 +7,7 @@
 
 import type { Qso } from './tipos.ts';
 import { bandaDeFrecuencia, datosBanda, normalizarModo, rstPorDefecto } from './bandas.ts';
+import { t } from './idioma.ts';
 
 /**
  * Lo que se apunta en la columna de banda de un log en papel: «40m», «40», «70cm» o una frecuencia
@@ -25,8 +26,8 @@ export function leerBandaPapel(texto: string): { banda: string; frecuenciaMhz?: 
 
 /** Zonas que se ofrecen en la v0.1. Cualquier zona IANA funciona igual. */
 export const ZONAS_ES = [
-  { id: 'Europe/Madrid', nombre: 'Península, Baleares, Ceuta y Melilla' },
-  { id: 'Atlantic/Canary', nombre: 'Canarias' },
+  { id: 'Europe/Madrid', nombre: t('Península, Baleares, Ceuta y Melilla') },
+  { id: 'Atlantic/Canary', nombre: t('Canarias') },
 ] as const;
 
 const formateadores = new Map<string, Intl.DateTimeFormat>();
@@ -130,8 +131,8 @@ export interface ResultadoPapel {
  * y, si no hay RST en ninguna línea anterior, se pone el habitual del modo.
  */
 export function pasarALimpio(lineas: LineaPapel[], op: OpcionesPapel): ResultadoPapel {
-  if (!fechaValida(op.fecha)) throw new Error('Fecha no válida: ' + op.fecha);
-  if (op.referencia === 'local' && !op.zona) throw new Error('Falta la zona horaria para hora local');
+  if (!fechaValida(op.fecha)) throw new Error(t('Fecha no válida: ') + op.fecha);
+  if (op.referencia === 'local' && !op.zona) throw new Error(t('Falta la zona horaria para hora local'));
   const qsos: Qso[] = [];
   const errores: { linea: number; motivo: string }[] = [];
   let fecha = op.fecha;
@@ -143,18 +144,18 @@ export function pasarALimpio(lineas: LineaPapel[], op: OpcionesPapel): Resultado
   lineas.forEach((l, i) => {
     const n = i + 1;
     // Una banda mal escrita no se hereda: la línea siguiente sigue con la última buena.
-    if (l.banda?.trim() && !leerBandaPapel(l.banda)) { errores.push({ linea: n, motivo: `Banda o frecuencia desconocida: «${l.banda.trim()}»` }); return; }
+    if (l.banda?.trim() && !leerBandaPapel(l.banda)) { errores.push({ linea: n, motivo: t('Banda o frecuencia desconocida: «{0}»', l.banda.trim()) }); return; }
     banda = l.banda?.trim() || banda;
     modo = l.modo?.trim() || modo;
     rstEnv = l.rstEnv?.trim() || rstEnv;
     rstRec = l.rstRec?.trim() || rstRec;
     const minutos = leerHora(l.hora);
-    if (minutos === null) { errores.push({ linea: n, motivo: `Hora no válida: «${l.hora}»` }); return; }
-    if (!l.indicativo?.trim()) { errores.push({ linea: n, motivo: 'Falta el indicativo' }); return; }
-    if (!banda || !modo) { errores.push({ linea: n, motivo: 'Falta la banda o el modo (no hay ninguno en líneas anteriores)' }); return; }
+    if (minutos === null) { errores.push({ linea: n, motivo: t('Hora no válida: «{0}»', l.hora) }); return; }
+    if (!l.indicativo?.trim()) { errores.push({ linea: n, motivo: t('Falta el indicativo') }); return; }
+    if (!banda || !modo) { errores.push({ linea: n, motivo: t('Falta la banda o el modo (no hay ninguno en líneas anteriores)') }); return; }
     const b = leerBandaPapel(banda);
-    if (!b) { errores.push({ linea: n, motivo: `Banda o frecuencia desconocida: «${banda}»` }); return; }
-    if (!/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(l.indicativo.trim().toUpperCase())) { errores.push({ linea: n, motivo: `Indicativo no válido: «${l.indicativo.trim()}»` }); return; }
+    if (!b) { errores.push({ linea: n, motivo: t('Banda o frecuencia desconocida: «{0}»', banda) }); return; }
+    if (!/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(l.indicativo.trim().toUpperCase())) { errores.push({ linea: n, motivo: t('Indicativo no válido: «{0}»', l.indicativo.trim()) }); return; }
     if (anterior !== null && minutos < anterior) fecha = sumarDias(fecha, 1);
     anterior = minutos;
     const inicioUtc = op.referencia === 'utc'

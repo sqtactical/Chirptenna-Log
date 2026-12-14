@@ -17,6 +17,8 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 
 > **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: activa la copia automática en una carpeta o descarga una copia completa de vez en cuando. La versión de escritorio para Windows (instalada y portable) está en pruebas: se compila en GitHub Actions y es la que sube a LoTW y QRZ con un botón; ver [`escritorio/`](escritorio/). Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
 
+> **English:** Chirptenna Log is a free, open-source (AGPL v3) ham radio logbook for daily logging, simple contests and activations (POTA, SOTA, WWFF, IOTA and more). It runs in the browser with no account and exports ADIF, Cabrillo and CSV. The app is available in English: it follows your browser language, and you can change it under *Your profile › Language*.
+
 ## Qué hace
 
 **Registro rápido**

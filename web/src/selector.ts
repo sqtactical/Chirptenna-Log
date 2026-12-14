@@ -4,6 +4,7 @@
 
 import { GRUPOS_BANDA, MODOS_ELEGIBLES, TIPOS_MODO, datosBanda, type Banda, type ModoElegible } from '../../nucleo/src/bandas.ts';
 import { h, poner } from './ui.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 export interface Opcion { valor: string; texto: string; grupo: string }
 
@@ -18,7 +19,7 @@ export const opcionesModo = (modos: readonly ModoElegible[]): Opcion[] =>
 export const gruposModo = (): string[] => TIPOS_MODO.map((t) => t.nombre);
 export const grupoDeModo = (nombre: string): string => {
   const m = MODOS_ELEGIBLES.find((x) => x.nombre === nombre);
-  return TIPOS_MODO.find((t) => t.tipo === m?.tipo)?.nombre ?? 'Digitales';
+  return TIPOS_MODO.find((t) => t.tipo === m?.tipo)?.nombre ?? t('Digitales');
 };
 
 /** <option> agrupadas en <optgroup> para una lista desplegable. */

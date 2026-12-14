@@ -13,6 +13,7 @@ import { decidirRepetido } from '../../nucleo/src/repetidos.ts';
 import type { Datos } from './datos.ts';
 import { h } from './ui.ts';
 import { gruposBanda, gruposModo, opcionesAgrupadas, opcionesBanda, opcionesModo } from './selector.ts';
+import { t, localeNumeros } from '../../nucleo/src/idioma.ts';
 
 const HORA = /^([01]\d|2[0-3]):?([0-5]\d)$/;
 const ORIGINAL = '__original';
@@ -23,7 +24,7 @@ export type Resultado = { accion: 'guardar'; qso: Qso } | { accion: 'borrar' } |
 export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Promise<Resultado> {
   const concurso = log.tipo === 'concurso';
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
-  const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : 'Prov.';
+  const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : t('Prov.');
 
   const ind = h('input', { class: 'indicativo', value: q.indicativo, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
   const fecha = h('input', { type: 'date', value: q.inicioUtc.slice(0, 10), required: true });
@@ -35,7 +36,7 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const elegible = MODOS_ELEGIBLES.find((m) => m.modo === q.modo.toUpperCase() && (m.submodo ?? '') === (q.submodo?.toUpperCase() ?? ''));
   const selModo = h('select', {}, opcionesAgrupadas(gruposModo(), opcionesModo(MODOS_ELEGIBLES)));
   // Un modo importado que no está en la lista (OLIVIA, Q65…) se conserva tal cual.
-  if (!elegible) selModo.prepend(h('option', { value: ORIGINAL }, nombreModo(q.modo, q.submodo) + ' (como se importó)'));
+  if (!elegible) selModo.prepend(h('option', { value: ORIGINAL }, nombreModo(q.modo, q.submodo) + t(' (como se importó)')));
   selModo.value = elegible ? elegible.nombre : ORIGINAL;
   const frec = h('input', { class: 'mono', inputmode: 'decimal', autocomplete: 'off', value: q.frecuenciaMhz ?? '', placeholder: 'MHz' });
   const rstEnv = h('input', { class: 'mono', value: q.rstEnv, autocomplete: 'off' });
@@ -53,7 +54,7 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const locOtro = h('input', { class: 'mono', value: q.locator ?? '', autocomplete: 'off', spellcheck: 'false', maxlength: '8', placeholder: 'IN80' });
   const ayudaLoc = h('small', { class: 'ayuda-campo' });
   const miLoc = log.locator || perfil?.locator;
-  const verDistancia = () => { const l = normalizarLocator(locOtro.value); const d = l && miLoc ? distanciaRumbo(miLoc, l) : null; ayudaLoc.textContent = d ? `${d.km.toLocaleString('es')} km · rumbo ${d.rumbo}°` : ''; };
+  const verDistancia = () => { const l = normalizarLocator(locOtro.value); const d = l && miLoc ? distanciaRumbo(miLoc, l) : null; ayudaLoc.textContent = d ? t('{0} km · rumbo {1}°', d.km.toLocaleString(localeNumeros()), d.rumbo) : ''; };
   locOtro.addEventListener('input', () => { locOtro.value = locOtro.value.toUpperCase().replace(/\s/g, ''); verDistancia(); });
   verDistancia();
   const pais = h('p', { class: 'suave pais-edicion', 'aria-live': 'polite' });
@@ -62,7 +63,7 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const verPais = () => {
     const call = normalizar(ind.value);
     const r = call ? resolverDxcc(datos.cty, call, datos.especiales) : null;
-    pais.textContent = r ? `${r.entidad.nombre} · ${r.entidad.prefijo} · CQ ${r.cq}` : call ? 'País desconocido' : '';
+    pais.textContent = r ? `${r.entidad.nombre} · ${r.entidad.prefijo} · CQ ${r.cq}` : call ? t('País desconocido') : '';
   };
   ind.addEventListener('input', () => { const p = ind.selectionStart; ind.value = ind.value.toUpperCase().replace(/\s/g, ''); ind.setSelectionRange(p, p); verPais(); });
   frec.addEventListener('input', () => {
@@ -73,24 +74,24 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const campo = (texto: string, control: HTMLElement, clase = '') => h('label', { class: 'etiqueta-campo ' + clase }, texto, control);
   const dialogo = h('dialog', { class: 'dialogo-edicion', 'aria-labelledby': 'titulo-edicion' });
   const formulario = h('form', { method: 'dialog' },
-    h('h2', { id: 'titulo-edicion' }, 'Editar QSO'),
-    h('p', { class: 'suave' }, `Guardado el ${(q.creado ?? q.inicioUtc).slice(0, 10)}${q.origen === 'importado' ? ' · importado' : ''}${q.lotw?.confirmado ? ` · confirmado en LoTW el ${q.lotw.confirmado}` : q.lotw?.subido ? ' · subido a LoTW' : ''}${q.qrz?.confirmado ? ` · confirmado en QRZ el ${q.qrz.confirmado}` : q.qrz?.subido ? ' · subido a QRZ' : ''}${q.modificado && q.modificado !== q.creado ? ` · último cambio ${q.modificado.slice(0, 16).replace('T', ' ')} UTC` : ''}`),
-    campo('Indicativo', ind), pais,
+    h('h2', { id: 'titulo-edicion' }, t('Editar QSO')),
+    h('p', { class: 'suave' }, t('Guardado el {0}{1}{2}{3}{4}', (q.creado ?? q.inicioUtc).slice(0, 10), q.origen === 'importado' ? ' · importado' : '', q.lotw?.confirmado ? t(' · confirmado en LoTW el {0}', q.lotw.confirmado) : q.lotw?.subido ? t(' · subido a LoTW') : '', q.qrz?.confirmado ? t(' · confirmado en QRZ el {0}', q.qrz.confirmado) : q.qrz?.subido ? t(' · subido a QRZ') : '', q.modificado && q.modificado !== q.creado ? t(' · último cambio {0} UTC', q.modificado.slice(0, 16).replace('T', ' ')) : '')),
+    campo(t('Indicativo'), ind), pais,
     h('div', { class: 'rejilla-edicion' },
-      campo('Fecha UTC', fecha), campo('Hora UTC', hora), campo('Frecuencia (MHz)', frec),
-      campo('Banda', selBanda), campo('Modo', selModo),
-      campo('RST env.', rstEnv), campo('RST rec.', rstRec),
+      campo(t('Fecha UTC'), fecha), campo(t('Hora UTC'), hora), campo(t('Frecuencia (MHz)'), frec),
+      campo(t('Banda'), selBanda), campo(t('Modo'), selModo),
+      campo(t('RST env.'), rstEnv), campo(t('RST rec.'), rstRec),
       conIntercambio && campo(etiquetaInt + ' env.', intEnv), conIntercambio && campo(etiquetaInt + ' rec.', intRec)),
     (verRef || verLoc) && h('div', { class: 'rejilla-edicion' },
-      verRef && campo('Ref. del otro (POTA, SOTA, WWFF)', refOtro),
-      verLoc && h('label', { class: 'etiqueta-campo' }, 'Locator', locOtro, ayudaLoc)),
-    campo('Notas', notas),
+      verRef && campo(t('Ref. del otro'), refOtro),
+      verLoc && h('label', { class: 'etiqueta-campo' }, t('Locator'), locOtro, ayudaLoc)),
+    campo(t('Notas'), notas),
     error,
     h('div', { class: 'botones-edicion' },
-      h('button', { type: 'button', class: 'peligro', value: 'borrar', onclick: () => cerrar({ accion: 'borrar' }) }, 'Borrar QSO'),
+      h('button', { type: 'button', class: 'peligro', value: 'borrar', onclick: () => cerrar({ accion: 'borrar' }) }, t('Borrar QSO')),
       h('span', { class: 'crece' }),
-      h('button', { type: 'button', onclick: () => cerrar(null) }, 'Cancelar'),
-      h('button', { type: 'submit', class: 'principal' }, 'Guardar cambios')));
+      h('button', { type: 'button', onclick: () => cerrar(null) }, t('Cancelar')),
+      h('button', { type: 'submit', class: 'principal' }, t('Guardar cambios'))));
   dialogo.append(formulario);
   verPais();
 
@@ -103,22 +104,22 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   formulario.addEventListener('submit', (e) => {
     e.preventDefault();
     const call = normalizar(ind.value);
-    if (!call || !/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(call)) return fallo('El indicativo solo puede llevar letras, cifras y /.', ind);
-    if (!fecha.value) return fallo('Falta la fecha.', fecha);
+    if (!call || !/^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(call)) return fallo(t('El indicativo solo puede llevar letras, cifras y /.'), ind);
+    if (!fecha.value) return fallo(t('Falta la fecha.'), fecha);
     const m = HORA.exec(hora.value.trim());
-    if (!m) return fallo('Hora no válida: escribe HHMM o HH:MM en UTC.', hora);
+    if (!m) return fallo(t('Hora no válida: escribe HHMM o HH:MM en UTC.'), hora);
     let f: number | undefined;
     if (frec.value.trim()) {
       f = Number(frec.value.replace(',', '.'));
       const b = Number.isFinite(f) ? bandaDeFrecuencia(f) : null;
-      if (!b) return fallo(`${frec.value} MHz no está en ninguna banda de radioaficionado.`, frec);
-      if (b !== selBanda.value) return fallo(`${frec.value} MHz es de ${b}, no de ${selBanda.value}.`, selBanda);
+      if (!b) return fallo(t('{0} MHz no está en ninguna banda de radioaficionado.', frec.value), frec);
+      if (b !== selBanda.value) return fallo(t('{0} MHz es de {1}, no de {2}.', frec.value, b, selBanda.value), selBanda);
     }
-    if (!rstEnv.value.trim() || !rstRec.value.trim()) return fallo('Falta el RST.', rstEnv.value.trim() ? rstRec : rstEnv);
+    if (!rstEnv.value.trim() || !rstRec.value.trim()) return fallo(t('Falta el RST.'), rstEnv.value.trim() ? rstRec : rstEnv);
     const refs = leerReferencias(refOtro.value, preferidos);
-    if (verRef && refs.errores.length) return fallo(`No se reconoce la referencia ${refs.errores.join(', ')}. Pon el programa delante si hace falta: DME 46250, DEE EVA-001.`, refOtro);
-    if (verLoc && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return fallo('El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.', locOtro);
-    if (concurso && !esActivacion(log) && !datosBanda(selBanda.value)?.concurso) return fallo(`${selBanda.value} no se permite en concursos.`, selBanda);
+    if (verRef && refs.errores.length) return fallo(t('No se reconoce la referencia {0}. Pon el programa delante si hace falta: DME 46250, DEE EVA-001.', refs.errores.join(', ')), refOtro);
+    if (verLoc && locOtro.value.trim() && !normalizarLocator(locOtro.value)) return fallo(t('El locator tiene 4, 6 u 8 caracteres, por ejemplo IN80 o IN80dk.'), locOtro);
+    if (concurso && !esActivacion(log) && !datosBanda(selBanda.value)?.concurso) return fallo(t('{0} no se permite en concursos.', selBanda.value), selBanda);
 
     const nuevo: Qso = { ...q, indicativo: call, banda: selBanda.value, rstEnv: rstEnv.value.trim(), rstRec: rstRec.value.trim() };
     const segundos = q.inicioUtc.slice(17, 19) || '00';

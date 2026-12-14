@@ -7,6 +7,7 @@
 // eliminar un concurso entero (borrarLog) es definitivo y se confirma antes.
 
 import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 const NOMBRE = 'chirptenna-log';
 
@@ -51,11 +52,13 @@ export const guardarPerfil = (p: Perfil) => guardarConfig('perfil', p);
 export const leerUltimoLog = () => leerConfig<string>('ultimoLog');
 export const guardarUltimoLog = (id: string) => guardarConfig('ultimoLog', id);
 
+/** El nombre del diario no lo escribe el usuario: se enseña siempre en el idioma elegido. */
+const conNombre = (log: Log | undefined): Log | undefined => (log?.tipo === 'diario' ? { ...log, nombre: t('Logbook diario') } : log);
 export async function listarLogs(): Promise<Log[]> {
-  return peticion((await almacen('logs')).getAll()) as Promise<Log[]>;
+  return ((await peticion((await almacen('logs')).getAll())) as Log[]).map((l) => conNombre(l)!);
 }
 export async function leerLog(id: string): Promise<Log | undefined> {
-  return peticion((await almacen('logs')).get(id)) as Promise<Log | undefined>;
+  return conNombre((await peticion((await almacen('logs')).get(id))) as Log | undefined);
 }
 export async function guardarLog(log: Log): Promise<void> {
   await peticion((await almacen('logs', 'readwrite')).put(log));

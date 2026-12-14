@@ -6,6 +6,7 @@ import type { Qso, ReglaRepetidos } from './tipos.ts';
 import { claveIndicativo } from './indicativos.ts';
 import { grupoModo } from './bandas.ts';
 import { diaLocal } from './horas.ts';
+import { t } from './idioma.ts';
 
 export const PLANTILLAS: Record<string, Omit<ReglaRepetidos, 'accion'>> = {
   'banda-modo-dia': { banda: true, modo: 'exacto', dia: 'utc' },
@@ -24,7 +25,7 @@ export function claveRepetido(q: DatosClave, regla: ReglaRepetidos): string {
   else if (regla.modo === 'grupo') partes.push(grupoModo(q.modo));
   if (regla.dia === 'utc') partes.push(q.inicioUtc.slice(0, 10));
   else if (regla.dia === 'local') {
-    if (!regla.zona) throw new Error('La regla de día local necesita una zona');
+    if (!regla.zona) throw new Error(t('La regla de día local necesita una zona'));
     partes.push(diaLocal(q.inicioUtc, regla.zona));
   }
   return partes.join('|');

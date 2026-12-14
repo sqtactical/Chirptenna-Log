@@ -8,6 +8,7 @@
 // primera se cierra, la siguiente toma el bloqueo y quita el aviso.
 
 import { h, avisar } from './ui.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 const BLOQUEO = 'chirptenna-log-pestana';
 const quedarse = () => new Promise<void>(() => { /* se mantiene mientras viva la pestaña */ });
@@ -17,9 +18,9 @@ let aviso: HTMLElement | null = null;
 function mostrarAviso(): void {
   if (aviso) return;
   aviso = h('div', { class: 'aviso-pestana', role: 'alert' },
-    h('span', {}, h('strong', {}, 'Chirptenna Log ya está abierto en otra pestaña o ventana. '),
-      'Usa solo una: cada pestaña no ve lo que guarda la otra y, en un concurso, los números de serie se pueden repetir.'),
-    h('button', { type: 'button', onclick: () => { aviso?.remove(); } }, 'Entendido'));
+    h('span', {}, h('strong', {}, t('Chirptenna Log ya está abierto en otra pestaña o ventana. ')),
+      t('Usa solo una: cada pestaña no ve lo que guarda la otra y, en un concurso, los números de serie se pueden repetir.')),
+    h('button', { type: 'button', onclick: () => { aviso?.remove(); } }, t('Entendido')));
   document.body.prepend(aviso);
 }
 
@@ -27,7 +28,7 @@ function quitarAviso(): void {
   if (!aviso) return;
   aviso.remove();
   aviso = null;
-  avisar('La otra pestaña se ha cerrado. Si guardaste QSOs en ella, recarga esta para verlos.', { texto: 'Recargar', accion: () => location.reload() });
+  avisar(t('La otra pestaña se ha cerrado. Si guardaste QSOs en ella, recarga esta para verlos.'), { texto: t('Recargar'), accion: () => location.reload() });
 }
 
 export function vigilarPestanas(): void {

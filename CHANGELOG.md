@@ -13,6 +13,12 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+### English
+
+- **La app entera en inglés**: se elige en **tus datos › Idioma** y, la primera vez, se pone sola según el idioma del navegador (español si es es, ca, gl o eu; si no, inglés). Fechas y números siguen el idioma.
+- Los textos se escriben en español en el código y pasan por `t()`; el catálogo inglés está en [`web/src/idiomas/en.ts`](web/src/idiomas/en.ts). `node herramientas/idioma/textos.mjs web/src/idiomas/en.ts` dice si falta alguno, y la compilación de la web falla si falta.
+- El nombre del logbook diario se enseña en el idioma elegido.
+
 ### Más programas de activación
 
 - **IOTA, WCA y diplomas españoles** en las activaciones, con el formato de referencia y lo que pide cada uno, comprobado en sus bases: IOTA (sin mínimo), WCA castillos (50 QSOs), DME municipios (1 hora), DEE ermitas (125 QSOs), DVGE vértices geodésicos (1 hora o 100 QSOs) y DCE castillos (1,5 horas y 125 QSOs).

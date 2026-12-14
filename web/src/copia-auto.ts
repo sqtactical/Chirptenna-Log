@@ -11,6 +11,7 @@
 import { crearCopia, copiaATexto, nombreCopia } from '../../nucleo/src/copia.ts';
 import { leerPerfil, listarLogs, todosLosQsos, leerConfig, guardarConfig, cambios } from './almacen.ts';
 import { esEscritorio, infoEscritorio, guardarCopiaEscritorio } from './escritorio.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 interface Carpeta extends FileSystemDirectoryHandle {
   queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>;

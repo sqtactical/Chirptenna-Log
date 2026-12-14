@@ -17,6 +17,7 @@ import { cargarDatos } from './datos.ts';
 import { logDiario } from './inicio.ts';
 import { recalcularRepetidos } from './editar.ts';
 import { h, poner, avisar, grupoBotones, icono } from './ui.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 type Columna = keyof LineaPapel;
 const CLAVE_BORRADOR = 'chirptenna-limpio';
@@ -45,8 +46,8 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
 
   // ---------- opciones ----------
   const destino = h('select', {},
-    h('option', { value: diario.id }, 'Logbook diario'),
-    concursos.length > 0 && h('optgroup', { label: 'Concursos y activaciones' },
+    h('option', { value: diario.id }, t('Logbook diario')),
+    concursos.length > 0 && h('optgroup', { label: t('Concursos y activaciones') },
       concursos.map((l) => h('option', { value: l.id }, `${l.nombre} · ${l.indicativoEstacion}${l.estado === 'cerrado' ? ' (cerrado)' : ''}`))));
   destino.value = log.id;
   const fechaPorDefecto = () => (log.tipo === 'concurso' && log.inicio ? log.inicio.slice(0, 10) : new Date().toISOString().slice(0, 10));
@@ -54,29 +55,29 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
   const zona = h('select', {}, ZONAS_ES.map((z) => h('option', { value: z.id }, z.nombre)));
   zona.value = estado.zona;
   const cajaReferencia = h('div', {});
-  const campoZona = h('label', { class: 'etiqueta-campo' }, 'Zona horaria', zona);
+  const campoZona = h('label', { class: 'etiqueta-campo' }, t('Zona horaria'), zona);
   const pintarReferencia = () => {
     poner(cajaReferencia, grupoBotones([
-      { valor: 'local', texto: 'Hora local', titulo: 'Lo que marcaba el reloj de casa; se pasa a UTC con el horario de verano' },
-      { valor: 'utc', texto: 'UTC', titulo: 'Ya apuntada en UTC: se guarda tal cual' },
-    ] as const, estado.referencia, (v) => { estado.referencia = v; pintarReferencia(); recalcular(); }, 'Referencia de la hora'));
+      { valor: 'local', texto: t('Hora local'), titulo: t('Lo que marcaba el reloj de casa; se pasa a UTC con el horario de verano') },
+      { valor: 'utc', texto: 'UTC', titulo: t('Ya apuntada en UTC: se guarda tal cual') },
+    ] as const, estado.referencia, (v) => { estado.referencia = v; pintarReferencia(); recalcular(); }, t('Referencia de la hora')));
     campoZona.hidden = estado.referencia === 'utc';
   };
 
   // ---------- columnas según el log ----------
   const conIntercambio = () => log.tipo === 'concurso' && (log.intercambio === 'rst-serie' || log.intercambio === 'rst-provincia');
   const columnas = (): { clave: Columna; titulo: string; ancho: string; ayuda?: string }[] => [
-    { clave: 'hora', titulo: 'Hora', ancho: '4.4em', ayuda: '1814 o 18:14' },
-    { clave: 'indicativo', titulo: 'Indicativo', ancho: '7.6em' },
-    { clave: 'banda', titulo: 'Banda o MHz', ancho: '5.2em', ayuda: '40m, 40 o 7.074' },
-    { clave: 'modo', titulo: 'Modo', ancho: '4.4em', ayuda: 'SSB, CW, FT8, FM…' },
-    { clave: 'rstEnv', titulo: 'RST env.', ancho: '3.4em' },
-    { clave: 'rstRec', titulo: 'RST rec.', ancho: '3.4em' },
+    { clave: 'hora', titulo: t('Hora'), ancho: '4.4em', ayuda: '1814 o 18:14' },
+    { clave: 'indicativo', titulo: t('Indicativo'), ancho: '7.6em' },
+    { clave: 'banda', titulo: t('Banda o MHz'), ancho: '5.2em', ayuda: '40m, 40 o 7.074' },
+    { clave: 'modo', titulo: t('Modo'), ancho: '4.4em', ayuda: 'SSB, CW, FT8, FM…' },
+    { clave: 'rstEnv', titulo: t('RST env.'), ancho: '3.4em' },
+    { clave: 'rstRec', titulo: t('RST rec.'), ancho: '3.4em' },
     ...(conIntercambio() ? [
-      { clave: 'intercambioEnv' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º env.' : 'Prov. env.', ancho: '3.8em', ayuda: log.intercambio === 'rst-serie' ? 'Vacío: se numera solo' : undefined },
-      { clave: 'intercambioRec' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º rec.' : 'Prov. rec.', ancho: '3.8em' },
+      { clave: 'intercambioEnv' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º env.' : t('Prov. env.'), ancho: '3.8em', ayuda: log.intercambio === 'rst-serie' ? t('Vacío: se numera solo') : undefined },
+      { clave: 'intercambioRec' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º rec.' : t('Prov. rec.'), ancho: '3.8em' },
     ] : []),
-    { clave: 'notas', titulo: 'Notas', ancho: '7em' },
+    { clave: 'notas', titulo: t('Notas'), ancho: '7em' },
   ];
 
   // ---------- rejilla ----------
@@ -93,7 +94,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
     for (const c of columnas()) {
       const input = h('input', {
         class: c.clave === 'notas' ? '' : 'mono', value: valores[c.clave] ?? '', autocomplete: 'off', spellcheck: 'false',
-        'aria-label': `${c.titulo}, línea ${filas.length + 1}`, style: `width: ${c.ancho}`,
+        'aria-label': t('{0}, línea {1}', c.titulo, filas.length + 1), style: `width: ${c.ancho}`,
         inputmode: c.clave === 'hora' ? 'numeric' : undefined,
       });
       input.addEventListener('input', () => {
@@ -127,7 +128,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
   function montarRejilla(valores: Partial<Record<Columna, string>>[]): void {
     const cols = columnas();
     poner(cabeza, h('tr', {}, h('th', { scope: 'col' }, '#'),
-      cols.map((c) => h('th', { scope: 'col', title: c.ayuda }, c.titulo)), h('th', { scope: 'col' }, 'Se guardará como')));
+      cols.map((c) => h('th', { scope: 'col', title: c.ayuda }, c.titulo)), h('th', { scope: 'col' }, t('Se guardará como'))));
     filas = [];
     cuerpo.replaceChildren();
     anadirFilas(Math.max(FILAS_INICIALES, valores.length + 3), valores);
@@ -177,7 +178,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
     }
     listos = []; filasListas = [];
     for (const f of filas) { f.resultado.replaceChildren(); f.tr.classList.remove('con-error', 'lista'); }
-    if (!fechaValida(fecha.value)) { poner(resumen, h('p', { class: 'mensaje error' }, '✖ Elige la fecha de la primera línea.')); botonGuardar.disabled = true; botonGuardar.textContent = 'Guardar'; return; }
+    if (!fechaValida(fecha.value)) { poner(resumen, h('p', { class: 'mensaje error' }, t('✖ Elige la fecha de la primera línea.'))); botonGuardar.disabled = true; botonGuardar.textContent = t('Guardar'); return; }
 
     const lineas: LineaPapel[] = usa.map((f) => ({ hora: '', indicativo: '', ...f.valores }) as LineaPapel);
     const r = pasarALimpio(lineas, { logId: log.id, fecha: fecha.value, referencia: estado.referencia, zona: estado.referencia === 'local' ? estado.zona : undefined });
@@ -202,27 +203,27 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
       const notas: string[] = [];
       if (log.tipo === 'concurso' && log.reglaRepetidos && decidirRepetido(anteriores, q, log.reglaRepetidos).repetido) { q.repetido = true; repetidos++; notas.push('repetido'); }
       const dia = q.inicioUtc.slice(0, 10);
-      if (log.tipo === 'concurso' && ((log.inicio && dia < log.inicio.slice(0, 10)) || (log.fin && dia > log.fin.slice(0, 10)))) { fueraDeFechas++; notas.push('fuera de las fechas'); }
-      if (conIntercambio() && !q.intercambioRec) notas.push('sin intercambio recibido');
+      if (log.tipo === 'concurso' && ((log.inicio && dia < log.inicio.slice(0, 10)) || (log.fin && dia > log.fin.slice(0, 10)))) { fueraDeFechas++; notas.push(t('fuera de las fechas')); }
+      if (conIntercambio() && !q.intercambioRec) notas.push(t('sin intercambio recibido'));
       anteriores.push(q);
       listos.push(q); filasListas.push(f);
       f.tr.classList.add('lista');
       poner(f.resultado,
         h('span', { class: 'mono' }, fechaHora(q.inicioUtc), ' UTC'), ' · ',
         `${q.banda} ${nombreModo(q.modo, q.submodo)} · `,
-        h('span', { class: d ? '' : 'suave' }, d ? d.entidad.nombre : 'país desconocido'),
+        h('span', { class: d ? '' : 'suave' }, d ? d.entidad.nombre : t('país desconocido')),
         notas.length > 0 && h('span', { class: 'nota-linea' }, ' · ' + notas.join(', ')));
-      f.resultado.title = `Apuntado: ${q.horaApuntada} ${estado.referencia === 'utc' ? 'UTC' : 'hora local'}`;
+      f.resultado.title = t('Apuntado: {0} {1}', q.horaApuntada, estado.referencia === 'utc' ? 'UTC' : 'hora local');
     });
 
     const nErr = r.errores.length;
-    if (!usa.length) { resumen.replaceChildren(); botonGuardar.textContent = 'Guardar'; botonGuardar.disabled = true; return; }
+    if (!usa.length) { resumen.replaceChildren(); botonGuardar.textContent = t('Guardar'); botonGuardar.disabled = true; return; }
     poner(resumen,
-      h('strong', {}, `${listos.length} QSO${listos.length === 1 ? '' : 's'} listo${listos.length === 1 ? '' : 's'}`),
-      nErr > 0 && ' · ', nErr > 0 && h('span', { class: 'error-linea' }, `${nErr} línea${nErr === 1 ? '' : 's'} con errores: no se guardan hasta corregirlas`),
-      repetidos > 0 && h('span', {}, ` · ${repetidos} repetido${repetidos === 1 ? '' : 's'} (se guardan marcados)`),
-      fueraDeFechas > 0 && h('span', { class: 'aviso-linea' }, ` · ${fueraDeFechas} fuera de las fechas del concurso: revisa la fecha de la primera línea`));
-    botonGuardar.textContent = listos.length ? `Guardar ${listos.length} QSO${listos.length === 1 ? '' : 's'} en «${log.nombre}»` : 'Guardar';
+      h('strong', {}, t('{0} QSO{1} listo{2}', listos.length, listos.length === 1 ? '' : 's', listos.length === 1 ? '' : 's')),
+      nErr > 0 && ' · ', nErr > 0 && h('span', { class: 'error-linea' }, t('{0} línea{1} con errores: no se guardan hasta corregirlas', nErr, nErr === 1 ? '' : 's')),
+      repetidos > 0 && h('span', {}, t(' · {0} repetido{1} (se guardan marcados)', repetidos, repetidos === 1 ? '' : 's')),
+      fueraDeFechas > 0 && h('span', { class: 'aviso-linea' }, t(' · {0} fuera de las fechas del concurso: revisa la fecha de la primera línea', fueraDeFechas)));
+    botonGuardar.textContent = listos.length ? t('Guardar {0} QSO{1} en «{2}»', listos.length, listos.length === 1 ? '' : 's', log.nombre) : t('Guardar');
     botonGuardar.disabled = !listos.length;
   }
 
@@ -234,7 +235,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
 
   botonGuardar.addEventListener('click', async () => {
     if (!listos.length) return;
-    if (log.estado === 'cerrado' && !confirm(`«${log.nombre}» está cerrado. ¿Añadir igualmente ${listos.length} QSOs?`)) return;
+    if (log.estado === 'cerrado' && !confirm(t('«{0}» está cerrado. ¿Añadir igualmente {1} QSOs?', log.nombre, listos.length))) return;
     const ahora = new Date().toISOString();
     const nuevos = listos.map((q) => ({ ...q, creado: ahora }));
     // Las líneas del papel pueden ser anteriores a QSOs ya tecleados: los repetidos se vuelven a
@@ -252,17 +253,17 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
     existentes = (await qsosDeLog(log.id)).filter((q) => !q.borrado);
     montarRejilla(quedan);
     recalcular();
-    avisar(`✓ ${nuevos.length} QSOs guardados en «${log.nombre}»${cambiados.length ? ` (${cambiados.length} marcas de repetido actualizadas en los que ya había)` : ''}${quedan.length ? `. Quedan ${quedan.length} líneas por corregir.` : ''}`,
-      { texto: 'Ver el log', accion: () => { location.hash = '#/log/' + log.id; } });
+    avisar(t('✓ {0} QSOs guardados en «{1}»{2}{3}', nuevos.length, log.nombre, cambiados.length ? t(' ({0} marcas de repetido actualizadas en los que ya había)', cambiados.length) : '', quedan.length ? t('. Quedan {0} líneas por corregir.', quedan.length) : ''),
+      { texto: t('Ver el log'), accion: () => { location.hash = '#/log/' + log.id; } });
     if (!quedan.length) { try { localStorage.removeItem(CLAVE_BORRADOR); } catch { /* nada */ } }
   });
 
   const vaciar = h('button', {
     type: 'button', onclick: () => {
-      if (usadas().length && !confirm('¿Vaciar la hoja? Se borran las líneas que no has guardado.')) return;
+      if (usadas().length && !confirm(t('¿Vaciar la hoja? Se borran las líneas que no has guardado.'))) return;
       montarRejilla([]); recalcular(); filas[0].celdas.hora?.focus();
     },
-  }, 'Vaciar la hoja');
+  }, t('Vaciar la hoja'));
 
   destino.addEventListener('change', async () => {
     const valores = filas.map((f) => f.valores);
@@ -281,19 +282,19 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
 
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
-      h('div', {}, h('h1', {}, 'Pasar a limpio un log en papel'),
-        h('p', {}, 'Copia tu hoja tal como la apuntaste. Banda, modo y RST se mantienen de una línea a la siguiente; si la hora baja, se entiende que pasó la medianoche. Lo que escribes se guarda como borrador en este navegador.')),
-      h('a', { href: '#/' }, '← Volver al inicio')),
-    h('section', { class: 'tarjeta opciones-limpio', 'aria-label': 'Dónde y cuándo' },
-      h('label', { class: 'etiqueta-campo crece' }, 'Guardar en', destino),
-      h('label', { class: 'etiqueta-campo' }, 'Fecha de la primera línea', fecha),
-      h('div', { class: 'etiqueta-campo' }, h('span', {}, 'La hora está en'), cajaReferencia),
+      h('div', {}, h('h1', {}, t('Pasar a limpio un log en papel')),
+        h('p', {}, t('Copia tu hoja tal como la apuntaste. Banda, modo y RST se mantienen de una línea a la siguiente; si la hora baja, se entiende que pasó la medianoche. Lo que escribes se guarda como borrador en este navegador.'))),
+      h('a', { href: '#/' }, t('← Volver al inicio'))),
+    h('section', { class: 'tarjeta opciones-limpio', 'aria-label': t('Dónde y cuándo') },
+      h('label', { class: 'etiqueta-campo crece' }, t('Guardar en'), destino),
+      h('label', { class: 'etiqueta-campo' }, t('Fecha de la primera línea'), fecha),
+      h('div', { class: 'etiqueta-campo' }, h('span', {}, t('La hora está en')), cajaReferencia),
       campoZona),
     h('section', { class: 'panel-tabla', 'aria-labelledby': 'h-hoja' },
-      h('header', {}, h('h2', { id: 'h-hoja', class: 'titulo-seccion' }, 'Hoja'),
-        h('span', { class: 'suave' }, 'Enter: línea siguiente · ↑ ↓: moverse · se puede pegar desde Excel o LibreOffice')),
+      h('header', {}, h('h2', { id: 'h-hoja', class: 'titulo-seccion' }, t('Hoja')),
+        h('span', { class: 'suave' }, t('Enter: línea siguiente · ↑ ↓: moverse · se puede pegar desde Excel o LibreOffice'))),
       h('div', { class: 'desplaza' }, h('table', { class: 'hoja-limpio' }, cabeza, cuerpo)),
-      h('div', { class: 'pie-hoja' }, h('button', { type: 'button', onclick: () => { anadirFilas(10); recalcular(); } }, 'Añadir 10 líneas'), vaciar)),
+      h('div', { class: 'pie-hoja' }, h('button', { type: 'button', onclick: () => { anadirFilas(10); recalcular(); } }, t('Añadir 10 líneas')), vaciar)),
     resumen,
-    h('div', { class: 'acciones' }, h('a', { class: 'boton grande', href: '#/' }, 'Cancelar'), botonGuardar));
+    h('div', { class: 'acciones' }, h('a', { class: 'boton grande', href: '#/' }, t('Cancelar')), botonGuardar));
 }

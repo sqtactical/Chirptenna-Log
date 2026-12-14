@@ -10,12 +10,13 @@ import type { Entidad } from '../../nucleo/src/indicativos.ts';
 import type { Datos } from './datos.ts';
 import { CONTINENTES } from './mapa.ts';
 import { h, poner } from './ui.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
-const CONTINENTE: Record<string, string> = { EU: 'Europa', NA: 'Norteamérica', SA: 'Sudamérica', AS: 'Asia', AF: 'África', OC: 'Oceanía', AN: 'Antártida' };
-const TRAMOS = [{ desde: 16, texto: '16 o más' }, { desde: 8, texto: '8–15' }, { desde: 4, texto: '4–7' }, { desde: 2, texto: '2–3' }, { desde: 1, texto: '1' }];
+const CONTINENTE: Record<string, string> = { EU: t('Europa'), NA: t('Norteamérica'), SA: t('Sudamérica'), AS: t('Asia'), AF: t('África'), OC: t('Oceanía'), AN: t('Antártida') };
+const TRAMOS = [{ desde: 16, texto: t('16 o más') }, { desde: 8, texto: '8–15' }, { desde: 4, texto: '4–7' }, { desde: 2, texto: '2–3' }, { desde: 1, texto: '1' }];
 /** Tramo de color: 1 (un QSO) a 5 (16 o más). */
-const tramo = (n: number) => 5 - TRAMOS.findIndex((t) => n >= t.desde);
+const tramo = (n: number) => 5 - TRAMOS.findIndex((tr) => n >= tr.desde);
 /** Zona ampliada: Europa, de 12° O a 32° E y de 64° N a 34° N. */
 const ZOOM = { x: 168, y: 16, ancho: 44, alto: 30 };
 
@@ -45,21 +46,21 @@ export function panelPaises(datos: Datos) {
   const botones = h('span', { class: 'botones-paises' });
   const cuerpo = h('div', { id: 'cuerpo-paises' });
   const el = h('section', { class: 'tarjeta panel-paises', 'aria-labelledby': 'h-paises' },
-    h('header', {}, h('h2', { id: 'h-paises' }, 'Países trabajados'), resumen, botones), cuerpo);
+    h('header', {}, h('h2', { id: 'h-paises' }, t('Países trabajados')), resumen, botones), cuerpo);
   let paises: Pais[] = [];
 
   function pintar(): void {
     const total = paises.reduce((s, p) => s + p.n, 0);
-    resumen.textContent = `${paises.length} ${paises.length === 1 ? 'país' : 'países'} · ${total} ${total === 1 ? 'QSO' : 'QSOs'}`;
+    resumen.textContent = `${paises.length} ${paises.length === 1 ? t('país') : t('países')} · ${total} ${total === 1 ? 'QSO' : 'QSOs'}`;
     const cambiar = (f: () => void) => () => { f(); guardar(); pintar(); };
     poner(botones,
-      !pref.oculto && h('span', { class: 'segmentos', role: 'group', 'aria-label': 'Vista' },
-        (['lista', 'mapa'] as const).map((v) => h('button', { type: 'button', 'aria-pressed': String(pref.vista === v), onclick: cambiar(() => { pref.vista = v; }) }, v === 'lista' ? 'Lista' : 'Mapa'))),
-      !pref.oculto && pref.vista === 'lista' && h('button', { type: 'button', onclick: cambiar(() => { pref.grande = !pref.grande; }) }, pref.grande ? 'Reducir' : 'Ampliar'),
-      h('button', { type: 'button', 'aria-expanded': String(!pref.oculto), 'aria-controls': 'cuerpo-paises', onclick: cambiar(() => { pref.oculto = !pref.oculto; }) }, pref.oculto ? 'Mostrar' : 'Ocultar'));
+      !pref.oculto && h('span', { class: 'segmentos', role: 'group', 'aria-label': t('Vista') },
+        (['lista', 'mapa'] as const).map((v) => h('button', { type: 'button', 'aria-pressed': String(pref.vista === v), onclick: cambiar(() => { pref.vista = v; }) }, v === 'lista' ? t('Lista') : t('Mapa')))),
+      !pref.oculto && pref.vista === 'lista' && h('button', { type: 'button', onclick: cambiar(() => { pref.grande = !pref.grande; }) }, pref.grande ? t('Reducir') : t('Ampliar')),
+      h('button', { type: 'button', 'aria-expanded': String(!pref.oculto), 'aria-controls': 'cuerpo-paises', onclick: cambiar(() => { pref.oculto = !pref.oculto; }) }, pref.oculto ? t('Mostrar') : t('Ocultar')));
     cuerpo.hidden = pref.oculto;
     if (pref.oculto) return;
-    if (!paises.length) { poner(cuerpo, h('p', { class: 'suave vacio-paises' }, 'Aún no hay países: aparecerán al guardar QSOs.')); return; }
+    if (!paises.length) { poner(cuerpo, h('p', { class: 'suave vacio-paises' }, t('Aún no hay países: aparecerán al guardar QSOs.'))); return; }
     poner(cuerpo, pref.vista === 'mapa' ? mapa() : lista());
   }
 
@@ -84,17 +85,17 @@ export function panelPaises(datos: Datos) {
     }, svg('title', {}, `${p.entidad.nombre} (${p.entidad.prefijo}) · ${p.n} ${p.n === 1 ? 'QSO' : 'QSOs'}`)));
     const tierra = () => svg('path', { d: CONTINENTES, class: 'tierra', 'stroke-width': 0.15, 'stroke-linejoin': 'round' });
     const europa = conPunto.filter((p) => p.entidad.continente === 'EU').length;
-    const mundo = svg('svg', { viewBox: '0 0 360 140', role: 'img', 'aria-label': `Mapamundi de QSOs por país: ${paises.length} países, ${europa} en Europa` },
+    const mundo = svg('svg', { viewBox: '0 0 360 140', role: 'img', 'aria-label': t('Mapamundi de QSOs por país: {0} países, {1} en Europa', paises.length, europa) },
       tierra(), svg('rect', { x: ZOOM.x, y: ZOOM.y, width: ZOOM.ancho, height: ZOOM.alto, class: 'recuadro-zoom', 'stroke-width': 0.4, 'stroke-dasharray': '1.5 1' }), ...circulos(1));
-    const zoom = svg('svg', { viewBox: `${ZOOM.x} ${ZOOM.y} ${ZOOM.ancho} ${ZOOM.alto}`, role: 'img', 'aria-label': `Europa ampliada: ${europa} países` }, tierra(), ...circulos(0.45));
+    const zoom = svg('svg', { viewBox: `${ZOOM.x} ${ZOOM.y} ${ZOOM.ancho} ${ZOOM.alto}`, role: 'img', 'aria-label': t('Europa ampliada: {0} países', europa) }, tierra(), ...circulos(0.45));
     return h('div', { class: 'mapa-paises' },
       h('div', { class: 'mapas' },
-        h('figure', { class: 'mapa-mundo' }, mundo, h('figcaption', {}, 'Mapamundi · el recuadro discontinuo es la zona ampliada')),
-        h('figure', { class: 'mapa-zoom' }, zoom, h('figcaption', {}, 'Europa ampliada'))),
-      h('div', { class: 'leyenda-calor' }, h('span', {}, 'QSOs:'),
-        TRAMOS.slice().reverse().map((t, i) => [h('span', { class: `punto-calor calor-${i + 1}`, 'aria-hidden': 'true' }), h('span', {}, t.texto)]),
-        h('span', { class: 'suave' }, 'El círculo también crece con los QSOs. Pasa el ratón para ver el país.')),
-      conPunto.length < paises.length && h('p', { class: 'suave' }, `${paises.length - conPunto.length} países sin coordenadas no salen en el mapa.`));
+        h('figure', { class: 'mapa-mundo' }, mundo, h('figcaption', {}, t('Mapamundi · el recuadro discontinuo es la zona ampliada'))),
+        h('figure', { class: 'mapa-zoom' }, zoom, h('figcaption', {}, t('Europa ampliada')))),
+      h('div', { class: 'leyenda-calor' }, h('span', {}, t('QSOs:')),
+        TRAMOS.slice().reverse().map((tr, i) => [h('span', { class: `punto-calor calor-${i + 1}`, 'aria-hidden': 'true' }), h('span', {}, tr.texto)]),
+        h('span', { class: 'suave' }, t('El círculo también crece con los QSOs. Pasa el ratón para ver el país.'))),
+      conPunto.length < paises.length && h('p', { class: 'suave' }, t('{0} países sin coordenadas no salen en el mapa.', paises.length - conPunto.length)));
   }
 
   return {

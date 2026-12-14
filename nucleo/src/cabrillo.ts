@@ -6,6 +6,7 @@ import type { CabeceraCabrillo, Log, Perfil, Qso } from './tipos.ts';
 import { datosBanda, grupoModo, modoCabrillo } from './bandas.ts';
 import { aAscii } from './adif.ts';
 import { PROGRAMA, VERSION } from './version.ts';
+import { t } from './idioma.ts';
 
 /** Columna de frecuencia: kHz en HF (alineado a 5); la banda en VHF y superiores (144 para 2 m). */
 export function frecuenciaCabrillo(q: Pick<Qso, 'banda' | 'frecuenciaMhz'>): string {
@@ -13,7 +14,7 @@ export function frecuenciaCabrillo(q: Pick<Qso, 'banda' | 'frecuenciaMhz'>): str
   if (b?.cabrillo) return b.cabrillo;
   if (q.frecuenciaMhz !== undefined) return String(Math.round(q.frecuenciaMhz * 1000));
   if (b) return String(Math.round(b.desdeMhz * 1000));
-  throw new Error(`Banda desconocida para Cabrillo: ${q.banda}`);
+  throw new Error(t('Banda desconocida para Cabrillo: {0}', q.banda));
 }
 
 export function categoriaBanda(qsos: readonly Qso[]): string {
@@ -51,7 +52,7 @@ function lineaQso(q: Qso, miIndicativo: string, conIntercambio: boolean): string
  * (los correctores los descuentan sin penalizar). CLAIMED-SCORE = QSOs válidos.
  */
 export function exportarCabrillo(log: Log, perfil: Perfil, qsos: readonly Qso[], cabecera: CabeceraCabrillo = log.cabeceraCabrillo ?? {}): string {
-  if (log.tipo !== 'concurso') throw new Error('Cabrillo solo se exporta para logs de concurso');
+  if (log.tipo !== 'concurso') throw new Error(t('Cabrillo solo se exporta para logs de concurso'));
   const lista = qsos.filter((q) => !q.borrado).sort((a, b) => a.inicioUtc.localeCompare(b.inicioUtc));
   const conIntercambio = !!log.intercambio && log.intercambio !== 'rst';
   const l: string[] = [];

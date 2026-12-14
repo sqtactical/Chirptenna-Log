@@ -25,6 +25,8 @@ jobs:
       - name: Tests del núcleo
         working-directory: nucleo
         run: node --test "test/*.test.ts"
+      - name: Catálogo inglés completo
+        run: node herramientas/idioma/textos.mjs web/src/idiomas/en.ts
       - name: Compilar la web
         run: node web/construir.mjs
       - uses: actions/upload-pages-artifact@v3

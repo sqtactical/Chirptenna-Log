@@ -1,3 +1,4 @@
+import { t } from './idioma.ts';
 // Chirptenna Log — indicativos: entidad DXCC (cty.dat / cty.csv de AD1C), indicativos
 // especiales, rareza y clave de repetidos.
 // Copyright (C) 2026 Chirptenna
@@ -69,7 +70,7 @@ export function leerCtyDat(texto: string): TablaCty {
     if (/^\S/.test(l)) {
       cerrar();
       const c = l.split(':').map((s) => s.trim());
-      if (c.length < 8) throw new Error('Línea de entidad no válida en cty.dat: ' + l);
+      if (c.length < 8) throw new Error(t('Línea de entidad no válida en cty.dat: ') + l);
       const primario = c[7];
       actual = { nombre: c[0], cq: Number(c[1]), itu: Number(c[2]), continente: c[3], prefijo: primario.replace(/^\*/, ''), wae: primario.startsWith('*') };
       tabla.entidades.push(actual);
@@ -79,7 +80,7 @@ export function leerCtyDat(texto: string): TablaCty {
     }
   }
   cerrar();
-  if (!tabla.entidades.length) throw new Error('cty.dat vacío o con formato desconocido');
+  if (!tabla.entidades.length) throw new Error(t('cty.dat vacío o con formato desconocido'));
   return tabla;
 }
 
@@ -92,7 +93,7 @@ export function leerCtyCsv(texto: string): TablaCty {
   for (const l of texto.replace(/\r/g, '').split('\n')) {
     if (!l.trim()) continue;
     const c = l.split(',');
-    if (c.length < 10) throw new Error('Línea no válida en cty.csv: ' + l);
+    if (c.length < 10) throw new Error(t('Línea no válida en cty.csv: ') + l);
     const primario = c[0].trim();
     const entidad: Entidad = {
       nombre: c[1].trim(), dxcc: Number(c[2]) || undefined, continente: c[3].trim(),
@@ -104,7 +105,7 @@ export function leerCtyCsv(texto: string): TablaCty {
     tabla.prefijos.set(entidad.prefijo, { entidad });
     for (const tok of c.slice(9).join(',').replace(/;\s*$/, '').split(/\s+/)) anadirToken(tabla, entidad, tok);
   }
-  if (!tabla.entidades.length) throw new Error('cty.csv vacío o con formato desconocido');
+  if (!tabla.entidades.length) throw new Error(t('cty.csv vacío o con formato desconocido'));
   return tabla;
 }
 

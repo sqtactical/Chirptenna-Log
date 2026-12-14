@@ -8,6 +8,7 @@
 
 import type { Log, Perfil, Qso } from './tipos.ts';
 import { PROGRAMA, VERSION } from './version.ts';
+import { t } from './idioma.ts';
 
 export const FORMATO_COPIA = 'chirptenna-log-copia';
 export const VERSION_COPIA = 1;
@@ -50,12 +51,12 @@ const texto = (v: unknown) => typeof v === 'string' && v.trim() !== '';
 /** Lee y comprueba una copia. Lanza un error con el motivo, en castellano, si no es válida. */
 export function leerCopia(contenido: string): Copia & { descartados: number } {
   let c: Partial<Copia>;
-  try { c = JSON.parse(contenido.replace(/^﻿/, '')); } catch { throw new Error('No es un archivo de copia de Chirptenna Log (no es JSON).'); }
-  if (!c || c.formato !== FORMATO_COPIA) throw new Error('No es un archivo de copia de Chirptenna Log.');
-  if (typeof c.version !== 'number' || c.version > VERSION_COPIA) throw new Error(`La copia es de una versión más nueva del programa (${c.versionPrograma ?? '?'}). Actualiza Chirptenna Log para abrirla.`);
-  if (!Array.isArray(c.logs) || !Array.isArray(c.qsos)) throw new Error('La copia está incompleta: faltan los logs o los QSOs.');
+  try { c = JSON.parse(contenido.replace(/^﻿/, '')); } catch { throw new Error(t('No es un archivo de copia de Chirptenna Log (no es JSON).')); }
+  if (!c || c.formato !== FORMATO_COPIA) throw new Error(t('No es un archivo de copia de Chirptenna Log.'));
+  if (typeof c.version !== 'number' || c.version > VERSION_COPIA) throw new Error(t('La copia es de una versión más nueva del programa ({0}). Actualiza Chirptenna Log para abrirla.', c.versionPrograma ?? '?'));
+  if (!Array.isArray(c.logs) || !Array.isArray(c.qsos)) throw new Error(t('La copia está incompleta: faltan los logs o los QSOs.'));
   const logs = c.logs.filter((l): l is Log => !!l && texto(l.id) && (l.tipo === 'diario' || l.tipo === 'concurso') && typeof l.nombre === 'string');
-  if (logs.length !== c.logs.length) throw new Error('La copia tiene logs dañados.');
+  if (logs.length !== c.logs.length) throw new Error(t('La copia tiene logs dañados.'));
   const ids = new Set(logs.map((l) => l.id));
   const qsos = c.qsos.filter((q): q is Qso => !!q && texto(q.id) && ids.has(q.logId) && texto(q.indicativo) && texto(q.inicioUtc) && texto(q.banda) && texto(q.modo));
   return { ...(c as Copia), logs, qsos, descartados: c.qsos.length - qsos.length };

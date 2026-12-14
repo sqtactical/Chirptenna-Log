@@ -1,3 +1,4 @@
+import { t } from '../../nucleo/src/idioma.ts';
 // Chirptenna Log web — puente con la versión de escritorio (Tauri).
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
@@ -12,9 +13,9 @@ const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri
 export const esEscritorio = (): boolean => !!tauri()?.core?.invoke;
 
 export function llamar<T>(orden: string, args?: Record<string, unknown>): Promise<T> {
-  const t = tauri();
-  if (!t) return Promise.reject(new Error('Esto solo funciona en la versión de escritorio.'));
-  return t.core.invoke<T>(orden, args);
+  const ta = tauri();
+  if (!ta) return Promise.reject(new Error(t('Esto solo funciona en la versión de escritorio.')));
+  return ta.core.invoke<T>(orden, args);
 }
 
 export interface InfoEscritorio { datos: string; copias: string; portable: boolean; version: string; tqsl: string | null }

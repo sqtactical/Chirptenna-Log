@@ -11,6 +11,7 @@
 
 import type { Qso } from './tipos.ts';
 import { leerAdi, type ArchivoAdif } from './adif.ts';
+import { t } from './idioma.ts';
 
 export const URL_INFORME_LOTW = 'https://lotw.arrl.org/lotwuser/lotwreport.adi';
 
@@ -32,18 +33,18 @@ export function argumentosTqsl(o: { archivo: string; ubicacion: string; contrase
 
 /** Códigos de la última línea de TQSL («Final Status: … (N)»). */
 export const CODIGOS_TQSL: Record<number, { ok: boolean; texto: string }> = {
-  0: { ok: true, texto: 'Firmado y subido a LoTW.' },
-  1: { ok: false, texto: 'Cancelado.' },
-  2: { ok: false, texto: 'LoTW ha rechazado el archivo.' },
-  3: { ok: false, texto: 'Respuesta inesperada del servidor de LoTW.' },
-  4: { ok: false, texto: 'Error de TQSL.' },
-  5: { ok: false, texto: 'Error de TQSL (biblioteca tqsllib).' },
-  6: { ok: false, texto: 'TQSL no ha podido abrir el archivo.' },
-  7: { ok: false, texto: 'TQSL no ha podido escribir el archivo firmado.' },
-  8: { ok: true, texto: 'No había nada nuevo: todos estaban ya subidos o fuera de las fechas del certificado.' },
-  9: { ok: true, texto: 'Subidos los nuevos; algunos estaban ya subidos o fuera de las fechas del certificado.' },
-  10: { ok: false, texto: 'Orden mal formada para TQSL.' },
-  11: { ok: false, texto: 'No se ha podido conectar con LoTW.' },
+  0: { ok: true, texto: t('Firmado y subido a LoTW.') },
+  1: { ok: false, texto: t('Cancelado.') },
+  2: { ok: false, texto: t('LoTW ha rechazado el archivo.') },
+  3: { ok: false, texto: t('Respuesta inesperada del servidor de LoTW.') },
+  4: { ok: false, texto: t('Error de TQSL.') },
+  5: { ok: false, texto: t('Error de TQSL (biblioteca tqsllib).') },
+  6: { ok: false, texto: t('TQSL no ha podido abrir el archivo.') },
+  7: { ok: false, texto: t('TQSL no ha podido escribir el archivo firmado.') },
+  8: { ok: true, texto: t('No había nada nuevo: todos estaban ya subidos o fuera de las fechas del certificado.') },
+  9: { ok: true, texto: t('Subidos los nuevos; algunos estaban ya subidos o fuera de las fechas del certificado.') },
+  10: { ok: false, texto: t('Orden mal formada para TQSL.') },
+  11: { ok: false, texto: t('No se ha podido conectar con LoTW.') },
 };
 
 /** Lee la salida de TQSL en modo por lotes. ok también con 8 y 9: lo que había que subir está subido. */
@@ -56,7 +57,7 @@ export function leerSalidaTqsl(salida: string): { codigo: number | null; ok: boo
     const conocido = CODIGOS_TQSL[codigo];
     return { codigo, ok: conocido?.ok ?? false, texto: conocido?.texto ?? m[1] };
   }
-  return { codigo: null, ok: false, texto: 'TQSL no ha dicho cómo ha terminado.' + (lineas.at(-1) ? ` Última línea: ${lineas.at(-1)}` : '') };
+  return { codigo: null, ok: false, texto: t('TQSL no ha dicho cómo ha terminado.') + (lineas.at(-1) ? t(' Última línea: {0}', lineas.at(-1)) : '') };
 }
 
 /**
@@ -74,7 +75,7 @@ export function urlInformeLotw(o: { usuario: string; contrasena: string; desde?:
 export function leerInformeLotw(texto: string): { ok: true; archivo: ArchivoAdif } | { ok: false; error: string } {
   if (!/<eoh>/i.test(texto)) {
     const explicacion = texto.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
-    return { ok: false, error: `LoTW no ha devuelto el informe. Revisa el usuario y la contraseña de LoTW.${explicacion ? ` LoTW dice: «${explicacion}»` : ''}` };
+    return { ok: false, error: t('LoTW no ha devuelto el informe. Revisa el usuario y la contraseña de LoTW.{0}', explicacion ? t(' LoTW dice: «{0}»', explicacion) : '') };
   }
   return { ok: true, archivo: leerAdi(texto.replace(/<APP_LoTW_EOF>/i, '')) };
 }

@@ -20,6 +20,7 @@ import { pantallaConfirmaciones } from './confirmaciones.ts';
 import { iniciarCopiaAutomatica } from './copia-auto.ts';
 import { vigilarPestanas } from './pestanas.ts';
 import { esEscritorio } from './escritorio.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
 let limpiar: (() => void) | undefined;
@@ -50,20 +51,20 @@ async function mostrar(): Promise<void> {
     poner(raiz, await pantallaInicio(perfil));
   } catch (e) {
     console.error(e);
-    poner(raiz, h('div', { class: 'tarjeta error', role: 'alert' }, h('h1', {}, 'Algo ha fallado'), h('p', {}, String(e)), h('a', { href: '#/' }, 'Volver al inicio')));
+    poner(raiz, h('div', { class: 'tarjeta error', role: 'alert' }, h('h1', {}, t('Algo ha fallado')), h('p', {}, String(e)), h('a', { href: '#/' }, t('Volver al inicio'))));
   }
 }
 
 // ---------- tema: auto → claro → oscuro → noche ----------
 const TEMAS = ['auto', 'claro', 'oscuro', 'noche'] as const;
-const NOMBRES: Record<string, string> = { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro', noche: 'Noche' };
-function ponerTema(t: string): void {
-  document.documentElement.dataset.tema = t;
-  try { localStorage.setItem('chirptenna-tema', t); } catch { /* sin almacenamiento */ }
+const NOMBRES: Record<string, string> = { auto: t('Automático'), claro: t('Claro'), oscuro: t('Oscuro'), noche: t('Noche') };
+function ponerTema(tema: string): void {
+  document.documentElement.dataset.tema = tema;
+  try { localStorage.setItem('chirptenna-tema', tema); } catch { /* sin almacenamiento */ }
   const b = document.getElementById('tema') as HTMLElement;
-  b.textContent = 'Tema: ' + NOMBRES[t];
+  b.textContent = t('Tema: ') + NOMBRES[tema];
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', t === 'noche' ? '#050000' : t === 'oscuro' ? '#171A33' : '#1D3557');
+  meta?.setAttribute('content', tema === 'noche' ? '#050000' : tema === 'oscuro' ? '#171A33' : '#1D3557');
 }
 
 // Versión de la cabecera, sacada del núcleo para no tenerla escrita en dos sitios.
@@ -76,8 +77,8 @@ const tic = () => { reloj.textContent = new Date().toISOString().slice(11, 16) +
 tic();
 setInterval(tic, 5000);
 document.getElementById('tema')?.addEventListener('click', () => {
-  const t = document.documentElement.dataset.tema ?? 'auto';
-  ponerTema(TEMAS[(TEMAS.indexOf(t as typeof TEMAS[number]) + 1) % TEMAS.length]);
+  const actual = document.documentElement.dataset.tema ?? 'auto';
+  ponerTema(TEMAS[(TEMAS.indexOf(actual as typeof TEMAS[number]) + 1) % TEMAS.length]);
 });
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'n') {
@@ -110,8 +111,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !esEscritor
 function avisarVersionNueva(): void {
   if (document.getElementById('aviso-version')) return;
   const aviso = h('div', { id: 'aviso-version', class: 'aviso-version', role: 'status' },
-    h('span', {}, h('strong', {}, 'Hay una versión nueva de Chirptenna Log. '), 'Tus QSOs no se tocan.'),
-    h('button', { type: 'button', class: 'principal', onclick: () => location.reload() }, 'Actualizar'),
-    h('button', { type: 'button', 'aria-label': 'Más tarde', title: 'Más tarde', onclick: () => aviso.remove() }, '✕'));
+    h('span', {}, h('strong', {}, t('Hay una versión nueva de Chirptenna Log. ')), t('Tus QSOs no se tocan.')),
+    h('button', { type: 'button', class: 'principal', onclick: () => location.reload() }, t('Actualizar')),
+    h('button', { type: 'button', 'aria-label': t('Más tarde'), title: t('Más tarde'), onclick: () => aviso.remove() }, '✕'));
   document.body.append(aviso);
 }

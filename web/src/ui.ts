@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { esEscritorio, guardarComo } from './escritorio.ts';
+import { t } from '../../nucleo/src/idioma.ts';
 
 export type Hijo = Node | string | number | null | undefined | false | Hijo[];
 type Atributos = Record<string, unknown>;
@@ -48,7 +49,7 @@ export function avisar(texto: string, boton?: { texto: string; accion: () => voi
 /** Descarga un texto como archivo. En la versión de escritorio abre «Guardar como…». */
 export function descargar(nombre: string, contenido: string, tipo: string): void {
   if (esEscritorio()) {
-    guardarComo(nombre, contenido).then((ruta) => { if (ruta) avisar(`✓ Guardado en ${ruta}`); }, (e) => avisar(`✖ ${(e as Error).message ?? e}`));
+    guardarComo(nombre, contenido).then((ruta) => { if (ruta) avisar(t('✓ Guardado en {0}', ruta)); }, (e) => avisar(`✖ ${(e as Error).message ?? e}`));
     return;
   }
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
@@ -92,9 +93,9 @@ export const ICONOS = {
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 } as const;
 export function icono(nombre: keyof typeof ICONOS): SVGSVGElement {
-  const t = document.createElement('template');
-  t.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[nombre]}</svg>`;
-  return t.content.firstElementChild as SVGSVGElement;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[nombre]}</svg>`;
+  return tpl.content.firstElementChild as SVGSVGElement;
 }
 
 export const ahoraUtc =(): string => new Date(Math.floor(Date.now() / 60000) * 60000).toISOString().replace(/\.\d{3}Z$/, 'Z');

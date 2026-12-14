@@ -11,6 +11,7 @@
 import type { Log, Perfil, Qso } from './tipos.ts';
 import { exportarAdi } from './adif.ts';
 import { VERSION, PROGRAMA } from './version.ts';
+import { t } from './idioma.ts';
 
 export const URL_API_QRZ = 'https://logbook.qrz.com/api';
 /** QRZ pide un User-Agent que identifique al programa y su versión. */
@@ -72,12 +73,12 @@ export function resultadoSubida(r: Record<string, string>): ResultadoSubida {
   const motivo = r.REASON ?? '';
   switch ((r.RESULT ?? '').toUpperCase()) {
     case 'OK': case 'REPLACE': return { estado: 'subido', logid: r.LOGID || r.LOGIDS || undefined };
-    case 'AUTH': return { estado: 'sin-permiso', motivo: motivo || 'La clave no tiene permiso: la API de QRZ Logbook pide suscripción.' };
+    case 'AUTH': return { estado: 'sin-permiso', motivo: motivo || t('La clave no tiene permiso: la API de QRZ Logbook pide suscripción.') };
     case 'FAIL':
       if (/duplicate/i.test(motivo)) return { estado: 'ya-estaba', motivo };
-      if (/invalid api key|access key|not found/i.test(motivo)) return { estado: 'sin-permiso', motivo: `Clave de API no válida (${motivo}).` };
-      return { estado: 'error', motivo: motivo || 'QRZ no ha dicho por qué.' };
-    default: return { estado: 'error', motivo: `Respuesta inesperada de QRZ: ${Object.keys(r).length ? JSON.stringify(r).slice(0, 200) : 'vacía'}` };
+      if (/invalid api key|access key|not found/i.test(motivo)) return { estado: 'sin-permiso', motivo: t('Clave de API no válida ({0}).', motivo) };
+      return { estado: 'error', motivo: motivo || t('QRZ no ha dicho por qué.') };
+    default: return { estado: 'error', motivo: t('Respuesta inesperada de QRZ: {0}', Object.keys(r).length ? JSON.stringify(r).slice(0, 200) : t('vacía')) };
   }
 }
 

@@ -11,6 +11,7 @@ import { qsosDeLog, guardarQsos, guardarLog, marcarExportado, leerUltimaExportac
 import { cargarDatos } from './datos.ts';
 import { diplomasSig, definicion, type ClavePrograma } from '../../nucleo/src/referencias.ts';
 import { h, poner, descargar, avisar, icono } from './ui.ts';
+import { t, plural } from '../../nucleo/src/idioma.ts';
 
 /** Nombre de archivo sin caracteres raros: EA5XXX_Feria-de-Albacete_2026-09-12. */
 export function nombreArchivo(log: Log): string {
@@ -22,10 +23,10 @@ type Formato = 'adi' | 'adx' | 'csv' | 'cabrillo';
 type Alcance = 'todos' | 'pendientes' | 'fechas';
 
 const FORMATOS: { valor: Formato; nombre: string; desc: string; ext: string; tipo: string }[] = [
-  { valor: 'adi', nombre: 'ADIF', desc: 'Para LoTW, QRZ, Club Log y otros programas. Solo ASCII.', ext: '.adi', tipo: 'application/octet-stream' },
-  { valor: 'adx', nombre: 'ADX', desc: 'ADIF en XML, con acentos completos.', ext: '.adx', tipo: 'application/xml;charset=utf-8' },
-  { valor: 'csv', nombre: 'CSV', desc: 'Para Excel y otras hojas de cálculo.', ext: '.csv', tipo: 'text/csv;charset=utf-8' },
-  { valor: 'cabrillo', nombre: 'Cabrillo', desc: 'Para enviar el log al corrector del concurso.', ext: '.log', tipo: 'application/octet-stream' },
+  { valor: 'adi', nombre: 'ADIF', desc: t('Para LoTW, QRZ, Club Log y otros programas. Solo ASCII.'), ext: '.adi', tipo: 'application/octet-stream' },
+  { valor: 'adx', nombre: 'ADX', desc: t('ADIF en XML, con acentos completos.'), ext: '.adx', tipo: 'application/xml;charset=utf-8' },
+  { valor: 'csv', nombre: 'CSV', desc: t('Para Excel y otras hojas de cálculo.'), ext: '.csv', tipo: 'text/csv;charset=utf-8' },
+  { valor: 'cabrillo', nombre: t('Cabrillo'), desc: t('Para enviar el log al corrector del concurso.'), ext: '.log', tipo: 'application/octet-stream' },
 ];
 
 /** Etiqueta encima del control. */
@@ -55,13 +56,13 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
   // ---------- cabecera Cabrillo ----------
   const cab: CabeceraCabrillo = { ...(log.cabeceraCabrillo ?? {}) };
   const contest = h('input', { value: cab.contest ?? log.nombre.toUpperCase().replace(/\s+/g, '-'), class: 'mono', style: 'text-transform: uppercase', oninput: () => pintar() });
-  const potencia = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'QRP' }, 'QRP (hasta 5 W)'), h('option', { value: 'LOW' }, 'Baja (hasta 100 W)'), h('option', { value: 'HIGH' }, 'Alta (más de 100 W)'));
+  const potencia = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'QRP' }, t('QRP (hasta 5 W)')), h('option', { value: 'LOW' }, t('Baja (hasta 100 W)')), h('option', { value: 'HIGH' }, t('Alta (más de 100 W)')));
   potencia.value = cab.categoryPower ?? '';
-  const tipoEstacion = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'FIXED' }, 'Fija'), h('option', { value: 'PORTABLE' }, 'Portable'), h('option', { value: 'MOBILE' }, 'Móvil'));
+  const tipoEstacion = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'FIXED' }, t('Fija')), h('option', { value: 'PORTABLE' }, t('Portable')), h('option', { value: 'MOBILE' }, t('Móvil')));
   tipoEstacion.value = cab.categoryStation ?? '';
-  const nombre = h('input', { value: cab.name ?? '', placeholder: 'Si las bases lo piden', oninput: () => pintar() });
-  const email = h('input', { type: 'email', value: cab.email ?? '', placeholder: 'Para el acuse de recibo', oninput: () => pintar() });
-  const soapbox = h('input', { value: cab.soapbox ?? '', placeholder: 'Antena, condiciones, agradecimientos…', oninput: () => pintar() });
+  const nombre = h('input', { value: cab.name ?? '', placeholder: t('Si las bases lo piden'), oninput: () => pintar() });
+  const email = h('input', { type: 'email', value: cab.email ?? '', placeholder: t('Para el acuse de recibo'), oninput: () => pintar() });
+  const soapbox = h('input', { value: cab.soapbox ?? '', placeholder: t('Antena, condiciones, agradecimientos…'), oninput: () => pintar() });
   const cabecera = (): CabeceraCabrillo => {
     const c: CabeceraCabrillo = { contest: contest.value.trim().toUpperCase() || undefined };
     if (potencia.value) c.categoryPower = potencia.value as CabeceraCabrillo['categoryPower'];
@@ -105,44 +106,44 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
 
     poner(colIzq,
       h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-formato' },
-        h('h2', { id: 'h-formato', class: 'titulo-seccion' }, 'Formato'),
-        h('div', { class: 'formatos', role: 'group', 'aria-label': 'Formato' },
+        h('h2', { id: 'h-formato', class: 'titulo-seccion' }, t('Formato')),
+        h('div', { class: 'formatos', role: 'group', 'aria-label': t('Formato') },
           FORMATOS.filter((x) => x.valor !== 'cabrillo' || concurso).map((x) =>
             h('button', { type: 'button', 'aria-pressed': String(x.valor === estado.formato), onclick: () => { estado.formato = x.valor; pintar(); } },
               h('strong', {}, x.nombre), h('small', {}, x.desc))))),
       h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-alcance' },
-        h('h2', { id: 'h-alcance', class: 'titulo-seccion' }, 'Qué QSOs'),
+        h('h2', { id: 'h-alcance', class: 'titulo-seccion' }, t('Qué QSOs')),
         estado.formato === 'cabrillo'
-          ? h('span', { class: 'nota-caja' }, 'Cabrillo sirve para enviar un concurso, así que exporta el log de ', h('strong', {}, `${log.indicativoEstacion} · ${log.nombre}`), ' entero.')
+          ? h('span', { class: 'nota-caja' }, t('Cabrillo sirve para enviar un concurso, así que exporta entero el log de {0}.', `${log.indicativoEstacion} · ${log.nombre}`))
           : h('div', { class: 'pila-peque' },
-            opcion(estado.alcance === 'todos', () => { estado.alcance = 'todos'; pintar(); }, h('span', { class: 'crece' }, 'Todo el log'), h('span', { class: 'mono suave' }, v.length)),
-            opcion(estado.alcance === 'pendientes', () => { estado.alcance = 'pendientes'; pintar(); }, h('span', { class: 'crece' }, 'Solo los que aún no he exportado'), h('span', { class: 'mono suave' }, pendientes)),
-            opcion(estado.alcance === 'fechas', () => { estado.alcance = 'fechas'; pintar(); }, h('span', { class: 'crece' }, 'Entre dos fechas (UTC)'), h('span', { class: 'mono suave' }, estado.alcance === 'fechas' ? lista.length : '')),
-            estado.alcance === 'fechas' && h('div', { class: 'fechas' }, etiqueta('Desde', desde), etiqueta('Hasta', hasta)))),
+            opcion(estado.alcance === 'todos', () => { estado.alcance = 'todos'; pintar(); }, h('span', { class: 'crece' }, t('Todo el log')), h('span', { class: 'mono suave' }, v.length)),
+            opcion(estado.alcance === 'pendientes', () => { estado.alcance = 'pendientes'; pintar(); }, h('span', { class: 'crece' }, t('Solo los que aún no he exportado')), h('span', { class: 'mono suave' }, pendientes)),
+            opcion(estado.alcance === 'fechas', () => { estado.alcance = 'fechas'; pintar(); }, h('span', { class: 'crece' }, t('Entre dos fechas (UTC)')), h('span', { class: 'mono suave' }, estado.alcance === 'fechas' ? lista.length : '')),
+            estado.alcance === 'fechas' && h('div', { class: 'fechas' }, etiqueta(t('Desde'), desde), etiqueta(t('Hasta'), hasta)))),
       estado.formato === 'cabrillo' && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-cab' },
-        h('div', {}, h('h2', { id: 'h-cab', class: 'titulo-seccion' }, 'Cabecera Cabrillo'),
-          h('span', { class: 'suave' }, 'Lo que piden las bases. Banda y modo se rellenan solos con tus QSOs.')),
+        h('div', {}, h('h2', { id: 'h-cab', class: 'titulo-seccion' }, t('Cabecera Cabrillo')),
+          h('span', { class: 'suave' }, t('Lo que piden las bases. Banda y modo se rellenan solos con tus QSOs.'))),
         h('div', { class: 'rejilla-evento' },
-          etiqueta('Nombre del concurso (CONTEST)', contest), etiqueta('Potencia', potencia),
-          etiqueta('Estación', tipoEstacion), etiqueta('Tu nombre (opcional)', nombre), etiqueta('Correo (opcional)', email)),
-        etiqueta('Comentario (SOAPBOX)', soapbox)),
+          etiqueta(t('Nombre del concurso (CONTEST)'), contest), etiqueta(t('Potencia'), potencia),
+          etiqueta(t('Estación'), tipoEstacion), etiqueta(t('Tu nombre (opcional)'), nombre), etiqueta(t('Correo (opcional)'), email)),
+        etiqueta(t('Comentario (SOAPBOX)'), soapbox)),
       sigs.length > 1 && (estado.formato === 'adi' || estado.formato === 'adx') && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-sig' },
-        h('h2', { id: 'h-sig', class: 'titulo-seccion' }, 'Diploma de este archivo'),
-        h('div', { class: 'pastillas', role: 'group', 'aria-label': 'Diploma en MY_SIG' },
+        h('h2', { id: 'h-sig', class: 'titulo-seccion' }, t('Diploma de este archivo')),
+        h('div', { class: 'pastillas', role: 'group', 'aria-label': t('Diploma en MY_SIG') },
           sigs.map((s) => { const clave = definicion(s.programa).clave; return h('button', { type: 'button', 'aria-pressed': String(clave === sigElegido), onclick: () => { sigElegido = clave; pintar(); } }, `${s.nombre} ${s.referencia}`); })),
-        h('span', { class: 'suave' }, 'El ADIF solo lleva un diploma en MY_SIG. Saca un archivo para cada uno y mándalo a su diploma; POTA, SOTA, WWFF e IOTA van siempre en sus campos.')),
+        h('span', { class: 'suave' }, t('El ADIF solo lleva un diploma en MY_SIG. Saca un archivo para cada uno y mándalo a su diploma; POTA, SOTA, WWFF e IOTA van siempre en sus campos.'))),
       estado.formato === 'csv' && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-csv' },
-        h('h2', { id: 'h-csv', class: 'titulo-seccion' }, 'Separador'),
-        h('div', { class: 'pastillas', role: 'group', 'aria-label': 'Separador' },
-          h('button', { type: 'button', 'aria-pressed': String(estado.csv === 'excel-es'), onclick: () => { estado.csv = 'excel-es'; pintar(); } }, 'Punto y coma (Excel en español)'),
-          h('button', { type: 'button', 'aria-pressed': String(estado.csv === 'internacional'), onclick: () => { estado.csv = 'internacional'; pintar(); } }, 'Coma (internacional)')),
-        h('span', { class: 'suave' }, 'El Excel en español abre bien el punto y coma; Google Sheets y LibreOffice, cualquiera de los dos.')),
+        h('h2', { id: 'h-csv', class: 'titulo-seccion' }, t('Separador')),
+        h('div', { class: 'pastillas', role: 'group', 'aria-label': t('Separador') },
+          h('button', { type: 'button', 'aria-pressed': String(estado.csv === 'excel-es'), onclick: () => { estado.csv = 'excel-es'; pintar(); } }, t('Punto y coma (Excel en español)')),
+          h('button', { type: 'button', 'aria-pressed': String(estado.csv === 'internacional'), onclick: () => { estado.csv = 'internacional'; pintar(); } }, t('Coma (internacional)'))),
+        h('span', { class: 'suave' }, t('El Excel en español abre bien el punto y coma; Google Sheets y LibreOffice, cualquiera de los dos.'))),
     );
 
     // Vista previa: el archivo real con los 3 primeros QSOs.
     nombreVista.textContent = base + f.ext;
-    vista.textContent = lista.length ? generar(lista.slice(0, 3)) : 'No hay QSOs que exportar con esta selección.';
-    pieVista.textContent = lista.length > 3 ? `Primeros 3 QSOs de ${lista.length}` : `${lista.length} QSOs`;
+    vista.textContent = lista.length ? generar(lista.slice(0, 3)) : t('No hay QSOs que exportar con esta selección.');
+    pieVista.textContent = lista.length > 3 ? t('Primeros 3 QSOs de {0}', lista.length) : plural(lista.length, 'QSO', 'QSOs');
 
     // Comprobaciones.
     const incompletos = lista.filter((q) => !q.indicativo || !q.inicioUtc || !q.banda || !q.modo || !q.rstEnv || !q.rstRec);
@@ -151,16 +152,16 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     const linea = (clase: 'bien' | 'aviso' | 'info', texto: string, enlace?: HTMLElement) =>
       h('span', { class: 'comprobacion ' + clase }, icono(clase === 'bien' ? 'ok' : clase === 'aviso' ? 'aviso' : 'info'), h('span', { class: 'crece' }, texto), enlace);
     poner(comprobaciones,
-      h('h2', { class: 'titulo-seccion' }, 'Comprobaciones'),
+      h('h2', { class: 'titulo-seccion' }, t('Comprobaciones')),
       incompletos.length
-        ? linea('aviso', `${incompletos.length} QSO${incompletos.length === 1 ? '' : 's'} sin algún dato obligatorio (indicativo, fecha, hora, banda, modo o RST): ${incompletos.slice(0, 3).map((q) => q.indicativo || '¿?').join(', ')}`)
-        : linea('bien', 'Todos tienen indicativo, fecha, hora UTC, banda, modo y RST'),
-      fueraBanda.length > 0 && linea('aviso', `${fueraBanda.length} con la frecuencia fuera de su banda: ${fueraBanda.slice(0, 3).map((q) => `${q.indicativo} en ${q.frecuenciaMhz} MHz (${q.banda})`).join(', ')}`,
-        h('a', { href: '#/log/' + log.id }, 'Revisar')),
-      linea('info', repetidos === 1 ? '1 QSO marcado como repetido: sale en el archivo, marcado.' : repetidos ? `${repetidos} QSOs marcados como repetidos: salen en el archivo, marcados.` : 'Ningún QSO marcado como repetido.'),
-      estado.formato === 'cabrillo' && !contest.value.trim() && linea('aviso', 'Falta el nombre del concurso (CONTEST).'));
+        ? linea('aviso', t('{0} QSO{1} sin algún dato obligatorio (indicativo, fecha, hora, banda, modo o RST): {2}', incompletos.length, incompletos.length === 1 ? '' : 's', incompletos.slice(0, 3).map((q) => q.indicativo || '¿?').join(', ')))
+        : linea('bien', t('Todos tienen indicativo, fecha, hora UTC, banda, modo y RST')),
+      fueraBanda.length > 0 && linea('aviso', t('{0} con la frecuencia fuera de su banda: {1}', fueraBanda.length, fueraBanda.slice(0, 3).map((q) => t('{0} en {1} MHz ({2})', q.indicativo, q.frecuenciaMhz, q.banda)).join(', ')),
+        h('a', { href: '#/log/' + log.id }, t('Revisar'))),
+      linea('info', repetidos === 1 ? t('1 QSO marcado como repetido: sale en el archivo, marcado.') : repetidos ? t('{0} QSOs marcados como repetidos: salen en el archivo, marcados.', repetidos) : t('Ningún QSO marcado como repetido.')),
+      estado.formato === 'cabrillo' && !contest.value.trim() && linea('aviso', t('Falta el nombre del concurso (CONTEST).')));
 
-    botonExportar.textContent = `Exportar ${lista.length} QSOs`;
+    botonExportar.textContent = t('Exportar {0} QSOs', lista.length);
     botonExportar.disabled = !lista.length;
   }
 
@@ -170,7 +171,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     if (estado.formato === 'cabrillo') { log.cabeceraCabrillo = JSON.parse(JSON.stringify(cabecera())); await guardarLog(log); }
     descargar(base + f.ext, generar(lista), f.tipo);
     await marcarExportado();
-    avisar(`✓ ${base + f.ext} descargado (${lista.length} QSOs)`);
+    avisar(t('✓ {0} descargado ({1})', base + f.ext, plural(lista.length, 'QSO', 'QSOs')));
   });
 
   // ---------- importar ----------
@@ -183,45 +184,45 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     try {
       a = analizarImportacion(leerAdif(await f.text()), { log, qsos }, datos.cty, datos.especiales);
     } catch (e) {
-      poner(resultado, h('p', { class: 'mensaje error' }, `✖ No se puede leer ${f.name}: ${(e as Error).message}`));
+      poner(resultado, h('p', { class: 'mensaje error' }, t('✖ No se puede leer {0}: {1}', f.name, (e as Error).message)));
       return;
     }
     const importar = async () => {
       const ahora = new Date().toISOString();
       await guardarQsos(a.nuevos.map((n) => ({ ...n.qso, creado: ahora })));
       qsos = await qsosDeLog(log.id);
-      avisar(`✓ ${a.nuevos.length} QSOs importados en «${log.nombre}»`);
+      avisar(t('✓ {0} QSOs importados en «{1}»', a.nuevos.length, log.nombre));
       location.hash = '#/log/' + log.id;
     };
     poner(resultado,
       h('div', { class: 'cifras' },
-        h('div', { class: 'cifra' }, h('span', {}, 'Nuevos'), h('strong', {}, a.nuevos.length)),
-        h('div', { class: 'cifra', title: 'Mismo indicativo, banda y modo con menos de 2 minutos de diferencia: no se importan' }, h('span', {}, 'Ya estaban'), h('strong', {}, a.yaEstaban.length)),
-        h('div', { class: 'cifra' }, h('span', {}, 'Con errores'), h('strong', { class: a.errores.length ? 'pendiente' : undefined }, a.errores.length))),
-      h('p', { class: 'suave nota' }, '«Ya estaban»: mismo indicativo, banda y modo con menos de 2 minutos de diferencia. Ni esos ni los que tienen errores se importan.'),
-      a.otrasEstaciones.length > 0 && h('p', { class: 'mensaje aviso' }, `⚠ El archivo trae QSOs de otra estación (${a.otrasEstaciones.join(', ')}), no de ${log.indicativoEstacion}. Comprueba que es el log correcto.`),
-      a.errores.length > 0 && h('details', {}, h('summary', {}, 'Ver errores'), h('ul', {}, a.errores.slice(0, 100).map((e) => h('li', {}, `Registro ${e.numero} (${e.registro.CALL ?? 'sin indicativo'}): ${e.motivos.join('; ')}`)))),
-      a.nuevos.length > 0 && h('details', {}, h('summary', {}, 'Ver los nuevos'), h('ul', { class: 'mono' }, a.nuevos.slice(0, 200).map((n) =>
+        h('div', { class: 'cifra' }, h('span', {}, t('Nuevos')), h('strong', {}, a.nuevos.length)),
+        h('div', { class: 'cifra', title: t('Mismo indicativo, banda y modo con menos de 2 minutos de diferencia: no se importan') }, h('span', {}, t('Ya estaban')), h('strong', {}, a.yaEstaban.length)),
+        h('div', { class: 'cifra' }, h('span', {}, t('Con errores')), h('strong', { class: a.errores.length ? 'pendiente' : undefined }, a.errores.length))),
+      h('p', { class: 'suave nota' }, t('«Ya estaban»: mismo indicativo, banda y modo con menos de 2 minutos de diferencia. Ni esos ni los que tienen errores se importan.')),
+      a.otrasEstaciones.length > 0 && h('p', { class: 'mensaje aviso' }, t('⚠ El archivo trae QSOs de otra estación ({0}), no de {1}. Comprueba que es el log correcto.', a.otrasEstaciones.join(', '), log.indicativoEstacion)),
+      a.errores.length > 0 && h('details', {}, h('summary', {}, t('Ver errores')), h('ul', {}, a.errores.slice(0, 100).map((e) => h('li', {}, t('Registro {0} ({1}): {2}', e.numero, e.registro.CALL ?? t('sin indicativo'), e.motivos.join('; ')))))),
+      a.nuevos.length > 0 && h('details', {}, h('summary', {}, t('Ver los nuevos')), h('ul', { class: 'mono' }, a.nuevos.slice(0, 200).map((n) =>
         h('li', {}, `${n.qso.inicioUtc.slice(0, 16).replace('T', ' ')} ${n.qso.indicativo} ${n.qso.banda} ${nombreModo(n.qso.modo, n.qso.submodo)}`, n.correcciones.length ? h('span', { class: 'suave' }, ' · ' + n.correcciones.join('; ')) : null)))),
       h('div', { class: 'acciones' },
-        h('button', { type: 'button', class: 'principal grande', disabled: !a.nuevos.length, onclick: importar }, `Importar ${a.nuevos.length} QSOs`)),
+        h('button', { type: 'button', class: 'principal grande', disabled: !a.nuevos.length, onclick: importar }, t('Importar {0} QSOs', a.nuevos.length))),
     );
   });
 
   pintar();
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
-      h('div', {}, h('h1', {}, 'Exportar'), h('p', {}, `${log.indicativoEstacion} · ${log.nombre}. Elige formato y qué QSOs; en la vista previa ves el archivo tal como saldrá. Se crea en tu navegador: no se sube nada.`)),
-      h('a', { href: '#/log/' + log.id }, '← Volver al log')),
+      h('div', {}, h('h1', {}, t('Exportar')), h('p', {}, t('{0} · {1}. Elige formato y qué QSOs; en la vista previa ves el archivo tal como saldrá. Se crea en tu navegador: no se sube nada.', log.indicativoEstacion, log.nombre))),
+      h('a', { href: '#/log/' + log.id }, t('← Volver al log'))),
     h('div', { class: 'columnas' },
       colIzq,
       h('div', { class: 'col-ancha', style: 'flex-basis: 520px' },
         h('section', { class: 'panel-tabla', 'aria-labelledby': 'h-vista' },
-          h('header', {}, h('h2', { id: 'h-vista', class: 'titulo-seccion' }, 'Vista previa'), nombreVista), vista, pieVista),
+          h('header', {}, h('h2', { id: 'h-vista', class: 'titulo-seccion' }, t('Vista previa')), nombreVista), vista, pieVista),
         h('section', { class: 'tarjeta panel-lateral' }, comprobaciones),
-        h('div', { class: 'acciones' }, h('a', { class: 'boton grande', href: '#/log/' + log.id }, 'Cancelar'), botonExportar))),
+        h('div', { class: 'acciones' }, h('a', { class: 'boton grande', href: '#/log/' + log.id }, t('Cancelar')), botonExportar))),
     h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-importar' },
-      h('h2', { id: 'h-importar' }, 'Importar ADIF'),
-      h('span', { class: 'suave' }, `Añade a «${log.nombre}» los QSOs de un archivo .adi o .adx. Antes de importar se muestra qué es nuevo, qué ya estaba y qué tiene errores.`),
-      etiqueta('Archivo', archivo), resultado));
+      h('h2', { id: 'h-importar' }, t('Importar ADIF')),
+      h('span', { class: 'suave' }, t('Añade a «{0}» los QSOs de un archivo .adi o .adx. Antes de importar se muestra qué es nuevo, qué ya estaba y qué tiene errores.', log.nombre)),
+      etiqueta(t('Archivo'), archivo), resultado));
 }

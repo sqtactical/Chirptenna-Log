@@ -8,6 +8,7 @@ import { resolverDxcc, type TablaCty, type DatosEspeciales } from './indicativos
 import { fechaValida } from './horas.ts';
 import { VERSION, PROGRAMA } from './version.ts';
 import { distanciaRumbo, normalizarLocator, esActivacion, diplomasSig, definicion } from './referencias.ts';
+import { t } from './idioma.ts';
 
 export const ADIF_VER = '3.1.8';
 
@@ -120,7 +121,7 @@ function etiqueta(nombre: string, valor: string): string {
 
 export function exportarAdi(log: Log, perfil: Perfil, qsos: readonly Qso[], ahora = new Date()): string {
   const out: string[] = [];
-  out.push(`Exportado con ${PROGRAMA} ${VERSION}`);
+  out.push(t('Exportado con {0} {1}', PROGRAMA, VERSION));
   out.push([etiqueta('ADIF_VER', ADIF_VER), etiqueta('PROGRAMID', PROGRAMA), etiqueta('PROGRAMVERSION', VERSION)].join(' '));
   out.push(etiqueta('CREATED_TIMESTAMP', marcaTiempo(ahora)));
   out.push('<EOH>', '');
@@ -249,25 +250,25 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   const errores: string[] = [];
   const correcciones: string[] = [];
   const call = r.CALL?.trim().toUpperCase();
-  if (!call) errores.push('Falta CALL');
+  if (!call) errores.push(t('Falta CALL'));
   const d = r.QSO_DATE?.trim() ?? '';
   const fecha = /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : '';
-  if (!d) errores.push('Falta QSO_DATE');
-  else if (!fechaValida(fecha)) errores.push(`Fecha que no existe: ${d}`);
+  if (!d) errores.push(t('Falta QSO_DATE'));
+  else if (!fechaValida(fecha)) errores.push(t('Fecha que no existe: {0}', d));
   const h = r.TIME_ON?.trim() ?? '';
   let hora = '';
-  if (!h) errores.push('Falta TIME_ON');
+  if (!h) errores.push(t('Falta TIME_ON'));
   else if (/^\d{4}(\d{2})?$/.test(h) && Number(h.slice(0, 2)) < 24 && Number(h.slice(2, 4)) < 60 && Number(h.slice(4, 6) || 0) < 60) {
     hora = `${h.slice(0, 2)}:${h.slice(2, 4)}:${h.slice(4, 6) || '00'}`;
-  } else errores.push(`Hora no válida: ${h}`);
+  } else errores.push(t('Hora no válida: {0}', h));
   const freq = r.FREQ ? Number(r.FREQ) : undefined;
   let banda = r.BAND?.trim().toLowerCase();
   if (!banda && freq !== undefined) {
     const b = bandaDeFrecuencia(freq);
-    if (b) { banda = b; correcciones.push(`Banda ${b} sacada de la frecuencia`); }
+    if (b) { banda = b; correcciones.push(t('Banda {0} sacada de la frecuencia', b)); }
   }
-  if (!banda) errores.push('Falta BAND y no hay FREQ para deducirla');
-  if (!r.MODE?.trim()) errores.push('Falta MODE');
+  if (!banda) errores.push(t('Falta BAND y no hay FREQ para deducirla'));
+  if (!r.MODE?.trim()) errores.push(t('Falta MODE'));
   const stationCallsign = r.STATION_CALLSIGN?.trim().toUpperCase() || undefined;
   if (errores.length) return { errores, correcciones, stationCallsign };
 
@@ -325,7 +326,7 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
       if (res.entidad.dxcc) qso.dxcc = res.entidad.dxcc;
       qso.pais = res.entidad.nombre;
       qso.zonaCq = res.cq;
-      correcciones.push(`País calculado: ${res.entidad.nombre}`);
+      correcciones.push(t('País calculado: {0}', res.entidad.nombre));
     }
   }
   const extra: Record<string, string> = {};
