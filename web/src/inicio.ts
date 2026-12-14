@@ -87,6 +87,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
 
     h('nav', { class: 'mas-opciones', 'aria-label': 'Más opciones' },
       h('a', { class: 'boton', href: '#/limpio' }, icono('lapiz'), 'Pasar a limpio un log en papel'),
+      h('a', { class: 'boton', href: '#/confirmaciones' }, icono('ok'), 'LoTW y QRZ: confirmaciones'),
       h('a', { class: 'boton', href: '#/copias' }, icono(copia.estado === 'activa' ? 'ok' : 'aviso'), copia.estado === 'activa' ? 'Copias de seguridad: automáticas' : 'Copias de seguridad'),
       diario && h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), 'Importar o exportar el diario')),
 

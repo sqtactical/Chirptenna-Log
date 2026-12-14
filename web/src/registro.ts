@@ -370,7 +370,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('td', { class: 'mono' }, q.rstEnv + '/' + q.rstRec),
       conIntercambio ? h('td', { class: 'mono' }, (q.intercambioEnv ?? '') + '/' + (q.intercambioRec ?? '')) : null,
       activacion ? h('td', { class: 'mono' }, textoReferencias({ pota: q.refPota, sota: q.refSota, wwff: q.refWwff })) : null,
-      h('td', { class: 'pais' }, q.pais ?? '', q.repetido && h('span', { class: 'etiqueta repetido' }, 'repetido')),
+      h('td', { class: 'pais' }, q.pais ?? '', q.repetido && h('span', { class: 'etiqueta repetido' }, 'repetido'),
+        (q.lotw?.confirmado || q.qrz?.confirmado) && h('span', { class: 'etiqueta confirmado', title: [q.lotw?.confirmado && `Confirmado en LoTW el ${q.lotw.confirmado}`, q.qrz?.confirmado && `Confirmado en QRZ el ${q.qrz.confirmado}`].filter(Boolean).join(' · ') }, '✓ ' + [q.lotw?.confirmado && 'LoTW', q.qrz?.confirmado && 'QRZ'].filter(Boolean).join(' '))),
       !concurso && h('td', { class: 'suave' }, q.notas ?? ''),
       h('td', {}, h('button', { type: 'button', class: 'enlace', title: 'Borrar este QSO', 'aria-label': `Borrar ${q.indicativo}`, onclick: () => borrar(q) }, '✕')))));
     if (!mostrados.length) poner(lista, h('tr', {}, h('td', { colspan: '10', class: 'vacio' }, filtro ? 'Ningún QSO coincide con la búsqueda.' : 'Aún no hay QSOs en este log.')));

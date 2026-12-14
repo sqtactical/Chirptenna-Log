@@ -79,6 +79,12 @@ function camposQso(q: Qso, log: Log, perfil: Perfil): [string, string][] {
     if (serie && /^\d+$/.test(valor)) add(campo, valor); else add(campoTexto, valor);
   }
   add('COMMENT', q.notas);
+  const dia = (iso?: string) => iso && iso.slice(0, 10).replaceAll('-', '');
+  if (q.lotw?.subido) { add('LOTW_QSL_SENT', 'Y'); add('LOTW_QSLSDATE', dia(q.lotw.subido)); }
+  if (q.lotw?.confirmado) { add('LOTW_QSL_RCVD', 'Y'); add('LOTW_QSLRDATE', dia(q.lotw.confirmado)); }
+  if (q.qrz?.subido) { add('QRZCOM_QSO_UPLOAD_STATUS', 'Y'); add('QRZCOM_QSO_UPLOAD_DATE', dia(q.qrz.subido)); }
+  add('APP_QRZLOG_LOGID', q.qrz?.logid);
+  if (q.qrz?.confirmado) { add('APP_QRZLOG_STATUS', 'C'); add('APP_QRZLOG_QSLDATE', dia(q.qrz.confirmado)); }
   if (submodoPropio) add('APP_CHIRPTENNA_SUBMODE', submodo);
   if (q.repetido) add('APP_CHIRPTENNA_DUPE', 'Y');
   const usados = new Set(c.map(([k]) => k));
@@ -281,6 +287,23 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
   if (r.POTA_REF?.trim()) qso.refPota = r.POTA_REF.trim().toUpperCase();
   if (r.SOTA_REF?.trim()) qso.refSota = r.SOTA_REF.trim().toUpperCase();
   if (r.WWFF_REF?.trim()) qso.refWwff = r.WWFF_REF.trim().toUpperCase();
+  const fecha8 = (v?: string) => (v && /^\d{8}$/.test(v.trim()) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : undefined);
+  const si = (v?: string) => v?.trim().toUpperCase() === 'Y';
+  // Sin fecha se apunta la del QSO: se sabe que está subido o confirmado, no cuándo.
+  const lotw = { subido: si(r.LOTW_QSL_SENT) ? fecha8(r.LOTW_QSLSDATE) ?? fecha : undefined, confirmado: si(r.LOTW_QSL_RCVD) ? fecha8(r.LOTW_QSLRDATE) ?? fecha : undefined };
+  if (lotw.subido || lotw.confirmado) qso.lotw = limpio(lotw);
+  // Solo se quitan de los campos extra los que se han leído: un LOTW_QSL_SENT=R (pedido) se conserva.
+  const leidos = new Set<string>();
+  if (lotw.subido) leidos.add('LOTW_QSL_SENT').add('LOTW_QSLSDATE');
+  if (lotw.confirmado) leidos.add('LOTW_QSL_RCVD').add('LOTW_QSLRDATE');
+  const qrz = {
+    subido: si(r.QRZCOM_QSO_UPLOAD_STATUS) || r.APP_QRZLOG_LOGID ? fecha8(r.QRZCOM_QSO_UPLOAD_DATE) ?? fecha : undefined,
+    logid: r.APP_QRZLOG_LOGID?.trim() || undefined,
+    confirmado: r.APP_QRZLOG_STATUS?.trim().toUpperCase() === 'C' ? fecha8(r.APP_QRZLOG_QSLDATE) ?? fecha : undefined,
+  };
+  if (qrz.subido || qrz.confirmado) qso.qrz = limpio(qrz);
+  if (qrz.subido) leidos.add('QRZCOM_QSO_UPLOAD_STATUS').add('QRZCOM_QSO_UPLOAD_DATE').add('APP_QRZLOG_LOGID');
+  if (qrz.confirmado) leidos.add('APP_QRZLOG_STATUS').add('APP_QRZLOG_QSLDATE');
   if (r.DXCC) {
     qso.dxcc = Number(r.DXCC);
     if (r.COUNTRY_INTL ?? r.COUNTRY) qso.pais = r.COUNTRY_INTL ?? r.COUNTRY;
@@ -295,11 +318,16 @@ export function registroAQso(r: Registro, logId: string, tabla?: TablaCty, espec
     }
   }
   const extra: Record<string, string> = {};
-  for (const [k, v] of Object.entries(r)) if (!PROPIOS.has(k)) extra[k] = v;
+  for (const [k, v] of Object.entries(r)) if (!PROPIOS.has(k) && !leidos.has(k)) extra[k] = v;
   // Un locator mal escrito no se pierde: vuelve a salir tal cual al exportar.
   if (r.GRIDSQUARE && !loc) extra.GRIDSQUARE = r.GRIDSQUARE;
   if (Object.keys(extra).length) qso.camposExtra = extra;
   return { qso, errores, correcciones, stationCallsign };
+}
+
+/** Quita las claves sin valor. */
+function limpio<T extends object>(o: T): T {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 }
 
 // ---------- análisis de importación ----------

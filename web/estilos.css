@@ -576,3 +576,6 @@ table.tabla-trabajado { border-collapse: separate; border-spacing: 1px; font-fam
 .tabla-trabajado td.est { background: var(--activo-fondo); }
 .tabla-trabajado td.elegida { outline: 2px solid var(--primario); outline-offset: -2px; opacity: 1; }
 .leyenda-trabajado { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 11px; color: var(--texto-2); }
+
+/* ---------- confirmaciones de LoTW y QRZ ---------- */
+.etiqueta.confirmado { border-color: transparent; background: var(--ok-fondo); color: var(--ok-texto); margin-left: 6px; }

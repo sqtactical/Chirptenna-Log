@@ -48,6 +48,9 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 - Cada línea enseña al momento la hora UTC con la que se guardará, el país o qué le falta, y si es repetida. Se puede pegar desde Excel o LibreOffice, y el borrador se guarda hasta terminar.
 - Va al diario o a cualquier concurso; en concursos con número de serie, los que falten se numeran solos.
 
+**LoTW y QRZ**
+- Importa las confirmaciones desde el informe de LoTW o el ADIF de QRZ Logbook y marca los QSOs confirmados; cuenta los países confirmados. Subir y bajar con un botón llegará con la versión de escritorio (la API de QRZ Logbook pide suscripción).
+
 **Copias de seguridad**
 - Copia completa en un archivo: perfil, diario, concursos con toda su configuración y QSOs. Se restaura añadiendo lo que falta o sustituyéndolo todo, también en un navegador nuevo.
 - Copia automática en una carpeta (Chrome y Edge de ordenador): se guarda sola unos segundos después de cada cambio, un archivo por día y los 30 últimos. Si la carpeta es de Google Drive, OneDrive o Dropbox, queda en la nube.
@@ -85,7 +88,10 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 
 Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servidor, ni cuenta, ni nada que se suba. Por eso:
 
-- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Activa la copia automática en **Copias de seguridad**, o descarga una copia completa de vez en cuando; la app avisa cuando hay 50 QSOs o más sin copia.
+- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Activa la copia automática en **LoTW y QRZ**
+- Importa las confirmaciones desde el informe de LoTW o el ADIF de QRZ Logbook y marca los QSOs confirmados; cuenta los países confirmados. Subir y bajar con un botón llegará con la versión de escritorio (la API de QRZ Logbook pide suscripción).
+
+**Copias de seguridad**, o descarga una copia completa de vez en cuando; la app avisa cuando hay 50 QSOs o más sin copia.
 - Para pasar todo a otro ordenador o navegador, descarga la copia completa en uno y restáurala en el otro (en un navegador nuevo, desde el enlace de la pantalla de bienvenida).
 - Para LoTW, QRZ o Club Log, exporta un ADIF y súbelo (a LoTW, con TQSL). La subida directa llegará con la versión de escritorio.
 - Eliminar un concurso es definitivo. Borrar un QSO suelto se puede deshacer.

@@ -89,6 +89,10 @@ export interface Qso {
   refPota?: string;
   refSota?: string;
   refWwff?: string;
+  /** LoTW: fecha (AAAA-MM-DD) en que se subió y en que llegó la confirmación. LOTW_QSL_SENT/RCVD en ADIF. */
+  lotw?: { subido?: string; confirmado?: string };
+  /** QRZ Logbook: fechas de subida y confirmación, y el logid que da QRZ al subirlo. */
+  qrz?: { subido?: string; confirmado?: string; logid?: string };
   repetido?: boolean;
   origen: Origen;
   horaApuntada?: string;

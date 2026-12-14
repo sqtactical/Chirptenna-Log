@@ -71,7 +71,7 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
   const dialogo = h('dialog', { class: 'dialogo-edicion', 'aria-labelledby': 'titulo-edicion' });
   const formulario = h('form', { method: 'dialog' },
     h('h2', { id: 'titulo-edicion' }, 'Editar QSO'),
-    h('p', { class: 'suave' }, `Guardado el ${(q.creado ?? q.inicioUtc).slice(0, 10)}${q.origen === 'importado' ? ' · importado' : ''}${q.modificado && q.modificado !== q.creado ? ` · último cambio ${q.modificado.slice(0, 16).replace('T', ' ')} UTC` : ''}`),
+    h('p', { class: 'suave' }, `Guardado el ${(q.creado ?? q.inicioUtc).slice(0, 10)}${q.origen === 'importado' ? ' · importado' : ''}${q.lotw?.confirmado ? ` · confirmado en LoTW el ${q.lotw.confirmado}` : q.lotw?.subido ? ' · subido a LoTW' : ''}${q.qrz?.confirmado ? ` · confirmado en QRZ el ${q.qrz.confirmado}` : q.qrz?.subido ? ' · subido a QRZ' : ''}${q.modificado && q.modificado !== q.creado ? ` · último cambio ${q.modificado.slice(0, 16).replace('T', ' ')} UTC` : ''}`),
     campo('Indicativo', ind), pais,
     h('div', { class: 'rejilla-edicion' },
       campo('Fecha UTC', fecha), campo('Hora UTC', hora), campo('Frecuencia (MHz)', frec),

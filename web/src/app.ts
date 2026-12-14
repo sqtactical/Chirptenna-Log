@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Rutas (en el hash, para que funcione en GitHub Pages sin servidor):
-//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>] · #/copias
+//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>] · #/copias · #/confirmaciones
 
 import { leerPerfil, leerLog } from './almacen.ts';
 import { VERSION } from '../../nucleo/src/version.ts';
@@ -16,6 +16,7 @@ import { pantallaExportar } from './exportar.ts';
 import { pantallaResumen } from './resumen.ts';
 import { pantallaLimpio } from './limpio.ts';
 import { pantallaCopias } from './copias.ts';
+import { pantallaConfirmaciones } from './confirmaciones.ts';
 import { iniciarCopiaAutomatica } from './copia-auto.ts';
 import { vigilarPestanas } from './pestanas.ts';
 
@@ -34,6 +35,7 @@ async function mostrar(): Promise<void> {
     if (ruta[0] === 'copias') { poner(raiz, await pantallaCopias()); return; }
     if (!perfil || ruta[0] === 'arranque') { poner(raiz, await pantallaArranque(perfil)); return; }
     if (ruta[0] === 'evento') { poner(raiz, await pantallaEvento(perfil, ruta[1] === 'nuevo' ? undefined : ruta[1])); return; }
+    if (ruta[0] === 'confirmaciones') { poner(raiz, await pantallaConfirmaciones()); return; }
     if (ruta[0] === 'limpio') { poner(raiz, await pantallaLimpio(perfil, ruta[1])); return; }
     if (ruta[0] === 'log' || ruta[0] === 'exportar' || ruta[0] === 'resumen') {
       const log = await leerLog(ruta[1] ?? '');
