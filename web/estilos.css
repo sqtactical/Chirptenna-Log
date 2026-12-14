@@ -579,3 +579,7 @@ table.tabla-trabajado { border-collapse: separate; border-spacing: 1px; font-fam
 
 /* ---------- confirmaciones de LoTW y QRZ ---------- */
 .etiqueta.confirmado { border-color: transparent; background: var(--ok-fondo); color: var(--ok-texto); margin-left: 6px; }
+
+.fila-subida { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.fila-subida > strong { min-width: 90px; padding-bottom: 10px; }
+.separa-panel { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde); }

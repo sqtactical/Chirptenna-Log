@@ -13,6 +13,11 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+### Escritorio (en pruebas)
+
+- Versión de escritorio para Windows con Tauri, compilada en GitHub Actions: instalador `.msi`, instalador `.exe` y portable en `.zip`. La instalada guarda los datos en Documentos › Chirptenna Log; la portable, en la carpeta `datos` de al lado.
+- Exportar abre «Guardar como…» y la copia automática va sola a la carpeta `copias` de los datos (las 30 últimas).
+- Pantalla «LoTW y QRZ» con botones: subir a LoTW con TQSL (una ubicación de estación por indicativo), traer las confirmaciones nuevas de LoTW, subir a QRZ Logbook y traer los confirmados. La contraseña de LoTW y la clave de QRZ se guardan en el Administrador de credenciales de Windows.
 ### Añadido
 
 - **Pasar a limpio un log en papel** (`#/limpio`): hoja con hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas; hora local o UTC; cada línea enseña la hora UTC, el país o el error; se puede pegar desde una hoja de cálculo y guarda el borrador. Se abre desde el inicio y desde el pie de cada log.

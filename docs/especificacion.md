@@ -32,8 +32,8 @@ Una sola base de código web en TypeScript sirve las tres versiones: Tauri la em
 
 | Versión | Empaquetado | Dónde guarda los logs | Tamaño objetivo |
 | --- | --- | --- | --- |
-| Instalada | Tauri, instalador .msi (Windows); .deb y .dmg después | Documentos › Chirptenna Log, en SQLite | < 15 MB |
-| Portable | Tauri, un solo .exe | Carpeta `datos` junto al .exe, en SQLite | < 15 MB |
+| Instalada | Tauri, instalador .msi (Windows); .deb y .dmg después | Documentos › Chirptenna Log (de momento, IndexedDB de WebView2 en `webview`; SQLite más adelante) | < 15 MB |
+| Portable | Tauri, un solo .exe | Carpeta `datos` junto al .exe, que reconoce por un archivo `portable` al lado (igual que la instalada) | < 15 MB |
 | Web (github.io) | PWA instalable y sin conexión | IndexedDB del navegador | < 2 MB de descarga |
 
 El código se divide en tres capas:

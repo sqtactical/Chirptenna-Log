@@ -15,7 +15,7 @@
 
 Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funciona en el navegador, sin cuenta y sin conexión, y exporta ADIF, Cabrillo y CSV para LoTW, QRZ, Club Log o el corrector del concurso.
 
-> **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: activa la copia automática en una carpeta o descarga una copia completa de vez en cuando. Las versiones de escritorio (instalada y `.exe` portable) llegarán después, sobre la misma base. Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
+> **Estado: 0.1-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario y para concursos. Los QSOs se guardan solo en ese navegador: activa la copia automática en una carpeta o descarga una copia completa de vez en cuando. La versión de escritorio para Windows (instalada y portable) está en pruebas: se compila en GitHub Actions y es la que sube a LoTW y QRZ con un botón; ver [`escritorio/`](escritorio/). Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
 
 ## Qué hace
 
@@ -100,15 +100,16 @@ Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servid
 
 Para cerrar la v0.1, según la [especificación](docs/especificacion.md):
 
-- Versiones de escritorio con Tauri: instalada (`.msi`) y `.exe` portable, guardando en SQLite.
+- Probar la versión de escritorio (instalada y portable) en Windows, con TQSL y QRZ de verdad.
 - Probarlo en una activación real.
 
-Después de la v0.1, en la versión de escritorio, llegarán la subida a LoTW (a través de TQSL) y a QRZ Logbook. Fuera de la v0.1 quedan también el multioperador, eQSL, Club Log, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
+Fuera de la v0.1 quedan también el multioperador, eQSL, Club Log, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
 
 ## Contenido del repositorio
 
 | Carpeta | Qué hay |
 | --- | --- |
+| [`escritorio/`](escritorio/) | Versión de escritorio (Tauri): la misma web con guardar como, copias en la carpeta de datos, LoTW con TQSL, QRZ Logbook y claves en el almacén seguro |
 | [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo, fuentes y service worker |
 | [`nucleo/`](nucleo/) | Núcleo en TypeScript sin dependencias: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV, con sus tests |
 | [`docs/`](docs/) | [Especificación de la v0.1](docs/especificacion.md) |
