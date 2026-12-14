@@ -77,4 +77,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $archivos = @(Get-ChildItem escritorio/target/release/bundle/msi/*.msi, escritorio/target/release/bundle/nsis/*.exe, portable/*.zip | ForEach-Object FullName)
-          gh release create $env:GITHUB_REF_NAME @archivos --title "Chirptenna Log $env:GITHUB_REF_NAME" --notes "Lo que cambia está en el CHANGELOG." --prerelease
+          # Las notas son la sección de esta versión en el CHANGELOG (v0.2-beta → «## [0.2-beta]»).
+          $v = $env:GITHUB_REF_NAME.Substring(1)
+          $texto = Get-Content CHANGELOG.md -Raw -Encoding utf8
+          $m = [regex]::Match($texto, "(?ms)^## \[$([regex]::Escape($v))\][^\n]*\n(.*?)(?=^## \[|^\[)")
+          $notas = if ($m.Success) { $m.Groups[1].Value.Trim() } else { 'Lo que cambia está en el CHANGELOG.' }
+          $notas += "`n`nTodos los cambios: [CHANGELOG](https://github.com/sqtactical/Chirptenna-Log/blob/main/CHANGELOG.md) · Web: https://sqtactical.github.io/Chirptenna-Log/"
+          Set-Content notas.md $notas -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME @archivos --title "Chirptenna Log $v" --notes-file notas.md --prerelease

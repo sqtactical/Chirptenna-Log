@@ -3,4 +3,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const PROGRAMA = 'Chirptenna Log';
-export const VERSION = '0.1-beta';
+export const VERSION = '0.2-beta';

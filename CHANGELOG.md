@@ -13,7 +13,11 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
-### English
+## [0.2-beta] — 2026-12-14
+
+La app en inglés, más programas de activación y la primera versión de escritorio para Windows, con los instaladores en [Releases](https://github.com/sqtactical/Chirptenna-Log/releases).
+
+### En inglés
 
 - **La app entera en inglés**: se elige en **tus datos › Idioma** y, la primera vez, se pone sola según el idioma del navegador (español si es es, ca, gl o eu; si no, inglés). Fechas y números siguen el idioma.
 - Los textos se escriben en español en el código y pasan por `t()`; el catálogo inglés está en [`web/src/idiomas/en.ts`](web/src/idiomas/en.ts). `node herramientas/idioma/textos.mjs web/src/idiomas/en.ts` dice si falta alguno, y la compilación de la web falla si falta.
@@ -28,11 +32,13 @@ Para publicar una versión:
 - ADIF: IOTA y MY_IOTA, y los diplomas en SIG/SIG_INFO y MY_SIG/MY_SIG_INFO. Como el ADIF solo admite un diploma por QSO, al exportar se elige cuál y se saca un archivo para cada uno.
 - En la referencia del otro, si un formato vale para dos programas (EA-0289 es POTA o Ermitas), gana el de tu activación; también se puede escribir el programa delante: «DEE EA-0289», «DME 46250».
 - Arreglado: al quitar «Pedir el locator del corresponsal» se perdían las demás opciones del perfil.
-### Escritorio (en pruebas)
 
-- Versión de escritorio para Windows con Tauri, compilada en GitHub Actions: instalador `.msi`, instalador `.exe` y portable en `.zip`. La instalada guarda los datos en Documentos › Chirptenna Log; la portable, en la carpeta `datos` de al lado.
+### Escritorio para Windows
+
+- Versión de escritorio para Windows con Tauri, compilada en GitHub Actions: instalador `.msi`, instalador `.exe` y portable en `.zip`. La instalada guarda los datos en Documentos › Chirptenna Log; la portable, en la carpeta `datos` de al lado. Los instaladores aún no están firmados: Windows puede avisar la primera vez («Más información › Ejecutar de todas formas»).
 - Exportar abre «Guardar como…» y la copia automática va sola a la carpeta `copias` de los datos (las 30 últimas).
 - Pantalla «LoTW y QRZ» con botones: subir a LoTW con TQSL (una ubicación de estación por indicativo), traer las confirmaciones nuevas de LoTW, subir a QRZ Logbook y traer los confirmados. La contraseña de LoTW y la clave de QRZ se guardan en el Administrador de credenciales de Windows.
+
 ### Añadido
 
 - **Pasar a limpio un log en papel** (`#/limpio`): hoja con hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas; hora local o UTC; cada línea enseña la hora UTC, el país o el error; se puede pegar desde una hoja de cálculo y guarda el borrador. Se abre desde el inicio y desde el pie de cada log.
@@ -137,7 +143,8 @@ Punto de partida del proyecto, antes de tener código.
 - Logo e iconos (CC BY-ND 4.0).
 - Licencia AGPL v3 o posterior y avisos de terceros.
 
-[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-beta...main
+[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.2-beta...main
+[0.2-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-beta...v0.2-beta
 [0.1-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-alfa...v0.1-beta
 [0.1-alfa]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.0...v0.1-alfa
 [0.0]: https://github.com/sqtactical/Chirptenna-Log/tree/v0.0
