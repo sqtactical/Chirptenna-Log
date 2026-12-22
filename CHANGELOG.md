@@ -13,6 +13,10 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+## [0.4-beta] — 2026-12-22
+
+Puntos y multiplicadores en los concursos. Las reglas están probadas con casos sacados de las bases, pero aún no con un log real ya corregido: si tu puntuación no cuadra con la oficial, cuéntalo en [Issues](https://github.com/sqtactical/Chirptenna-Log/issues).
+
 ### Añadido
 
 - **Puntos y multiplicadores en los concursos.** Al configurar un concurso se elige uno de la lista y se ponen solos sus bandas, modos, repetidos e intercambio: S.M. El Rey (CW y SSB), CNCW, Municipios Españoles, EA RTTY, EA PSK63, CQ WW (CW, SSB y RTTY), CQ WPX (CW, SSB y RTTY), ARRL DX (CW y SSB) e IARU HF. Las reglas salen de las bases de cada organizador, enlazadas en la pantalla.
@@ -166,7 +170,8 @@ Punto de partida del proyecto, antes de tener código.
 - Logo e iconos (CC BY-ND 4.0).
 - Licencia AGPL v3 o posterior y avisos de terceros.
 
-[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.3-beta...main
+[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.4-beta...main
+[0.4-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.3-beta...v0.4-beta
 [0.3-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.2-beta...v0.3-beta
 [0.2-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-beta...v0.2-beta
 [0.1-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-alfa...v0.1-beta
