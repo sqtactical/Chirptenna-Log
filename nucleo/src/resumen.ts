@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Mientras no haya fórmula de puntos (pregunta abierta de la especificación), la puntuación
-// declarada es el número de QSOs válidos: los que no están marcados como repetidos.
+// Los puntos y multiplicadores están en puntos.ts. Sin fórmula elegida, la puntuación declarada es el
+// número de QSOs válidos: los que no están marcados como repetidos.
 
 import type { Log, Qso } from './tipos.ts';
 import { BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, grupoModo, type ModoElegible } from './bandas.ts';
@@ -85,7 +85,7 @@ export function resumirLog(log: Log, qsos: readonly Qso[], miLocator = log.locat
   for (const q of validos) if (q.pais) cuentaPais.set(q.pais, (cuentaPais.get(q.pais) ?? 0) + 1);
   const paisesMas = [...cuentaPais].map(([pais, n]) => ({ pais, n })).sort((a, b) => b.n - a.n || a.pais.localeCompare(b.pais, 'es')).slice(0, 10);
 
-  const conIntercambio = log.intercambio === 'rst-serie' || log.intercambio === 'rst-provincia';
+  const conIntercambio = !!log.intercambio && log.intercambio !== 'rst';
   const dia = (iso?: string) => iso?.slice(0, 10);
   const revisar = {
     sinIntercambio: conIntercambio ? vivos.filter((q) => !q.intercambioRec?.trim()) : [],

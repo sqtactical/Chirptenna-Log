@@ -5,13 +5,14 @@
 import type { Log, Perfil, Qso, CabeceraCabrillo } from '../../nucleo/src/tipos.ts';
 import { exportarAdi, exportarAdx, leerAdif, analizarImportacion, type AnalisisImportacion } from '../../nucleo/src/adif.ts';
 import { exportarCabrillo } from '../../nucleo/src/cabrillo.ts';
+import { defConcurso, puntuarLog } from '../../nucleo/src/puntos.ts';
 import { exportarCsv } from '../../nucleo/src/csv.ts';
 import { nombreModo, bandaDeFrecuencia } from '../../nucleo/src/bandas.ts';
 import { qsosDeLog, guardarQsos, guardarLog, marcarExportado, leerUltimaExportacion } from './almacen.ts';
 import { cargarDatos } from './datos.ts';
 import { diplomasSig, definicion, type ClavePrograma } from '../../nucleo/src/referencias.ts';
 import { h, poner, descargar, avisar, icono } from './ui.ts';
-import { t, plural } from '../../nucleo/src/idioma.ts';
+import { t, plural, localeNumeros } from '../../nucleo/src/idioma.ts';
 
 /** Nombre de archivo sin caracteres raros: EA5XXX_Feria-de-Albacete_2026-09-12. */
 export function nombreArchivo(log: Log): string {
@@ -55,7 +56,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
 
   // ---------- cabecera Cabrillo ----------
   const cab: CabeceraCabrillo = { ...(log.cabeceraCabrillo ?? {}) };
-  const contest = h('input', { value: cab.contest ?? log.nombre.toUpperCase().replace(/\s+/g, '-'), class: 'mono', style: 'text-transform: uppercase', oninput: () => pintar() });
+  const contest = h('input', { value: cab.contest ?? defConcurso(log.puntuacion?.concurso)?.clave ?? log.nombre.toUpperCase().replace(/\s+/g, '-'), class: 'mono', style: 'text-transform: uppercase', oninput: () => pintar() });
   const potencia = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'QRP' }, t('QRP (hasta 5 W)')), h('option', { value: 'LOW' }, t('Baja (hasta 100 W)')), h('option', { value: 'HIGH' }, t('Alta (más de 100 W)')));
   potencia.value = cab.categoryPower ?? '';
   const tipoEstacion = h('select', { onchange: () => pintar() }, h('option', { value: '' }, '—'), h('option', { value: 'FIXED' }, t('Fija')), h('option', { value: 'PORTABLE' }, t('Portable')), h('option', { value: 'MOBILE' }, t('Móvil')));
@@ -84,7 +85,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     if (estado.formato === 'adi') return exportarAdi(conSig(), perfil, lista);
     if (estado.formato === 'adx') return exportarAdx(conSig(), perfil, lista);
     if (estado.formato === 'csv') return exportarCsv(log, lista, { estilo: estado.csv });
-    return exportarCabrillo(log, perfil, lista, cabecera());
+    return exportarCabrillo(log, perfil, lista, cabecera(), puntuarLog(log, vivos(), datos)?.total);
   };
   const formato = () => FORMATOS.find((f) => f.valor === estado.formato)!;
 
@@ -149,6 +150,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
     const incompletos = lista.filter((q) => !q.indicativo || !q.inicioUtc || !q.banda || !q.modo || !q.rstEnv || !q.rstRec);
     const fueraBanda = lista.filter((q) => q.frecuenciaMhz !== undefined && bandaDeFrecuencia(q.frecuenciaMhz) !== q.banda);
     const repetidos = lista.filter((q) => q.repetido).length;
+    const puntos = estado.formato === 'cabrillo' ? puntuarLog(log, v, datos) : null;
     const linea = (clase: 'bien' | 'aviso' | 'info', texto: string, enlace?: HTMLElement) =>
       h('span', { class: 'comprobacion ' + clase }, icono(clase === 'bien' ? 'ok' : clase === 'aviso' ? 'aviso' : 'info'), h('span', { class: 'crece' }, texto), enlace);
     poner(comprobaciones,
@@ -159,6 +161,7 @@ export async function pantallaExportar(perfil: Perfil, log: Log): Promise<HTMLEl
       fueraBanda.length > 0 && linea('aviso', t('{0} con la frecuencia fuera de su banda: {1}', fueraBanda.length, fueraBanda.slice(0, 3).map((q) => t('{0} en {1} MHz ({2})', q.indicativo, q.frecuenciaMhz, q.banda)).join(', ')),
         h('a', { href: '#/log/' + log.id }, t('Revisar'))),
       linea('info', repetidos === 1 ? t('1 QSO marcado como repetido: sale en el archivo, marcado.') : repetidos ? t('{0} QSOs marcados como repetidos: salen en el archivo, marcados.', repetidos) : t('Ningún QSO marcado como repetido.')),
+      puntos && linea('info', t('Puntuación reclamada (CLAIMED-SCORE): {0}.', puntos.total.toLocaleString(localeNumeros()))),
       estado.formato === 'cabrillo' && !contest.value.trim() && linea('aviso', t('Falta el nombre del concurso (CONTEST).')));
 
     botonExportar.textContent = t('Exportar {0} QSOs', lista.length);

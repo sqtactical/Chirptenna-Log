@@ -17,6 +17,7 @@ import { cargarDatos } from './datos.ts';
 import { logDiario } from './inicio.ts';
 import { recalcularRepetidos } from './editar.ts';
 import { h, poner, avisar, grupoBotones, icono } from './ui.ts';
+import { etiquetaIntercambio } from '../../nucleo/src/puntos.ts';
 import { t } from '../../nucleo/src/idioma.ts';
 
 type Columna = keyof LineaPapel;
@@ -65,7 +66,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
   };
 
   // ---------- columnas según el log ----------
-  const conIntercambio = () => log.tipo === 'concurso' && (log.intercambio === 'rst-serie' || log.intercambio === 'rst-provincia');
+  const conIntercambio = () => log.tipo === 'concurso' && !!log.intercambio && log.intercambio !== 'rst';
   const columnas = (): { clave: Columna; titulo: string; ancho: string; ayuda?: string }[] => [
     { clave: 'hora', titulo: t('Hora'), ancho: '4.4em', ayuda: '1814 o 18:14' },
     { clave: 'indicativo', titulo: t('Indicativo'), ancho: '7.6em' },
@@ -74,8 +75,8 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
     { clave: 'rstEnv', titulo: t('RST env.'), ancho: '3.4em' },
     { clave: 'rstRec', titulo: t('RST rec.'), ancho: '3.4em' },
     ...(conIntercambio() ? [
-      { clave: 'intercambioEnv' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º env.' : t('Prov. env.'), ancho: '3.8em', ayuda: log.intercambio === 'rst-serie' ? t('Vacío: se numera solo') : undefined },
-      { clave: 'intercambioRec' as Columna, titulo: log.intercambio === 'rst-serie' ? 'N.º rec.' : t('Prov. rec.'), ancho: '3.8em' },
+      { clave: 'intercambioEnv' as Columna, titulo: t('{0} env.', etiquetaIntercambio(log.intercambio)), ancho: '3.8em', ayuda: log.intercambio === 'rst-serie' ? t('Vacío: se numera solo') : log.intercambioEnviado ? t('Vacío: {0}', log.intercambioEnviado) : undefined },
+      { clave: 'intercambioRec' as Columna, titulo: t('{0} rec.', etiquetaIntercambio(log.intercambio)), ancho: '3.8em' },
     ] : []),
     { clave: 'notas', titulo: t('Notas'), ancho: '7em' },
   ];
@@ -197,7 +198,7 @@ export async function pantallaLimpio(perfil: Perfil, logIdPedido?: string): Prom
         const env = f.celdas.intercambioEnv;
         if (env) env.placeholder = env.value ? '' : String(serie).padStart(3, '0');
         if (!q.intercambioEnv) q.intercambioEnv = String(serie).padStart(3, '0');
-      }
+      } else if (conIntercambio() && log.intercambioEnviado && !q.intercambioEnv) q.intercambioEnv = log.intercambioEnviado;
       const d = resolverDxcc(datos.cty, q.indicativo, datos.especiales);
       if (d) { if (d.entidad.dxcc) q.dxcc = d.entidad.dxcc; q.pais = d.entidad.nombre; q.zonaCq = d.cq; }
       const notas: string[] = [];

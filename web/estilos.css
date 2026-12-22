@@ -381,7 +381,13 @@ td button.editar-qso:hover, td button.editar-qso:focus-visible { border-bottom-c
 .aviso-version { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: flex; gap: 10px; align-items: center; max-width: min(520px, calc(100vw - 2rem)); padding: 12px 14px; border-radius: 12px; background: var(--superficie); border: 2px solid var(--destacado); box-shadow: 0 8px 24px rgb(0 0 0 / .3); font-size: 14px; }
 .aviso-version span { flex: 1; }
 
-.contadores h2, .ritmo h2 { font-size: 17px; }
+.contadores h2, .ritmo h2, .puntos h2 { font-size: 17px; }
+.puntos .formula { margin: 2px 0 0; font-family: var(--mono); font-size: 14px; color: var(--texto-2); }
+.puntos .desglose { list-style: none; margin: 8px 0 0; padding: 0; }
+.puntos .desglose li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+.puntos .desglose strong { font-family: var(--mono); }
+.puntos .mensaje { margin: 8px 0 0; }
+.etiqueta.mult { border-color: transparent; background: var(--ok-fondo); color: var(--ok-texto); margin-left: 6px; }
 .cabecera-panel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cabecera-panel .total { font-family: var(--titulos); font-size: 26px; font-weight: 700; }
 .rejilla-contadores { display: grid; font-size: 14px; text-align: center; margin-top: 8px; }

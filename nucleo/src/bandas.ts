@@ -134,6 +134,7 @@ export const MODOS_ELEGIBLES: readonly ModoElegible[] = [
   { nombre: 'FT4', tipo: 'Digital', modo: 'MFSK', submodo: 'FT4' },
   { nombre: 'RTTY', tipo: 'Digital', modo: 'RTTY' },
   { nombre: 'PSK31', tipo: 'Digital', modo: 'PSK', submodo: 'PSK31' },
+  { nombre: 'PSK63', tipo: 'Digital', modo: 'PSK', submodo: 'PSK63' },
   { nombre: 'JS8', tipo: 'Digital', modo: 'MFSK', submodo: 'JS8' },
   { nombre: 'SSTV', tipo: 'Digital', modo: 'SSTV' },
   { nombre: 'CW', tipo: 'Telegrafía', modo: 'CW' },

@@ -5,6 +5,7 @@
 import type { CabeceraCabrillo, Log, Perfil, Qso } from './tipos.ts';
 import { datosBanda, grupoModo, modoCabrillo } from './bandas.ts';
 import { aAscii } from './adif.ts';
+import { defConcurso } from './puntos.ts';
 import { PROGRAMA, VERSION } from './version.ts';
 import { t } from './idioma.ts';
 
@@ -49,9 +50,9 @@ function lineaQso(q: Qso, miIndicativo: string, conIntercambio: boolean): string
 
 /**
  * Cabrillo 3.0 de un log de concurso. Exporta el log entero, con los repetidos marcados
- * (los correctores los descuentan sin penalizar). CLAIMED-SCORE = QSOs válidos.
+ * (los correctores los descuentan sin penalizar). CLAIMED-SCORE = `puntos` o, sin fórmula, QSOs válidos.
  */
-export function exportarCabrillo(log: Log, perfil: Perfil, qsos: readonly Qso[], cabecera: CabeceraCabrillo = log.cabeceraCabrillo ?? {}): string {
+export function exportarCabrillo(log: Log, perfil: Perfil, qsos: readonly Qso[], cabecera: CabeceraCabrillo = log.cabeceraCabrillo ?? {}, puntos?: number): string {
   if (log.tipo !== 'concurso') throw new Error(t('Cabrillo solo se exporta para logs de concurso'));
   const lista = qsos.filter((q) => !q.borrado).sort((a, b) => a.inicioUtc.localeCompare(b.inicioUtc));
   const conIntercambio = !!log.intercambio && log.intercambio !== 'rst';
@@ -62,7 +63,7 @@ export function exportarCabrillo(log: Log, perfil: Perfil, qsos: readonly Qso[],
   };
   add('START-OF-LOG', '3.0');
   add('CREATED-BY', `${PROGRAMA} ${VERSION}`);
-  add('CONTEST', (cabecera.contest ?? log.nombre).toUpperCase().replace(/\s+/g, '-'));
+  add('CONTEST', (cabecera.contest ?? defConcurso(log.puntuacion?.concurso)?.clave ?? log.nombre).toUpperCase().replace(/\s+/g, '-'));
   add('CALLSIGN', log.indicativoEstacion.toUpperCase());
   add('CATEGORY-OPERATOR', 'SINGLE-OP');
   add('CATEGORY-ASSISTED', 'NON-ASSISTED');
@@ -73,7 +74,7 @@ export function exportarCabrillo(log: Log, perfil: Perfil, qsos: readonly Qso[],
   if (log.locator) add('GRID-LOCATOR', log.locator);
   add('CLUB', log.club);
   add('OPERATORS', perfil.indicativo.toUpperCase());
-  add('CLAIMED-SCORE', lista.filter((q) => !q.repetido).length);
+  add('CLAIMED-SCORE', puntos ?? lista.filter((q) => !q.repetido).length);
   add('NAME', cabecera.name);
   add('EMAIL', cabecera.email);
   if (cabecera.soapbox) for (const s of cabecera.soapbox.split(/\r?\n/)) add('SOAPBOX', s);

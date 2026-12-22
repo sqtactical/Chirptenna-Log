@@ -105,7 +105,7 @@ test('grupos de bandas y bandas de concurso', () => {
   assert.equal(bandaPermitida('diario', '17m'), true);
   assert.equal(bandaPermitida('concurso', '40M'), true);
   assert.equal(bandaDeFrecuencia(10368.1), '3cm');
-  assert.deepEqual(MODOS_ELEGIBLES.map((m) => m.nombre), ['SSB', 'AM', 'FM', 'DMR', 'C4FM', 'D-STAR', 'FreeDV', 'M17', 'P25', 'NXDN', 'FT8', 'FT4', 'RTTY', 'PSK31', 'JS8', 'SSTV', 'CW']);
+  assert.deepEqual(MODOS_ELEGIBLES.map((m) => m.nombre), ['SSB', 'AM', 'FM', 'DMR', 'C4FM', 'D-STAR', 'FreeDV', 'M17', 'P25', 'NXDN', 'FT8', 'FT4', 'RTTY', 'PSK31', 'PSK63', 'JS8', 'SSTV', 'CW']);
   // Cada modo del selector sale con su nombre corto y cae en una familia conocida.
   for (const m of MODOS_ELEGIBLES) {
     assert.equal(nombreModo(m.modo, m.submodo), m.nombre);

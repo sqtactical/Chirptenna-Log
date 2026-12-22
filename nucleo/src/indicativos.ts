@@ -123,7 +123,9 @@ function partes(indicativo: string): string[] {
 }
 
 function indiceBase(p: string[]): number {
-  const i = p.findIndex((x) => BASE.test(x));
+  // Si dos partes tienen forma de indicativo (VP2E/K1XX), la más larga; si empatan, la última.
+  let i = -1;
+  p.forEach((x, j) => { if (BASE.test(x) && (i < 0 || x.length >= p[i].length)) i = j; });
   if (i >= 0) return i;
   // Sin parte con forma de indicativo: la más larga.
   let mejor = 0;

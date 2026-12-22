@@ -2,11 +2,13 @@
 // Copyright (C) 2026 Chirptenna
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Log, Perfil, Qso, ReglaRepetidos, Intercambio } from '../../nucleo/src/tipos.ts';
+import type { Log, Perfil, PuntosPropios, Qso, ReglaRepetidos, Intercambio } from '../../nucleo/src/tipos.ts';
 import { BANDAS, GRUPOS_BANDA, MODOS_ELEGIBLES, TIPOS_MODO, bandasElegibles, type GrupoBanda } from '../../nucleo/src/bandas.ts';
 import { PLANTILLAS, decidirRepetido } from '../../nucleo/src/repetidos.ts';
 import { exportarAdi } from '../../nucleo/src/adif.ts';
 import { PROGRAMAS, PROGRAMAS_POR_DEFECTO, definicion, nombrePrograma, textoMinimo, type ClavePrograma, type DefPrograma } from '../../nucleo/src/referencias.ts';
+import { CONCURSOS, MULTS_PROPIOS, NOMBRES_MULT, PUNTOS_PROPIOS, defConcurso, intercambioDe, type ClaveConcurso } from '../../nucleo/src/puntos.ts';
+import { cargarDatos } from './datos.ts';
 import { leerLog, guardarLog, guardarUltimoLog } from './almacen.ts';
 import { h, poner, uuid } from './ui.ts';
 import { botonEliminar } from './borrar.ts';
@@ -26,6 +28,7 @@ const etiqueta = (texto: string, control: HTMLElement, ayuda?: string) =>
 
 export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLElement> {
   const existente = id ? await leerLog(id) : undefined;
+  const datos = await cargarDatos();
   const log: Log = existente ?? {
     id: uuid(), tipo: 'concurso', nombre: '', indicativoEstacion: perfil.indicativo, estado: 'abierto',
     bandas: ['80m', '40m', '20m', '15m', '10m'], modos: ['SSB', 'CW'], intercambio: 'rst',
@@ -84,6 +87,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
       act && h('p', { class: 'nota' }, t('Se pueden elegir varios: un parque que es POTA y WWFF a la vez cuenta para los dos. Tu referencia va en el ADIF (MY_POTA_REF, MY_IOTA…; los diplomas, en MY_SIG) y en cada QSO puedes apuntar la del otro si también está activando.')),
       act && sigs.length > 1 && h('p', { class: 'nota' }, t('El ADIF solo admite un diploma en MY_SIG por QSO: al exportar eliges cuál ({0}) y sacas un archivo para cada uno.', sigs.map((p) => nombrePrograma(p.programa, { otroNombre: otroNombre.value })).join(' o '))));
     bloqueIntercambio.hidden = act;
+    bloquePuntos.hidden = act;
   };  const cambiarTipo = (a: 'concurso' | 'activacion') => {
     if (a === estado.actividad) return;
     estado.actividad = a;
@@ -107,8 +111,14 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
   const inicio = h('input', { type: 'datetime-local', value: deIso(log.inicio), class: 'mono' });
   const fin = h('input', { type: 'datetime-local', value: deIso(log.fin), class: 'mono' });
   const intercambio = h('select', {},
-    h('option', { value: 'rst' }, t('Solo RST')), h('option', { value: 'rst-serie' }, t('RST + nº de serie')), h('option', { value: 'rst-provincia' }, t('RST + provincia')));
+    h('option', { value: 'rst' }, t('Solo RST')), h('option', { value: 'rst-serie' }, t('RST + nº de serie')), h('option', { value: 'rst-provincia' }, t('RST + provincia')),
+    h('option', { value: 'rst-zona' }, t('RST + zona')), h('option', { value: 'rst-otro' }, t('RST + otro dato')));
   intercambio.value = log.intercambio ?? 'rst';
+  const envio = h('input', { value: log.intercambioEnviado ?? '', class: 'mono', maxlength: '12', spellcheck: 'false', autocomplete: 'off', placeholder: 'AB' });
+  envio.addEventListener('input', () => { envio.value = envio.value.toUpperCase(); });
+  const campoEnvio = etiqueta(t('Lo que envías'), envio, t('Tu provincia, tu zona o lo que pidan las bases. Sale ya puesto en cada QSO.'));
+  const pintarEnvio = () => { campoEnvio.hidden = intercambio.value === 'rst' || intercambio.value === 'rst-serie'; };
+  intercambio.addEventListener('change', pintarEnvio);
   const accion = h('select', { onchange: () => { estado.regla.accion = accion.value as ReglaRepetidos['accion']; } },
     h('option', { value: 'avisar' }, t('Avisar y dejar guardar marcado (Ctrl+Enter)')), h('option', { value: 'bloquear' }, t('No dejar guardar')), h('option', { value: 'guardar' }, t('Guardar marcado sin avisar')));
   accion.value = estado.regla.accion;
@@ -183,6 +193,48 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
     puntuar();
   };
 
+  // ---------- puntos y multiplicadores ----------
+  const propio: PuntosPropios = { ...PUNTOS_PROPIOS, ...log.puntuacion?.propio };
+  const cajaPuntos = h('div', { class: 'pila-peque' });
+  const bloquePuntos = h('fieldset', { class: 'bloque' }, h('legend', {}, t('Puntuación')), cajaPuntos);
+  const concurso = h('select', {},
+    h('option', { value: '' }, t('Sin fórmula: se cuentan los QSOs')),
+    h('option', { value: 'PROPIO' }, t('Fórmula propia')),
+    h('optgroup', { label: t('Concursos de URE') }, CONCURSOS.filter((c) => c.grupo === 'espana').map((c) => h('option', { value: c.clave }, c.nombre))),
+    h('optgroup', { label: t('Internacionales') }, CONCURSOS.filter((c) => c.grupo === 'mundo').map((c) => h('option', { value: c.clave }, c.nombre))));
+  concurso.value = log.puntuacion?.concurso ?? '';
+  const pintarPuntos = () => {
+    const def = defConcurso(concurso.value);
+    const numero = (k: 'mismoPais' | 'otroPais' | 'otroContinente') => {
+      const i = h('input', { type: 'number', min: '0', max: '999', class: 'mono corto', value: String(propio[k]) });
+      i.addEventListener('input', () => { propio[k] = Math.max(0, Number(i.value) || 0); });
+      return i;
+    };
+    const mult = h('select', { onchange: () => { propio.mult = mult.value as PuntosPropios['mult']; pintarPuntos(); } },
+      MULTS_PROPIOS.map((m) => h('option', { value: m }, m === 'ninguno' ? t('Ninguno: solo puntos') : NOMBRES_MULT[m])));
+    mult.value = propio.mult;
+    poner(cajaPuntos, etiqueta(t('Concurso'), concurso, t('Al elegir uno se ponen sus bandas, modos, repetidos e intercambio.')),
+      def && h('p', { class: 'nota' }, t('Multiplicadores: {0}. Cuentan {1}.', def.tipos.map((x) => NOMBRES_MULT[x]).join(', '), def.porBanda ? t('una vez por banda') : t('una sola vez en todo el concurso')), ' ',
+        h('a', { href: def.bases, target: '_blank', rel: 'noopener noreferrer' }, t('Bases ({0})', def.edicion)), '. ', t('Compruébalas antes de cada edición: pueden cambiar.')),
+      concurso.value === 'PROPIO' && h('div', { class: 'rejilla-evento' },
+        etiqueta(t('Puntos: mismo país'), numero('mismoPais')), etiqueta(t('Puntos: otro país'), numero('otroPais')), etiqueta(t('Puntos: otro continente'), numero('otroContinente')),
+        etiqueta(t('Multiplicadores'), mult)),
+      concurso.value === 'PROPIO' && propio.mult !== 'ninguno' && h('div', { class: 'casillas' },
+        h('label', { class: 'casilla-caja' }, h('input', { type: 'checkbox', checked: propio.porBanda, onchange: (e: Event) => { propio.porBanda = (e.target as HTMLInputElement).checked; } }), t('Los multiplicadores cuentan en cada banda'))));
+  };
+  concurso.addEventListener('change', () => {
+    const def = defConcurso(concurso.value);
+    if (def) {
+      estado.bandas = new Set(def.bandas); estado.modos = new Set(def.modos); estado.grupo = 'HF';
+      Object.assign(estado.regla, def.regla);
+      if (!nombre.value.trim() || CONCURSOS.some((c) => c.nombre === nombre.value)) nombre.value = def.nombre;
+      const i = intercambioDe(def, estacion.value, datos);
+      intercambio.value = i.tipo; envio.value = i.envio ?? '';
+      pintarBandas(); pintarModos(); resumir(); pintarRegla(); pintarEnvio();
+    }
+    pintarPuntos();
+  });
+
   // ---------- panel «Así puntúa» con casos calculados por el núcleo ----------
   const casos = h('div', { class: 'pila-peque' });
   function puntuar(): void {
@@ -222,6 +274,7 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
       etiqueta(t('Nombre del evento'), nombre),
       etiqueta(t('Inicio (UTC, opcional)'), inicio), etiqueta(t('Fin (UTC, opcional)'), fin),
       etiqueta(t('Locator de la estación'), locator), etiqueta(t('Club organizador'), club)),
+    bloquePuntos,
     h('fieldset', { class: 'bloque' }, h('legend', {}, t('Bandas a operar')), cajaBandas),
     h('fieldset', { class: 'bloque' }, h('legend', {}, t('Modos')), cajaModos, resumen),
     h('fieldset', { class: 'bloque' }, h('legend', {}, t('Contactos repetidos')), cajaRegla),
@@ -255,12 +308,16 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
     log.inicio = aIso(inicio.value);
     log.fin = aIso(fin.value);
     log.intercambio = intercambio.value as Intercambio;
+    log.intercambioEnviado = campoEnvio.hidden ? undefined : envio.value.trim() || undefined;
+    // Con otro concurso, el nombre que se guardó para el Cabrillo ya no vale.
+    if (concurso.value !== (log.puntuacion?.concurso ?? '')) delete log.cabeceraCabrillo?.contest;
+    log.puntuacion = concurso.value ? { concurso: concurso.value as ClaveConcurso, propio: concurso.value === 'PROPIO' ? propio : undefined } : undefined;
     log.bandas = BANDAS.filter((b) => estado.bandas.has(b.nombre) && (b.concurso || estado.actividad === 'activacion')).map((b) => b.nombre);
     log.modos = MODOS_ELEGIBLES.filter((m) => estado.modos.has(m.nombre)).map((m) => m.nombre);
     log.reglaRepetidos = estado.regla;
     log.actividad = estado.actividad;
     log.referencias = referencias();
-    if (log.actividad === 'activacion') log.intercambio = 'rst';
+    if (log.actividad === 'activacion') { log.intercambio = 'rst'; delete log.intercambioEnviado; delete log.puntuacion; }
     await guardarLog(JSON.parse(JSON.stringify(log)));
     await guardarUltimoLog(log.id);
     location.hash = '#/log/' + log.id;
@@ -277,8 +334,8 @@ export async function pantallaEvento(perfil: Perfil, id?: string): Promise<HTMLE
       h('span', { class: 'suave' }, t('Borra este evento y todos sus QSOs de este navegador.')),
       botonEliminar(log, perfil, () => { location.hash = '#/'; }, t('Eliminar este log…'))));
 
-  poner(bloqueIntercambio, etiqueta(t('Intercambio'), intercambio));
-  pintarTipo(); pintarBandas(); pintarModos(); resumir(); pintarRegla();
+  poner(bloqueIntercambio, etiqueta(t('Intercambio'), intercambio), campoEnvio);
+  pintarEnvio(); pintarPuntos(); pintarTipo(); pintarBandas(); pintarModos(); resumir(); pintarRegla();
   return h('div', { class: 'pagina' },
     h('div', { class: 'titulo-grande' },
       h('h1', {}, existente ? t('Configurar «{0}»', log.nombre) : t('Nuevo concurso o activación')),

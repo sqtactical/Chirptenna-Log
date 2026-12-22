@@ -9,6 +9,8 @@ import type { Log, Perfil, Qso } from '../../nucleo/src/tipos.ts';
 import { TIPOS_MODO, nombreModo } from '../../nucleo/src/bandas.ts';
 import { resumirLog } from '../../nucleo/src/resumen.ts';
 import { esActivacion, programasDe, definicion, textoMinimo } from '../../nucleo/src/referencias.ts';
+import { NOMBRES_MULT, defConcurso, puntuarLog } from '../../nucleo/src/puntos.ts';
+import { cargarDatos } from './datos.ts';
 import { qsosDeLog, guardarLog } from './almacen.ts';
 import { h, avisar, icono } from './ui.ts';
 import { t, plural, localeNumeros } from '../../nucleo/src/idioma.ts';
@@ -20,6 +22,8 @@ const duracion = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min /
 export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLElement> {
   const qsos = await qsosDeLog(log.id);
   const r = resumirLog(log, qsos, log.locator || perfil.locator);
+  const p = puntuarLog(log, qsos, await cargarDatos());
+  const num = (n: number) => n.toLocaleString(localeNumeros());
   const activacion = esActivacion(log);
   const nombreTipo = (t: string) => TIPOS_MODO.find((x) => x.tipo === t)?.nombre ?? t;
 
@@ -27,7 +31,8 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
   const cifra = (texto: string, valor: string | number, titulo?: string, debajo?: string) =>
     h('div', { class: 'cifra', title: titulo }, h('span', {}, texto), h('strong', {}, valor), debajo && h('small', {}, debajo));
   const cifras = h('div', { class: 'cifras' },
-    cifra(t('QSOs válidos'), r.validos, t('Puntuación declarada en el Cabrillo (CLAIMED-SCORE) mientras no haya fórmula de puntos')),
+    p && cifra(t('Puntuación'), num(p.total), t('La puntuación reclamada: va en el Cabrillo (CLAIMED-SCORE)'), p.conMults ? `${num(p.puntos)} × ${num(p.mults)}` : undefined),
+    cifra(t('QSOs válidos'), r.validos, p || activacion ? undefined : t('Es lo que va en el Cabrillo como puntuación (CLAIMED-SCORE), porque este log no tiene fórmula de puntos')),
     cifra(t('Repetidos'), r.repetidos, t('Salen en el Cabrillo marcados; los correctores los descuentan sin penalizar')),
     cifra(t('Estaciones'), r.estaciones, t('Indicativos distintos; EA5XXX y EA5XXX/P cuentan como uno')),
     cifra(t('Países (DXCC)'), r.paises),
@@ -47,6 +52,16 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
         r.tipos.map((t) => h('td', { class: 'num' }, r.porBanda.reduce((s, b) => s + (b.porTipo[t] ?? 0), 0))),
         h('td', { class: 'num tot' }, r.validos)))))
     : h('p', { class: 'suave' }, t('Aún no hay QSOs válidos.'));
+
+  // ---------- puntos y multiplicadores ----------
+  const tablaPuntos = p && p.porBanda.length > 0 && h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-puntos' },
+    h('h2', { id: 'h-puntos', class: 'titulo-seccion' }, t('Puntos por banda')),
+    h('div', { class: 'desplaza' }, h('table', { class: 'tabla-resumen' },
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('Banda')), h('th', { scope: 'col', class: 'num' }, 'QSOs'), h('th', { scope: 'col', class: 'num' }, t('Puntos')), p.conMults && h('th', { scope: 'col', class: 'num' }, t('Mult. nuevos')))),
+      h('tbody', {}, p.porBanda.map((b) => h('tr', {}, h('th', { scope: 'row' }, b.banda), h('td', { class: 'num' }, num(b.qsos)), h('td', { class: 'num' }, num(b.puntos)), p.conMults && h('td', { class: 'num' }, num(b.mults))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, t('Total')), h('td', { class: 'num' }, num(r.validos)), h('td', { class: 'num' }, num(p.puntos)), p.conMults && h('td', { class: 'num' }, num(p.mults)))))),
+    p.conMults && h('p', { class: 'nota-panel' }, p.porTipo.map((x) => `${NOMBRES_MULT[x.tipo]}: ${num(x.n)}`).join(' · ')),
+    h('p', { class: 'nota-panel' }, defConcurso(log.puntuacion?.concurso)?.nombre ?? t('Fórmula propia'), ' · ', t('puntuación reclamada, antes de que el corrector revise los logs.')));
 
   // ---------- ritmo por hora ----------
   const max = Math.max(1, ...r.porHora.map((x) => x.n));
@@ -83,6 +98,9 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
       return linea('aviso', t('{0}. Pide {1}: {2}.', hecho, textoMinimo(a.minimo), [faltan, faltaTiempo].filter(Boolean).join(a.minimo!.cualquiera ? t(' o ') : t(' y '))));
     }),
     r.activacion.map((a) => definicion(a.programa).nota && h('span', { class: 'suave nota' }, `${a.nombre}: ${definicion(a.programa).nota}`)),
+    p?.faltaPropio && linea('aviso', p.faltaPropio),
+    p?.avisos.slice(0, 5).map((a) => linea('aviso', `${a.qso.indicativo} (${fechaHora(a.qso.inicioUtc)} ${a.qso.banda}): ${a.motivo}`)),
+    !!p && p.avisos.length > 5 && linea('aviso', t('Y {0} más con algo que revisar en la puntuación.', plural(p.avisos.length - 5, 'QSO', 'QSOs'))),
     sinIntercambio.length > 0 && linea('aviso', t('{0} sin intercambio recibido: {1}', plural(sinIntercambio.length, 'QSO', 'QSOs'), lista(sinIntercambio))),
     fueraDeBandas.length > 0 && linea('aviso', t('{0} fuera de las bandas {1}: {2}', plural(fueraDeBandas.length, 'QSO', 'QSOs'), evento, lista(fueraDeBandas))),
     fueraDeFechas.length > 0 && linea('aviso', t('{0} fuera de las fechas {1}: {2}', plural(fueraDeFechas.length, 'QSO', 'QSOs'), evento, lista(fueraDeFechas))),
@@ -117,7 +135,7 @@ export async function pantallaResumen(perfil: Perfil, log: Log): Promise<HTMLEle
       h('a', { href: '#/log/' + log.id }, t('← Volver al log'))),
     cifras,
     h('div', { class: 'columnas' },
-      h('div', { class: 'col-ancha' },
+      h('div', { class: 'col-ancha' }, tablaPuntos,
         h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-bandas' }, h('h2', { id: 'h-bandas', class: 'titulo-seccion' }, t('QSOs válidos por banda y modo')), tablaBandas),
         h('section', { class: 'tarjeta panel-lateral', 'aria-labelledby': 'h-ritmo' }, h('h2', { id: 'h-ritmo', class: 'titulo-seccion' }, t('Ritmo por hora')), ritmo)),
       h('div', { class: 'col-estrecha' },

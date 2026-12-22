@@ -13,6 +13,20 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Puntos y multiplicadores en los concursos.** Al configurar un concurso se elige uno de la lista y se ponen solos sus bandas, modos, repetidos e intercambio: S.M. El Rey (CW y SSB), CNCW, Municipios Españoles, EA RTTY, EA PSK63, CQ WW (CW, SSB y RTTY), CQ WPX (CW, SSB y RTTY), ARRL DX (CW y SSB) e IARU HF. Las reglas salen de las bases de cada organizador, enlazadas en la pantalla.
+- **Fórmula propia** para los demás: puntos por mismo país, otro país y otro continente, y multiplicador por país, provincia, prefijo, zona o intercambio, por banda o una sola vez.
+- Al escribir un indicativo se ven los puntos que da y si es multiplicador nuevo. La pantalla del concurso lleva el marcador al día, y el resumen, los puntos por banda y los QSOs con algo que revisar.
+- El Cabrillo sale con el nombre oficial del concurso y la puntuación reclamada (CLAIMED-SCORE).
+- Intercambio «RST + zona» y «RST + otro dato», y «Lo que envías»: tu provincia o tu zona salen ya puestas en cada QSO.
+- Modo PSK63 en el selector.
+- Núcleo: `puntos.ts` (`puntuarLog`, `crearPuntuador`, `CONCURSOS`, `prefijoWpx`).
+
+### Corregido
+
+- En un indicativo con un prefijo portable acabado en letra (VP2E/K1XX) se tomaba el prefijo por la estación, y el país salía mal.
+
 ## [0.3-beta] — 2026-12-22
 
 Los QSOs de WSJT-X y JTDX entran solos en la versión de escritorio. Probado con mensajes simulados; si algo no va con tu WSJT-X, cuéntalo en [Issues](https://github.com/sqtactical/Chirptenna-Log/issues).

@@ -13,6 +13,7 @@ import { decidirRepetido } from '../../nucleo/src/repetidos.ts';
 import type { Datos } from './datos.ts';
 import { h } from './ui.ts';
 import { gruposBanda, gruposModo, opcionesAgrupadas, opcionesBanda, opcionesModo } from './selector.ts';
+import { etiquetaIntercambio } from '../../nucleo/src/puntos.ts';
 import { t, localeNumeros } from '../../nucleo/src/idioma.ts';
 
 const HORA = /^([01]\d|2[0-3]):?([0-5]\d)$/;
@@ -24,7 +25,7 @@ export type Resultado = { accion: 'guardar'; qso: Qso } | { accion: 'borrar' } |
 export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Promise<Resultado> {
   const concurso = log.tipo === 'concurso';
   const conIntercambio = concurso && log.intercambio && log.intercambio !== 'rst';
-  const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : t('Prov.');
+  const etiquetaInt = etiquetaIntercambio(log.intercambio);
 
   const ind = h('input', { class: 'indicativo', value: q.indicativo, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
   const fecha = h('input', { type: 'date', value: q.inicioUtc.slice(0, 10), required: true });
@@ -81,7 +82,7 @@ export function editarQso(q: Qso, log: Log, datos: Datos, perfil?: Perfil): Prom
       campo(t('Fecha UTC'), fecha), campo(t('Hora UTC'), hora), campo(t('Frecuencia (MHz)'), frec),
       campo(t('Banda'), selBanda), campo(t('Modo'), selModo),
       campo(t('RST env.'), rstEnv), campo(t('RST rec.'), rstRec),
-      conIntercambio && campo(etiquetaInt + ' env.', intEnv), conIntercambio && campo(etiquetaInt + ' rec.', intRec)),
+      conIntercambio && campo(t('{0} env.', etiquetaInt), intEnv), conIntercambio && campo(t('{0} rec.', etiquetaInt), intRec)),
     (verRef || verLoc) && h('div', { class: 'rejilla-edicion' },
       verRef && campo(t('Ref. del otro'), refOtro),
       verLoc && h('label', { class: 'etiqueta-campo' }, t('Locator'), locOtro, ayudaLoc)),

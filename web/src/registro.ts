@@ -10,6 +10,7 @@ import type { Log, Perfil, Qso, ReglaRepetidos } from '../../nucleo/src/tipos.ts
 import { BANDAS, MODOS_ELEGIBLES, TIPOS_MODO, bandasElegibles, bandaDeFrecuencia, bandaPermitida, nombreModo, rstPorDefecto, type ModoElegible } from '../../nucleo/src/bandas.ts';
 import { resolverDxcc, comprobarEspecial, nivelRareza, urlQrz, normalizar } from '../../nucleo/src/indicativos.ts';
 import { decidirRepetido, vecesTrabajado } from '../../nucleo/src/repetidos.ts';
+import { NOMBRES_MULT, crearPuntuador, defConcurso, etiquetaIntercambio, type Puntos } from '../../nucleo/src/puntos.ts';
 import { trabajadoAntes, type Trabajado } from '../../nucleo/src/trabajado.ts';
 import { qsosDeLog, guardarQso, guardarQsos, guardarLog, guardarUltimoLog, leerUltimaExportacion } from './almacen.ts';
 import { cargarDatos } from './datos.ts';
@@ -99,6 +100,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   const lista = h('tbody');
   const buscar = h('input', { type: 'search', class: 'buscar-log', placeholder: t('Buscar en todo el log…'), title: t('Indicativo, país, banda, modo, intercambio o nota'), 'aria-label': t('Buscar en todo el log'), oninput: () => pintarLista() });
   const panelContadores = h('section', { class: 'tarjeta contadores', 'aria-label': t('QSOs por banda y modo') });
+  const panelPuntos = h('section', { class: 'tarjeta puntos', 'aria-label': t('Puntuación') });
   const panelRitmo = h('section', { class: 'tarjeta ritmo', 'aria-label': t('Ritmo') });
   const cifras = h('div', { class: 'cifras' });
   const resultadoBusqueda = h('p', { class: 'resultado-busqueda', 'aria-live': 'polite' });
@@ -113,7 +115,9 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   refOtro.placeholder = programas.filter((p) => p.programa !== 'OTRO').map((p) => definicion(p.programa).ejemplo).join(', ') || 'EA-0123';
   // Si un formato vale para dos programas (EA-0289: POTA o Ermitas), gana el de esta activación.
   const preferidos = programas.map((p) => p.programa);
-  const etiquetaInt = log.intercambio === 'rst-serie' ? 'N.º' : t('Prov.');
+  const etiquetaInt = etiquetaIntercambio(log.intercambio);
+  const puntuador = crearPuntuador(log, datos);
+  let puntos: Puntos | null = null;
 
   const pintarBanda = () => {
     if (concurso) { pasosBanda.poner(sel.banda); return; }
@@ -238,8 +242,13 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
 
     if (concurso) {
       poner(info, h('span', { class: 'pais' }, h('strong', {}, nombrePais), detalle && ` · ${detalle}`), etiquetas);
-      if (log.reglaRepetidos && !p.error) {
-        const d = decidirRepetido(qsos, q, log.reglaRepetidos);
+      const d = log.reglaRepetidos && !p.error ? decidirRepetido(qsos, q, log.reglaRepetidos) : null;
+      if (puntuador && !p.error && !d?.repetido) {
+        const s = puntuador.siguiente(q);
+        info.append(h('span', { class: 'etiqueta' }, plural(s.puntos, 'punto', 'puntos')));
+        if (s.nuevos.length) info.append(h('span', { class: 'etiqueta nuevo', title: s.nuevos.map((m) => NOMBRES_MULT[m.tipo]).join(' · ') }, t('Multiplicador nuevo: {0}', s.nuevos.map((m) => m.valor).join(' · '))));
+      }
+      if (log.reglaRepetidos && d) {
         if (d.repetido) {
           const regla = log.reglaRepetidos;
           const otra = [regla.banda && t('en otra banda'), regla.modo !== 'no' && t('en otro modo'), regla.dia !== 'no' && t('mañana')].filter(Boolean) as string[];
@@ -288,7 +297,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
     const p = problemas(q);
     if (p.error) { comprobar(); return; }
     if (!q.rstEnv || !q.rstRec) { fallo(t('Falta el RST.'), q.rstEnv ? rstRec : rstEnv); return; }
-    if (conIntercambio && !q.intercambioRec) { fallo(t('Falta {0} que te han pasado.', log.intercambio === 'rst-serie' ? t('el número') : t('la provincia')), intRec); return; }
+    if (conIntercambio && !q.intercambioRec) { fallo(t('Falta {0} que te han pasado.', log.intercambio === 'rst-serie' ? t('el número') : log.intercambio === 'rst-provincia' ? t('la provincia') : t('el intercambio')), intRec); return; }
     if (concurso && log.reglaRepetidos) {
       const d = decidirRepetido(qsos, q, log.reglaRepetidos);
       if (d.repetido) {
@@ -321,8 +330,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('div', { class: 'fila-entrada' },
         etiqueta(t('Indicativo'), ind, 'crece'), qrz,
         etiqueta(t('RST env.'), rstEnv, 'medio'), etiqueta(t('RST rec.'), rstRec, 'medio'),
-        conIntercambio && etiqueta(etiquetaInt + ' env.', intEnv, 'medio'),
-        conIntercambio && etiqueta(etiquetaInt + ' rec.', intRec, 'medio'),
+        conIntercambio && etiqueta(t('{0} env.', etiquetaInt), intEnv, 'medio'),
+        conIntercambio && etiqueta(t('{0} rec.', etiquetaInt), intRec, 'medio'),
         h('button', { type: 'submit', class: 'principal guardar' }, t('Guardar · Enter'))),
       h('div', { class: 'fila-secundaria' },
         etiqueta(t('Frecuencia (MHz) · Alt+F'), frec), etiqueta(t('Hora UTC'), hora), etiqueta(t('Fecha UTC'), fecha),
@@ -352,6 +361,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   // ---------- lista de QSOs ----------
   function pintarLista(): void {
     const todos = vivos();
+    puntos = puntuador?.calcular(todos) ?? null;
     cuentaPie.textContent = `${log.nombre} · ${plural(todos.length, 'QSO', 'QSOs')}`;
     // La búsqueda mira todo el log, no solo las filas que se ven.
     const filtro = buscar.value.trim().toUpperCase();
@@ -372,6 +382,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       conIntercambio ? h('td', { class: 'mono' }, (q.intercambioEnv ?? '') + '/' + (q.intercambioRec ?? '')) : null,
       activacion ? h('td', { class: 'mono' }, textoReferencias(refsDeQso(q))) : null,
       h('td', { class: 'pais' }, q.pais ?? '', q.repetido && h('span', { class: 'etiqueta repetido' }, 'repetido'),
+        !!puntos?.porQso.get(q.id)?.nuevos.length && h('span', { class: 'etiqueta mult', title: t('Multiplicador nuevo: {0}', puntos.porQso.get(q.id)!.nuevos.map((m) => m.valor).join(' · ')) }, 'mult'),
         (q.lotw?.confirmado || q.qrz?.confirmado) && h('span', { class: 'etiqueta confirmado', title: [q.lotw?.confirmado && t('Confirmado en LoTW el {0}', q.lotw.confirmado), q.qrz?.confirmado && t('Confirmado en QRZ el {0}', q.qrz.confirmado)].filter(Boolean).join(' · ') }, '✓ ' + [q.lotw?.confirmado && 'LoTW', q.qrz?.confirmado && 'QRZ'].filter(Boolean).join(' '))),
       !concurso && h('td', { class: 'suave' }, q.notas ?? ''),
       h('td', {}, h('button', { type: 'button', class: 'enlace', title: t('Borrar este QSO'), 'aria-label': t('Borrar {0}', q.indicativo), onclick: () => borrar(q) }, '✕')))));
@@ -434,6 +445,8 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
       h('div', { class: 'cabecera-panel' }, h('h2', {}, t('QSOs por banda y modo')), h('span', { class: 'total' }, todos.length)),
       rejilla, h('p', { class: 'nota-panel' }, t('Resaltado: la banda y el modo en los que estás ahora.')));
 
+    pintarPuntos();
+
     // Ritmo: QSOs por hora en las 6 últimas horas UTC.
     const ahora = Date.now();
     const horaActual = Math.floor(ahora / HORA_MS) * HORA_MS;
@@ -450,6 +463,18 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
         tramos.map((t) => h('span', { class: t.ahora ? 'ahora' : undefined, style: `height: ${Math.max(3, (t.n / max) * 100)}%`, title: `${t.hora}:00 UTC · ${t.n} QSOs` }))),
       h('div', { class: 'ejes-barras', 'aria-hidden': 'true' }, tramos.map((t) => h('span', {}, t.hora + 'h'))),
       h('p', { class: 'nota-panel' }, t('Últimas 6 horas UTC; la barra resaltada es la hora en curso.')));
+  }
+
+  function pintarPuntos(): void {
+    if (!puntos) return;
+    const n = (x: number) => x.toLocaleString(localeNumeros());
+    poner(panelPuntos,
+      h('div', { class: 'cabecera-panel' }, h('h2', {}, t('Puntuación')), h('span', { class: 'total' }, n(puntos.total))),
+      puntos.conMults && h('p', { class: 'formula' }, `${plural(puntos.puntos, 'punto', 'puntos')} × ${plural(puntos.mults, 'multiplicador', 'multiplicadores')}`),
+      puntos.porTipo.length > 1 && h('ul', { class: 'desglose' }, puntos.porTipo.map((x) => h('li', {}, h('span', {}, NOMBRES_MULT[x.tipo]), h('strong', {}, n(x.n))))),
+      puntos.faltaPropio && h('p', { class: 'mensaje aviso' }, '⚠ ' + puntos.faltaPropio),
+      puntos.avisos.length > 0 && h('p', { class: 'nota-panel' }, h('a', { href: '#/resumen/' + log.id }, t('{0} por revisar', plural(puntos.avisos.length, 'QSO', 'QSOs')))),
+      h('p', { class: 'nota-panel' }, defConcurso(log.puntuacion?.concurso)?.nombre ?? t('Fórmula propia'), ' · ', t('puntuación reclamada, antes de que el corrector revise los logs.')));
   }
 
   // ---------- estructura ----------
@@ -481,7 +506,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
         h('div', { class: 'etiqueta-campo' }, h('span', {}, t('Banda · Alt+B')), pasosBanda.el),
         h('div', { class: 'etiqueta-campo' }, h('span', {}, t('Modo · Alt+M')), pasosModo.el)));
     el = h('div', { class: 'pila' }, barra, cerrado ? avisoCerrado : formulario,
-      h('div', { class: 'columnas' }, h('div', { class: 'col-ancha' }, tabla), h('div', { class: 'col-estrecha' }, panelContadores, panelRitmo)),
+      h('div', { class: 'columnas' }, h('div', { class: 'col-ancha' }, tabla), h('div', { class: 'col-estrecha' }, puntuador && panelPuntos, panelContadores, panelRitmo)),
       paises.el, pie);
   } else {
     el = h('div', { class: 'pila' },
@@ -507,6 +532,7 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
 
   rstEnv.value = RST_POR_DEFECTO(sel.modo); rstRec.value = RST_POR_DEFECTO(sel.modo);
   if (log.intercambio === 'rst-serie') intEnv.value = siguienteSerie();
+  else if (conIntercambio) intEnv.value = log.intercambioEnviado ?? vivos().findLast((q) => q.intercambioEnv)?.intercambioEnv ?? '';
   pintarBanda(); pintarModo(); sugerir(); pintarLista(); pintarPaneles(); comprobar();
   ponerFechaAuto();
   const relojFecha = setInterval(ponerFechaAuto, 15000);

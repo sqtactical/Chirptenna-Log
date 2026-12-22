@@ -5,6 +5,7 @@
 // Todas las fechas y horas son cadenas ISO 8601 en UTC ("2026-09-12T17:14:00Z").
 
 import type { ClavePrograma, Referencias } from './referencias.ts';
+import type { ClaveConcurso } from './puntos.ts';
 
 export type Idioma = 'es' | 'en' | 'ca';
 
@@ -17,7 +18,17 @@ export interface Perfil {
   opciones?: { locatorCorresponsal?: boolean; /** Programas que se ofrecen al crear una activación (si no, POTA, SOTA y WWFF). */ programas?: ClavePrograma[] };
 }
 
-export type Intercambio = 'rst' | 'rst-serie' | 'rst-provincia';
+export type Intercambio = 'rst' | 'rst-serie' | 'rst-provincia' | 'rst-zona' | 'rst-otro';
+
+/** Fórmula propia, para concursos que no están en la lista. */
+export interface PuntosPropios {
+  mismoPais: number;
+  otroPais: number;
+  otroContinente: number;
+  mult: 'ninguno' | 'pais' | 'provincia' | 'prefijo' | 'zona' | 'intercambio';
+  /** Los multiplicadores cuentan otra vez en cada banda. */
+  porBanda: boolean;
+}
 
 /** Cómo se comparan banda, modo y día para decidir si un QSO es repetido. */
 export interface ReglaRepetidos {
@@ -56,6 +67,10 @@ export interface Log {
   modos?: string[];
   reglaRepetidos?: ReglaRepetidos;
   intercambio?: Intercambio;
+  /** Lo que se envía siempre igual: la provincia, la zona, la potencia. Con número de serie no se usa. */
+  intercambioEnviado?: string;
+  /** Cómo se puntúa: un concurso de la lista o una fórmula propia. Sin esto se cuentan QSOs. */
+  puntuacion?: { concurso: ClaveConcurso; propio?: PuntosPropios };
   cabeceraCabrillo?: CabeceraCabrillo;
   /** Referencias propias de una activación (los programas elegidos): MY_POTA_REF, MY_SOTA_REF, MY_WWFF_REF, MY_IOTA y, para los diplomas, MY_SIG/MY_SIG_INFO. */
   referencias?: Referencias;

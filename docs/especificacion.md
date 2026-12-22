@@ -81,7 +81,9 @@ Hay cuatro entidades: el perfil del operador, el log (diario o concurso), el QSO
 | locator, club | texto, opcional |  |
 | bandas, modos | listas | Lo que permite el evento |
 | regla\_repetidos | Regla | Ver «Reglas de repetidos» |
-| intercambio | solo RST, RST + serie, RST + provincia |  |
+| intercambio | solo RST, RST + serie, RST + provincia, RST + zona, RST + otro dato |  |
+| intercambio\_enviado | texto, opcional | Lo que se envía siempre igual (provincia, zona, potencia) |
+| puntuacion | concurso de la lista o fórmula propia | Ver «Puntos y multiplicadores». Sin ella se cuentan QSOs |
 | cabecera\_cabrillo | objeto | Se recuerda para el siguiente envío |
 | estado | abierto o cerrado | Cerrado = solo lectura, se puede reabrir |
 
@@ -206,6 +208,31 @@ Qué hace el programa con un repetido, a elegir en el concurso:
 
 Los repetidos marcados salen en Cabrillo, porque los correctores los descuentan sin penalizar, y no puntúan en el resumen. El logbook diario no aplica ninguna regla: solo muestra cuántas veces has trabajado ese indicativo.
 
+## Puntos y multiplicadores
+
+La puntuación es la suma de puntos por la suma de multiplicadores. Los repetidos y los borrados no cuentan; un QSO en una banda o modo que no es del concurso vale 0 y sale en «Antes de enviarlo». Se calcula en orden de hora, así que el multiplicador es del primer QSO que lo consigue. Las reglas están en `nucleo/src/puntos.ts` y salen de las bases enlazadas ahí, leídas en diciembre de 2026.
+
+| Concurso | Puntos (desde España) | Multiplicadores |
+| --- | --- | --- |
+| S.M. El Rey CW y SSB | 2 con EA, 1 con el resto | Provincia, país salvo los españoles y SMR, por banda |
+| CNCW | 1 | Provincia y distrito salvo los propios, HQ y SU, por banda |
+| Municipios Españoles | 1 | Municipio (DME) y HQ, por banda |
+| EA RTTY y EA PSK63 | 2 con EA, 1 con el resto | País, provincia, área de W, VE, JA y VK, y HQ, por banda |
+| CQ WW CW y SSB | 3 otro continente, 1 otro país, 0 el mismo | Zona CQ y país (DXCC y WAE), por banda |
+| CQ WW RTTY | 3, 2 y 1 | Zona CQ, país y estado o provincia de W/VE, por banda |
+| CQ WPX CW y SSB | 3, 1 y 1; 6, 2 y 1 en 40, 80 y 160 m | Prefijo, una vez en todo el concurso |
+| CQ WPX RTTY | 3, 2 y 1; el doble en 40 y 80 m | Prefijo, una vez en todo el concurso |
+| ARRL DX CW y SSB | 3 con W/VE, 0 con el resto | Estado o provincia de W/VE, por banda |
+| IARU HF | 1 misma zona ITU o HQ, 3 mismo continente, 5 otro | Zona ITU y HQ, por banda |
+| Fórmula propia | A elegir: mismo país, otro país, otro continente | Ninguno, país, provincia, prefijo, zona o intercambio |
+
+Decisiones:
+
+- La zona recibida manda sobre la de cty.csv; si falta o no es válida, se usa la de cty.csv.
+- Las estaciones sin país (/MM o prefijo desconocido) valen 0 puntos y se avisan. En el CQ WW cuentan por la zona, como dicen las bases.
+- «EADX-100», la lista de países de URE, se toma igual que la del DXCC.
+- Las bases de URE piden que cada QSO esté en dos logs para que valga. Eso solo lo puede ver el corrector.
+
 ## Hora y fechas
 
 Los QSOs se guardan siempre en UTC; la hora local solo se muestra si el usuario la activa en Preferencias. Al registrar en directo, la hora la pone el reloj del equipo, sin que se pueda editar en el momento; se corrige después en Buscar y editar.
@@ -276,7 +303,7 @@ Cabrillo 3.0 es el formato para enviar un concurso: solo se ofrece para logs de 
 | --- | --- | --- |
 | START-OF-LOG | 3.0 | Fijo |
 | CREATED-BY | Chirptenna Log 0.1 | Fijo |
-| CONTEST | FERIA-ALBACETE | Lo escribe el usuario, en mayúsculas |
+| CONTEST | FERIA-ALBACETE | El nombre oficial si el concurso es de la lista; si no, lo escribe el usuario, en mayúsculas |
 | CALLSIGN | AM5FAB | Indicativo del log |
 | CATEGORY-OPERATOR | SINGLE-OP | Fijo: programa de un solo operador |
 | CATEGORY-ASSISTED | NON-ASSISTED | Fijo en la v0.1 |
@@ -286,7 +313,7 @@ Cabrillo 3.0 es el formato para enviar un concurso: solo se ofrece para logs de 
 | CATEGORY-STATION | FIXED, PORTABLE o MOBILE | Lo elige el usuario |
 | CLUB | EB5RCA | Del log |
 | OPERATORS | EA5XXX | Del perfil |
-| CLAIMED-SCORE | 138 | QSOs válidos, mientras no haya fórmula de puntos |
+| CLAIMED-SCORE | 138 | La puntuación calculada; sin fórmula de puntos, los QSOs válidos |
 | NAME, EMAIL, SOAPBOX | texto | Opcionales; solo salen si se rellenan |
 | QSO | una línea por QSO | Ver abajo |
 | END-OF-LOG |  | Fijo |

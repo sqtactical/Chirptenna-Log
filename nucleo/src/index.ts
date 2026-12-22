@@ -8,6 +8,7 @@ export * from './bandas.ts';
 export * from './indicativos.ts';
 export * from './horas.ts';
 export * from './repetidos.ts';
+export * from './puntos.ts';
 export * from './adif.ts';
 export * from './cabrillo.ts';
 export * from './csv.ts';

@@ -56,3 +56,7 @@ test('cty.csv real: las entidades WAE pasan a su entidad DXCC', () => {
   assert.equal(r('GM3ABC')?.entidad.nombre, 'Scotland', 'Escocia sí es entidad DXCC');
   assert.equal(r('GM3ABC')?.wae, undefined);
 });
+
+test('cty real: un prefijo portable que acaba en letra no se toma por el indicativo', () => {
+  assert.equal(resolverDxcc(tabla, 'VP2E/K1XX', especiales())?.entidad.nombre, 'Anguilla');
+});
