@@ -13,6 +13,10 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+## [0.3-beta] — 2026-12-22
+
+Los QSOs de WSJT-X y JTDX entran solos en la versión de escritorio. Probado con mensajes simulados; si algo no va con tu WSJT-X, cuéntalo en [Issues](https://github.com/sqtactical/Chirptenna-Log/issues).
+
 ### Añadido
 
 - **WSJT-X y JTDX en directo** (versión de escritorio): cada QSO que se registra en WSJT-X entra solo en Chirptenna Log por UDP, con país y marca de repetido. Va al log abierto en pantalla (si no hay, al diario) o al que se elija. La cabecera enseña si WSJT-X está conectado. Viene apagado: se activa en el inicio, «WSJT-X en directo». Con una dirección multicast se comparte con JTAlert o GridTracker, y también vale el «Secondary UDP Server» de WSJT-X.
@@ -148,7 +152,8 @@ Punto de partida del proyecto, antes de tener código.
 - Logo e iconos (CC BY-ND 4.0).
 - Licencia AGPL v3 o posterior y avisos de terceros.
 
-[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.2-beta...main
+[Sin publicar]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.3-beta...main
+[0.3-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.2-beta...v0.3-beta
 [0.2-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-beta...v0.2-beta
 [0.1-beta]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.1-alfa...v0.1-beta
 [0.1-alfa]: https://github.com/sqtactical/Chirptenna-Log/compare/v0.0...v0.1-alfa

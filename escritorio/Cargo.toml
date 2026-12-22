@@ -1,6 +1,6 @@
 [package]
 name = "chirptenna-log"
-version = "0.2.0"
+version = "0.3.0"
 description = "Chirptenna Log, logbook para radioaficionados (versión de escritorio)"
 authors = ["Chirptenna"]
 license = "AGPL-3.0-or-later"
