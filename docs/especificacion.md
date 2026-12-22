@@ -369,7 +369,7 @@ Integraciones para después de la v0.1, en el orden en que más ahorran trabajo:
 1. Subir QSOs a LoTW y a QRZ Logbook (solo en escritorio, ver abajo).
 2. Rellenar nombre y locator desde QRZ (necesita suscripción XML del usuario).
 3. Subir QSOs a Club Log y eQSL.
-4. Recibir QSOs de WSJT-X y JTDX en directo por UDP.
+4. Recibir QSOs de WSJT-X y JTDX en directo por UDP (hecho en escritorio, ver abajo).
 5. Control CAT de la radio para leer frecuencia y modo.
 6. DX Cluster.
 
@@ -380,6 +380,13 @@ Integraciones para después de la v0.1, en el orden en que más ahorran trabajo:
 - En los dos casos, cada QSO guarda si se ha subido y cuándo, si está confirmado y cuándo, y en QRZ su logid. La exportación ADIF lleva `LOTW_QSL_SENT`/`LOTW_QSLSDATE`, `LOTW_QSL_RCVD`/`LOTW_QSLRDATE`, `QRZCOM_QSO_UPLOAD_STATUS`/`QRZCOM_QSO_UPLOAD_DATE` y los campos de QRZ `APP_QRZLOG_LOGID`, `APP_QRZLOG_STATUS` y `APP_QRZLOG_QSLDATE`. Un estado distinto de «Y» (por ejemplo R, pedido) se conserva tal como llegó.
 - Cada confirmación se empareja con un QSO como aconseja LoTW: mismo indicativo, banda y fecha, con hasta media hora de diferencia; el modo solo desempata. Si un QSO está en LoTW o en QRZ, se marca también como subido.
 - **Ya en la web**: la pantalla «LoTW y QRZ» (`#/confirmaciones`) enseña cuántos QSOs hay subidos y confirmados y cuántos países confirmados, e importa las confirmaciones desde el informe que se descarga de la web de LoTW o el ADIF exportado de QRZ, enseñando antes qué va a cambiar. La lista de QSOs marca los confirmados (✓ LoTW, ✓ QRZ). Para subir a LoTW desde la web se exporta el ADIF y se firma con TQSL a mano.
+
+**WSJT-X y JTDX, en la versión de escritorio.** El programa escucha en `127.0.0.1:2237` (o en un grupo multicast) y pasa a la ventana solo los mensajes de latido (0), estado (1), cierre (6) y QSO registrado en ADIF (12); el 5 repite el mismo QSO en binario y se ignora. También acepta el ADIF suelto del servidor UDP secundario. No contesta nada a WSJT-X.
+
+- El QSO va al log abierto en pantalla, si no al diario, o siempre al log elegido; si ese está cerrado, al diario.
+- Mismo criterio que al importar: con el mismo indicativo, banda y modo a menos de 2 minutos no se duplica.
+- El contacto ya está hecho, así que en un concurso un repetido se guarda marcado aunque la regla sea no dejar guardar.
+- Si WSJT-X usa otro indicativo que el del log, se guarda y se avisa.
 
 ## Plan de versiones
 

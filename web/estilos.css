@@ -103,6 +103,11 @@ svg.ico { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: current
 .version { border: 1px solid var(--cabecera-linea); border-radius: 30px; padding: 3px 10px; font-size: 11.5px; }
 .cabecera-der { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .boton-cabecera { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: var(--cabecera-boton); color: var(--cabecera-texto) !important; font-size: 14px; text-decoration: none; cursor: pointer; }
+.wsjtx[hidden] { display: none; }
+.wsjtx .punto { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
+.wsjtx[data-estado="bien"] .punto { background: currentColor; }
+.wsjtx[data-estado="aviso"] .punto { border-radius: 1px; background: var(--destacado); border-color: var(--destacado); }
+.lista-wsjtx { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
 .reloj-cabecera { font-family: var(--mono); font-size: 14px; }
 .estacion { font-family: var(--mono); font-size: 14px; padding: 4px 10px; border: 1px solid var(--cabecera-linea); border-radius: 6px; }
 .estacion:empty { display: none; }

@@ -17,6 +17,7 @@ import { h, poner, avisar, uuid, icono } from './ui.ts';
 import { selectorDosPasos, opcionesAgrupadas, opcionesBanda, opcionesModo, gruposBanda, gruposModo, grupoDeBanda, grupoDeModo } from './selector.ts';
 import { editarQso, recalcularRepetidos } from './editar.ts';
 import { panelPaises } from './paises.ts';
+import { entradaWsjtx } from './wsjtx.ts';
 import { esActivacion, programasDe, leerReferencias, textoReferencias, normalizarLocator, distanciaRumbo, definicion, refsAQso, refsDeQso } from '../../nucleo/src/referencias.ts';
 import { t, localeNumeros, plural } from '../../nucleo/src/idioma.ts';
 
@@ -510,7 +511,17 @@ export async function pantallaRegistro(perfil: Perfil, log: Log): Promise<{ el: 
   ponerFechaAuto();
   const relojFecha = setInterval(ponerFechaAuto, 15000);
 
-  return { el, enfocar: () => ind.focus(), limpiar: () => { document.removeEventListener('keydown', atajos); clearInterval(relojFecha); } };
+  // Un QSO de WSJT-X entra en la lista sin tocar lo que se esté escribiendo.
+  const alEntrar = async (e: Event) => {
+    if ((e as CustomEvent<string>).detail !== log.id) return;
+    const serieSola = intEnv.value === siguienteSerie();
+    qsos = await qsosDeLog(log.id);
+    if (log.intercambio === 'rst-serie' && serieSola) intEnv.value = siguienteSerie();
+    pintarLista(); pintarPaneles(); comprobar();
+  };
+  entradaWsjtx.addEventListener('qso', alEntrar);
+
+  return { el, enfocar: () => ind.focus(), limpiar: () => { document.removeEventListener('keydown', atajos); clearInterval(relojFecha); entradaWsjtx.removeEventListener('qso', alEntrar); } };
 }
 
 const CORTO: Record<string, string> = { 'Fonía': t('Fonía'), 'Voz digital': 'V. dig.', 'Digital': t('Digi'), 'Telegrafía': 'CW' };

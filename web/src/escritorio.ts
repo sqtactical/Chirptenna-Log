@@ -7,7 +7,10 @@ import { t } from '../../nucleo/src/idioma.ts';
 // window.__TAURI__ y estas funciones llaman a las órdenes de escritorio/src/main.rs. En el
 // navegador esEscritorio() es false y nada de esto se usa.
 
-type Tauri = { core: { invoke<T>(orden: string, args?: Record<string, unknown>): Promise<T> } };
+type Tauri = {
+  core: { invoke<T>(orden: string, args?: Record<string, unknown>): Promise<T> };
+  event: { listen<T>(evento: string, f: (e: { payload: T }) => void): Promise<() => void> };
+};
 const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
 
 export const esEscritorio = (): boolean => !!tauri()?.core?.invoke;
@@ -16,6 +19,11 @@ export function llamar<T>(orden: string, args?: Record<string, unknown>): Promis
   const ta = tauri();
   if (!ta) return Promise.reject(new Error(t('Esto solo funciona en la versión de escritorio.')));
   return ta.core.invoke<T>(orden, args);
+}
+
+/** Recibe un evento mandado por el programa. */
+export async function escucharEvento<T>(evento: string, f: (datos: T) => void): Promise<void> {
+  await tauri()?.event.listen<T>(evento, (e) => f(e.payload));
 }
 
 export interface InfoEscritorio { datos: string; copias: string; portable: boolean; version: string; tqsl: string | null }
@@ -35,6 +43,10 @@ export const peticion = (url: string, agente: string, cuerpo?: string) =>
 
 export const subirConTqsl = (adif: string, ubicacion: string, tqsl?: string) =>
   llamar<{ codigo: number | null; salida: string }>('subir_lotw', { adif, ubicacion, tqsl: tqsl || null });
+
+/** Escucha a WSJT-X en un puerto UDP; los paquetes llegan en el evento «wsjtx». */
+export const wsjtxEscuchar = (puerto: number, grupo: string) => llamar<void>('wsjtx_escuchar', { puerto, grupo: grupo || null });
+export const wsjtxParar = () => llamar<void>('wsjtx_parar');
 
 /** Contraseña de LoTW y clave de API de QRZ, en el almacén seguro del sistema. */
 export const secretos = {

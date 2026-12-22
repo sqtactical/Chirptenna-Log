@@ -90,6 +90,7 @@ export async function pantallaInicio(perfil: Perfil): Promise<HTMLElement> {
     h('nav', { class: 'mas-opciones', 'aria-label': t('Más opciones') },
       h('a', { class: 'boton', href: '#/limpio' }, icono('lapiz'), t('Pasar a limpio un log en papel')),
       h('a', { class: 'boton', href: '#/confirmaciones' }, icono('ok'), t('LoTW y QRZ: confirmaciones')),
+      esEscritorio() && h('a', { class: 'boton', href: '#/wsjtx' }, icono('importar'), t('WSJT-X en directo')),
       h('a', { class: 'boton', href: '#/copias' }, icono(copia.estado === 'activa' ? 'ok' : 'aviso'), copia.estado === 'activa' ? t('Copias de seguridad: automáticas') : t('Copias de seguridad')),
       diario && h('a', { class: 'boton', href: '#/exportar/' + diario.id }, icono('importar'), t('Importar o exportar el diario'))),
 

@@ -1,0 +1,10 @@
+# Escucha UDP para WSJT-X, aparte de Tauri para poder probarla con `cargo test`.
+[package]
+name = "chirptenna-udp"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+edition = "2021"
+rust-version = "1.77"
+
+[dependencies]
+socket2 = "0.5"

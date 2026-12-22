@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Rutas (en el hash, para que funcione en GitHub Pages sin servidor):
-//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>] · #/copias · #/confirmaciones
+//   #/arranque · #/ · #/evento/nuevo · #/evento/<id> · #/log/<id> · #/exportar/<id> · #/resumen/<id> · #/limpio[/<id>] · #/copias · #/confirmaciones · #/wsjtx (escritorio)
 
 import { leerPerfil, leerLog } from './almacen.ts';
 import { VERSION } from '../../nucleo/src/version.ts';
@@ -20,6 +20,7 @@ import { pantallaConfirmaciones } from './confirmaciones.ts';
 import { iniciarCopiaAutomatica } from './copia-auto.ts';
 import { vigilarPestanas } from './pestanas.ts';
 import { esEscritorio } from './escritorio.ts';
+import { iniciarWsjtx, pantallaWsjtx, entradaWsjtx } from './wsjtx.ts';
 import { t } from '../../nucleo/src/idioma.ts';
 
 const raiz = document.getElementById('app') as HTMLElement;
@@ -38,6 +39,7 @@ async function mostrar(): Promise<void> {
     if (!perfil || ruta[0] === 'arranque') { poner(raiz, await pantallaArranque(perfil)); return; }
     if (ruta[0] === 'evento') { poner(raiz, await pantallaEvento(perfil, ruta[1] === 'nuevo' ? undefined : ruta[1])); return; }
     if (ruta[0] === 'confirmaciones') { poner(raiz, await pantallaConfirmaciones()); return; }
+    if (ruta[0] === 'wsjtx' && esEscritorio()) { const p = await pantallaWsjtx(); poner(raiz, p.el); limpiar = p.limpiar; return; }
     if (ruta[0] === 'limpio') { poner(raiz, await pantallaLimpio(perfil, ruta[1])); return; }
     if (ruta[0] === 'log' || ruta[0] === 'exportar' || ruta[0] === 'resumen') {
       const log = await leerLog(ruta[1] ?? '');
@@ -91,6 +93,9 @@ ponerTema(document.documentElement.dataset.tema ?? 'auto');
 window.addEventListener('hashchange', () => { void mostrar(); });
 iniciarCopiaAutomatica();
 vigilarPestanas();
+void iniciarWsjtx();
+// En el inicio se vuelven a contar los QSOs; la pantalla de registro se actualiza ella sola.
+entradaWsjtx.addEventListener('qso', () => { if (/^#?\/?$/.test(location.hash)) void mostrar(); });
 void mostrar();
 
 // Sin conexión: el service worker guarda la app en la caché.

@@ -28,11 +28,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: escritorio
+          workspaces: |
+            escritorio
+            escritorio/udp
 
       - name: Tests del núcleo
         working-directory: nucleo
         run: node --test "test/*.test.ts"
+      - name: Tests de la escucha UDP (WSJT-X)
+        working-directory: escritorio/udp
+        run: cargo test
       - name: Compilar la web
         run: node web/construir.mjs
       - name: Iconos desde el logo

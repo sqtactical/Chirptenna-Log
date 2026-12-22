@@ -13,6 +13,11 @@ Para publicar una versión:
 
 ## [Sin publicar]
 
+### Añadido
+
+- **WSJT-X y JTDX en directo** (versión de escritorio): cada QSO que se registra en WSJT-X entra solo en Chirptenna Log por UDP, con país y marca de repetido. Va al log abierto en pantalla (si no hay, al diario) o al que se elija. La cabecera enseña si WSJT-X está conectado. Viene apagado: se activa en el inicio, «WSJT-X en directo». Con una dirección multicast se comparte con JTAlert o GridTracker, y también vale el «Secondary UDP Server» de WSJT-X.
+- Núcleo: `wsjtx.ts` (`leerPaqueteWsjtx`, `recibirWsjtx`).
+
 ## [0.2-beta] — 2026-12-14
 
 La app en inglés, más programas de activación y la primera versión de escritorio para Windows, con los instaladores en [Releases](https://github.com/sqtactical/Chirptenna-Log/releases).

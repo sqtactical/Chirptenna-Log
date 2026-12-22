@@ -1,7 +1,7 @@
 // Chirptenna Log — versión de escritorio (Tauri). Envuelve la misma web que se publica en GitHub Pages
 // y le da lo que el navegador no puede: guardar archivos donde se elija, copias automáticas en la
-// carpeta de datos, lanzar TQSL para subir a LoTW, hablar con LoTW y QRZ Logbook, y guardar sus
-// claves en el almacén seguro del sistema.
+// carpeta de datos, lanzar TQSL para subir a LoTW, hablar con LoTW y QRZ Logbook, guardar sus
+// claves en el almacén seguro del sistema y recibir los QSOs de WSJT-X por UDP.
 //
 // Dónde van los datos:
 //   - Instalada: Documentos\Chirptenna Log
@@ -14,11 +14,14 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use chirptenna_udp::Escucha;
 use serde::Serialize;
+use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
 use std::time::Duration;
-use tauri::State;
+use tauri::{Emitter, State};
 
 const SERVICIO_CLAVES: &str = "Chirptenna Log";
 /// Solo se habla con estos servidores, y siempre por HTTPS.
@@ -27,6 +30,7 @@ const SERVIDORES: [&str; 2] = ["lotw.arrl.org", "logbook.qrz.com"];
 struct Estado {
     datos: PathBuf,
     portable: bool,
+    wsjtx: Mutex<Option<Escucha>>,
 }
 
 fn carpeta_datos() -> (PathBuf, bool) {
@@ -226,12 +230,37 @@ fn secreto_borrar(clave: String) -> Result<(), String> {
     }
 }
 
+// ---------- WSJT-X y JTDX por UDP ----------
+
+/// Escucha el puerto y manda cada paquete a la ventana en el evento «wsjtx». Si ya escuchaba, vuelve a empezar.
+#[tauri::command]
+fn wsjtx_escuchar(app: tauri::AppHandle, estado: State<Estado>, puerto: u16, grupo: Option<String>) -> Result<(), String> {
+    let grupo = match grupo {
+        Some(g) => Some(g.parse::<Ipv4Addr>().map_err(|e| e.to_string())?),
+        None => None,
+    };
+    let mut actual = estado.wsjtx.lock().map_err(|e| e.to_string())?;
+    *actual = None; // suelta el puerto antes de volver a abrirlo
+    let escucha = Escucha::nueva(puerto, grupo, move |p| {
+        let _ = app.emit("wsjtx", p.to_vec());
+    })
+    .map_err(|e| e.to_string())?;
+    *actual = Some(escucha);
+    Ok(())
+}
+
+#[tauri::command]
+fn wsjtx_parar(estado: State<Estado>) -> Result<(), String> {
+    *estado.wsjtx.lock().map_err(|e| e.to_string())? = None;
+    Ok(())
+}
+
 fn main() {
     let (datos, portable) = carpeta_datos();
     let datos_ventana = datos.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(Estado { datos, portable })
+        .manage(Estado { datos, portable, wsjtx: Mutex::new(None) })
         .setup(move |app| {
             std::fs::create_dir_all(&datos_ventana)?;
             tauri::WebviewWindowBuilder::new(app, "principal", tauri::WebviewUrl::App("index.html".into()))
@@ -250,7 +279,9 @@ fn main() {
             peticion,
             secreto_guardar,
             secreto_leer,
-            secreto_borrar
+            secreto_borrar,
+            wsjtx_escuchar,
+            wsjtx_parar
         ])
         .run(tauri::generate_context!())
         .expect("no se ha podido arrancar Chirptenna Log");
