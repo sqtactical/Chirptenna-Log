@@ -1,85 +1,175 @@
-<p align="center"><img src="marca/png/vista-previa-social.png" width="720" alt="Chirptenna Log, logbook para radioaficionados: diario, concursos y activaciones en el navegador, con un mapamundi de países trabajados"></p>
+<p align="center"><a href="https://sqtactical.github.io/Chirptenna-Log/"><img src="marca/png/vista-previa-social.png" width="820" alt="Chirptenna Log, logbook para radioaficionados: diario, concursos y activaciones en el navegador"></a></p>
+
+<h1 align="center">Chirptenna Log</h1>
 
 <p align="center">
-  <a href="https://sqtactical.github.io/Chirptenna-Log/"><b>Abrir Chirptenna Log</b></a> ·
-  <a href="CHANGELOG.md">Novedades</a> ·
-  <a href="docs/especificacion.md">Especificación</a> ·
-  <a href="#desarrollo">Desarrollo</a>
+  <b>El logbook de radioaficionado para el día a día, los concursos y las activaciones.</b><br>
+  Gratis, de código abierto, sin cuenta y sin conexión.
 </p>
 
 <p align="center">
+  <a href="https://github.com/sqtactical/Chirptenna-Log/releases"><img src="https://img.shields.io/github/v/release/sqtactical/Chirptenna-Log?include_prereleases&label=versi%C3%B3n&color=E0B84F" alt="Última versión"></a>
   <a href="https://github.com/sqtactical/Chirptenna-Log/actions/workflows/web.yml"><img src="https://github.com/sqtactical/Chirptenna-Log/actions/workflows/web.yml/badge.svg" alt="Tests y publicación de la web"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-AGPL%20v3-4F46C8" alt="Licencia AGPL v3"></a>
+  <img src="https://img.shields.io/badge/idiomas-espa%C3%B1ol%20%C2%B7%20English-343B8A" alt="En español y en inglés">
 </p>
 
-# Chirptenna Log
+<h3 align="center">
+  <a href="https://sqtactical.github.io/Chirptenna-Log/">▶ Abrir en el navegador</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/sqtactical/Chirptenna-Log/releases">⬇ Descargar para Windows</a>
+</h3>
 
-Logbook de radioaficionado de código abierto para un solo operador: el log del día a día y concursos o activaciones sencillas. Funciona en el navegador, sin cuenta y sin conexión, y exporta ADIF, Cabrillo y CSV para LoTW, QRZ, Club Log o el corrector del concurso.
+<p align="center">
+  <a href="#qué-hace">Qué hace</a> ·
+  <a href="#empezar">Empezar</a> ·
+  <a href="#tus-datos">Tus datos</a> ·
+  <a href="CHANGELOG.md">Novedades</a> ·
+  <a href="#desarrollo">Desarrollo</a> ·
+  <a href="#english">English</a>
+</p>
 
-> **Estado: 0.4-beta.** La [versión web](https://sqtactical.github.io/Chirptenna-Log/) ya se puede usar para el diario, concursos y activaciones, en español y en inglés. Los QSOs se guardan solo en ese navegador: activa la copia automática en una carpeta o descarga una copia completa de vez en cuando. La versión de escritorio para Windows (instalador o portable) se descarga en [Releases](https://github.com/sqtactical/Chirptenna-Log/releases) y es la que sube a LoTW y QRZ con un botón y recibe los QSOs de WSJT-X en directo; ver [`escritorio/`](escritorio/). Lo que cambia en cada versión está en el [CHANGELOG](CHANGELOG.md).
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/capturas/concurso-claro.webp">
+  <img src="docs/capturas/concurso-oscuro.webp" alt="Pantalla de un concurso CQ WW SSB: al escribir ZD7QRP salen el país, los 3 puntos y el aviso de multiplicador nuevo; al lado, la puntuación y los QSOs por banda">
+</picture>
 
-> **English:** Chirptenna Log is a free, open-source (AGPL v3) ham radio logbook for daily logging, simple contests and activations (POTA, SOTA, WWFF, IOTA and more). It runs in the browser with no account and exports ADIF, Cabrillo and CSV. The app is available in English: it follows your browser language, and you can change it under *Your profile › Language*.
+<p align="center"><sub>Un concurso en marcha: escribes el indicativo y ves el país, los puntos y si es multiplicador nuevo. Todos los QSOs de las capturas son inventados.</sub></p>
 
 ## Qué hace
 
-**Registro rápido**
+| | |
+| --- | --- |
+| ⚡ **Apunta rápido** | Indicativo y Enter. El país, la zona, el RST, la banda y la hora UTC salen solos. |
+| 🏆 **Puntúa los concursos** | Puntos y multiplicadores al momento en 15 concursos (URE, CQ WW, CQ WPX, ARRL DX e IARU HF) o con tu propia fórmula. |
+| ⛰️ **Lleva tus activaciones** | POTA, SOTA, WWFF, IOTA, castillos, municipios, ermitas, vértices… y te dice si ya cuenta. |
+| 🗺️ **Enseña lo que has trabajado** | Mapa de países, país nuevo, banda nueva, modo nuevo y aviso de DXCC raro. |
+| 🎧 **Escucha a WSJT-X y JTDX** | Los QSOs que registras allí entran solos en el log *(escritorio)*. |
+| ✅ **Sube a LoTW y QRZ** | Con un botón en el escritorio, y trae las confirmaciones. |
+| 📝 **Pasa a limpio el papel** | Una hoja como la de papel, que convierte la hora local a UTC. |
+| 📤 **Habla con todos** | Importa y exporta ADIF, y exporta Cabrillo y CSV. |
+
+### Tu diario y tu mapa
+
+<img src="docs/capturas/diario.webp" alt="Logbook diario: ficha del indicativo que se está escribiendo, cifras del log y lista de los últimos QSOs">
+
+<img src="docs/capturas/mapa.webp" alt="Mapamundi de países trabajados, con Europa ampliada y más color cuantos más QSOs">
+
+### Tus activaciones
+
+<img src="docs/capturas/activacion.webp" alt="Resumen de una activación POTA y WWFF: QSOs válidos, tiempo en el aire, ritmo por hora y aviso de que la activación ya cuenta en los dos programas">
+
+### En el móvil y de noche
+
+El modo noche es solo rojo, para no perder la visión nocturna en el monte.
+
+<p align="center">
+  <img src="docs/capturas/movil.webp" width="300" alt="Registro de un QSO en el móvil, con el tema oscuro">
+  &nbsp;&nbsp;
+  <img src="docs/capturas/noche.webp" width="300" alt="La misma pantalla en modo noche, solo con tonos rojos">
+</p>
+
+## Empezar
+
+| | Navegador | Windows |
+| --- | --- | --- |
+| **Cómo** | [Ábrelo](https://sqtactical.github.io/Chirptenna-Log/) y pon tu indicativo | [Descarga](https://github.com/sqtactical/Chirptenna-Log/releases) el instalador o la versión portable |
+| **Sin conexión** | Sí, una vez abierto | Sí |
+| **Móvil** | Sí, y se puede instalar como aplicación | No |
+| **WSJT-X y JTDX en directo** | No | Sí |
+| **LoTW y QRZ** | Con archivos ADIF | Con un botón |
+
+Los instaladores aún no están firmados: si Windows dice «Windows protegió su PC», pulsa **Más información › Ejecutar de todas formas**. Para LoTW hace falta tener TQSL, y la API de QRZ Logbook pide suscripción. Más detalles en [`escritorio/`](escritorio/).
+
+> [!NOTE]
+> **Estado: 0.4-beta.** Ya se puede usar, pero está en pruebas. La puntuación de los concursos sale de sus bases y aún no se ha comparado con un log ya corregido. Si algo no cuadra, cuéntalo en [Issues](https://github.com/sqtactical/Chirptenna-Log/issues).
+
+## Todas las funciones
+
+<details>
+<summary><b>Registro rápido</b></summary>
+
 - País DXCC al escribir el indicativo, también con prefijos y sufijos (`DL/EA4XYZ`, `EA5XXX/P`, `EA8/EA5XXX`), con zona CQ, continente y número DXCC de ADIF.
 - Aviso de DXCC raro y muy raro, y de indicativo especial o de concurso (`AM`, `AO`, `EG`, `ED`, `TM`, `GB`, 1x1 de EE. UU.…).
 - Botón para abrir el indicativo en QRZ.
 - RST por defecto según el modo: 59 en fonía, 599 en CW, RTTY y PSK, 595 en SSTV y -10 en FT8, FT4 y JS8.
 - La frecuencia elige la banda sola, y se sugiere la frecuencia habitual de cada banda y modo.
 - Hora vacía = la de ahora en UTC; también se puede apuntar a mano.
+- Búsqueda en todo el log por indicativo, país, banda, modo, intercambio o nota.
+- Editar cualquier QSO pulsando su indicativo, y borrarlo con opción de deshacer.
 
-**Concursos y activaciones**
-- Un log por evento, con su indicativo, fechas, locator, club, bandas, modos e intercambio (RST, número de serie o provincia).
-- Reglas de repetidos configurables: por banda, por modo (exacto o por familia) y por día, en UTC o en hora local. Un repetido se puede avisar, bloquear o guardar marcado.
-- La pantalla «Así puntúa» enseña con ejemplos qué cuenta como repetido antes de empezar, y «Así se exportará» enseña un QSO de ejemplo en ADIF.
-- Bandas de LF a SHF por grupos (LF/MF, HF, VHF, UHF, SHF), sin WARC ni 60 m en concursos. Banda y modo se eligen en dos pasos: primero el grupo y luego la banda o el modo.
-- QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
-- Puntos y multiplicadores al momento en 15 concursos (los de HF de URE, CQ WW, CQ WPX, ARRL DX e IARU HF) o con una fórmula propia. Es la puntuación reclamada: el corrector del concurso tiene la última palabra.
-- Resumen del concurso: puntuación, QSOs válidos, repetidos, estaciones, países, tiempo en el aire, QSOs por banda y modo, ritmo de cada hora, países con más QSOs y lo que conviene revisar antes de enviarlo (sin intercambio, fuera de bandas o de fechas).
-- Activaciones: POTA, SOTA, WWFF, IOTA y castillos WCA; los diplomas españoles DME (municipios), DEE (ermitas), DVGE (vértices geodésicos) y DCE (castillos); y «Otro diploma» para cualquier otro. Tu referencia y la del otro van al ADIF (los diplomas, en MY_SIG/SIG), y el resumen dice qué falta para que la activación cuente según las bases de cada programa: QSOs, tiempo en el aire o las dos cosas. En tus datos eliges qué programas te salen.
-- Cerrar el log al acabar desde el resumen, y eliminar un concurso entero, con confirmación y la opción de descargar antes un ADIF.
+</details>
 
-**Logbook diario**
-- Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda o en este modo, cuántas veces se ha trabajado el indicativo y una tabla por banda y modo de dónde ya se trabajó la estación o su país.
+<details>
+<summary><b>Logbook diario</b></summary>
+
+- Un único diario con la ficha de cada país: país nuevo, nuevo en esta banda o en este modo, cuántas veces se ha trabajado el indicativo y una tabla por banda y modo.
 - Cifras de QSOs de hoy, total, países y QSOs sin exportar.
+- Países trabajados en lista por continente o en mapamundi con Europa ampliada, con más color cuantos más QSOs.
 - Opcional: locator del corresponsal, con distancia y rumbo desde el tuyo (se activa en los datos del operador).
 
-**Pasar a limpio un log en papel**
+</details>
+
+<details>
+<summary><b>Concursos</b></summary>
+
+- Puntos y multiplicadores al momento en 15 concursos: S.M. El Rey (CW y SSB), CNCW, Municipios Españoles, EA RTTY, EA PSK63, CQ WW (CW, SSB y RTTY), CQ WPX (CW, SSB y RTTY), ARRL DX (CW y SSB) e IARU HF. Al elegir uno se ponen sus bandas, modos, repetidos e intercambio. Los demás, con una fórmula propia.
+- Es la puntuación reclamada: el corrector del concurso tiene la última palabra.
+- Un log por evento, con su indicativo, fechas, locator, club, bandas, modos e intercambio (RST, número de serie, provincia, zona u otro dato).
+- Reglas de repetidos configurables: por banda, por modo (exacto o por familia) y por día, en UTC o en hora local. Un repetido se puede avisar, bloquear o guardar marcado.
+- «Así puntúa» enseña con ejemplos qué cuenta como repetido antes de empezar, y «Así se exportará», un QSO de ejemplo en ADIF.
+- Bandas de LF a SHF por grupos, sin WARC ni 60 m en concursos.
+- QSOs por banda y modo, ritmo de las últimas seis horas y número de serie automático.
+- Resumen con la puntuación, los puntos por banda, repetidos, estaciones, países, tiempo en el aire, ritmo de cada hora y lo que conviene revisar antes de enviarlo.
+- Cerrar el log al acabar, o eliminar el concurso entero con confirmación y la opción de descargar antes un ADIF.
+
+</details>
+
+<details>
+<summary><b>Activaciones y diplomas</b></summary>
+
+- Programas mundiales: POTA, SOTA, WWFF, IOTA y castillos WCA.
+- Diplomas españoles: DME (municipios), DEE (ermitas), DVGE (vértices geodésicos) y DCE (castillos).
+- «Otro diploma» para cualquier otro.
+- Tu referencia y la del otro van al ADIF; las de los diplomas, en MY_SIG/SIG.
+- El resumen dice qué falta para que la activación cuente según las bases de cada programa: QSOs, tiempo en el aire o las dos cosas.
+- En tus datos eliges qué programas te salen.
+
+</details>
+
+<details>
+<summary><b>WSJT-X, LoTW y QRZ</b></summary>
+
+- Los QSOs que registras en WSJT-X o JTDX entran solos en el log abierto o en el que elijas, con país y repetidos (escritorio).
+- Subir a LoTW (con TQSL) y a QRZ Logbook con un botón (escritorio).
+- Importar las confirmaciones desde el informe de LoTW o el ADIF de QRZ Logbook, marcar los QSOs confirmados y contar los países confirmados.
+
+</details>
+
+<details>
+<summary><b>Pasar a limpio un log en papel</b></summary>
+
 - Una hoja como la de papel: hora, indicativo, banda o frecuencia, modo, RST, intercambio y notas. Banda, modo y RST se mantienen de una línea a la siguiente.
-- La hora apuntada en hora local (península o Canarias, con el horario de verano) o en UTC. Si la hora baja, se entiende que pasó la medianoche.
-- Cada línea enseña al momento la hora UTC con la que se guardará, el país o qué le falta, y si es repetida. Se puede pegar desde Excel o LibreOffice, y el borrador se guarda hasta terminar.
+- La hora, en hora local (península o Canarias, con el horario de verano) o en UTC. Si la hora baja, se entiende que pasó la medianoche.
+- Cada línea enseña al momento la hora UTC con la que se guardará, el país o qué le falta, y si es repetida.
+- Se puede pegar desde Excel o LibreOffice, y el borrador se guarda hasta terminar.
 - Va al diario o a cualquier concurso; en concursos con número de serie, los que falten se numeran solos.
 
-**WSJT-X y JTDX en directo (escritorio)**
-- Los QSOs que registras en WSJT-X entran solos en el log abierto o en el que elijas, con país y repetidos.
+</details>
 
-**LoTW y QRZ**
-- Importa las confirmaciones desde el informe de LoTW o el ADIF de QRZ Logbook y marca los QSOs confirmados; cuenta los países confirmados. En la versión de escritorio se sube y se baja con un botón (la API de QRZ Logbook pide suscripción).
+<details>
+<summary><b>Importar, exportar y copias de seguridad</b></summary>
 
-**Copias de seguridad**
-- Copia completa en un archivo: perfil, diario, concursos con toda su configuración y QSOs. Se restaura añadiendo lo que falta o sustituyéndolo todo, también en un navegador nuevo.
-- Copia automática en una carpeta (Chrome y Edge de ordenador): se guarda sola unos segundos después de cada cambio, un archivo por día y los 30 últimos. Si la carpeta es de Google Drive, OneDrive o Dropbox, queda en la nube.
-
-**Buscar, editar y borrar**
-- Búsqueda en todo el log por indicativo, país, banda, modo, intercambio o nota.
-- Editar cualquier QSO pulsando su indicativo: el país se vuelve a calcular y, en concursos, también los repetidos.
-- Borrar un QSO con opción de deshacer.
-
-**Países trabajados**
-- Lista por continente o mapamundi con Europa ampliada, con más color cuantos más QSOs (1, 2–3, 4–7, 8–15, 16 o más).
-
-**Importar y exportar**
 - ADIF 3.1.8 (`.adi` y `.adx`), Cabrillo 3.0 y CSV, con vista previa del archivo real y comprobaciones antes de exportar.
 - Exportar todo, solo lo que aún no se ha exportado o un rango de fechas.
 - Importar ADIF de otros programas, separando lo nuevo, lo que ya estaba y lo que tiene errores.
+- Copia completa en un archivo: perfil, diario, concursos con toda su configuración y QSOs. Se restaura añadiendo lo que falta o sustituyéndolo todo.
+- Copia automática en una carpeta (Chrome y Edge de ordenador, y escritorio): un archivo por día y los 30 últimos. Si la carpeta es de Google Drive, OneDrive o Dropbox, queda en la nube.
 
-**Para usar en cualquier sitio**
-- Temas claro, oscuro, automático y noche (solo rojo, para no perder la visión nocturna).
-- Se adapta al móvil y se puede instalar como aplicación desde el navegador.
-- Funciona sin conexión una vez abierta, y avisa cuando hay una versión nueva sin cortarte a mitad de un QSO.
+</details>
 
-### Teclado
+<details>
+<summary><b>Atajos de teclado</b></summary>
 
 | Tecla | Qué hace |
 | --- | --- |
@@ -90,42 +180,36 @@ Logbook de radioaficionado de código abierto para un solo operador: el log del 
 | **Alt+Q** | Abre el indicativo en QRZ |
 | **Ctrl+Mayús+N** | Activa o quita el modo noche |
 
-### Tus datos
+</details>
 
-Los QSOs se guardan en el navegador (IndexedDB) y no salen de él: no hay servidor, ni cuenta, ni nada que se suba. Por eso:
+## Tus datos
 
-- Si borras los datos del sitio en el navegador, o usas una ventana privada, se pierden. Activa la copia automática en **LoTW y QRZ**
-- Importa las confirmaciones desde el informe de LoTW o el ADIF de QRZ Logbook y marca los QSOs confirmados; cuenta los países confirmados. En la versión de escritorio se sube y se baja con un botón (la API de QRZ Logbook pide suscripción).
+**Tus QSOs son tuyos y se quedan en tu equipo.** No hay servidor ni cuenta: solo salen si tú los exportas o los subes a LoTW o QRZ.
 
-**Copias de seguridad**, o descarga una copia completa de vez en cuando; la app avisa cuando hay 50 QSOs o más sin copia.
-- Para pasar todo a otro ordenador o navegador, descarga la copia completa en uno y restáurala en el otro (en un navegador nuevo, desde el enlace de la pantalla de bienvenida).
-- Para LoTW, QRZ o Club Log, exporta un ADIF y súbelo (a LoTW, con TQSL). La versión de escritorio lo sube con un botón.
-- Eliminar un concurso es definitivo. Borrar un QSO suelto se puede deshacer.
+En la versión web viven en el navegador, así que:
+
+- **Haz copias.** Si borras los datos del sitio, o usas una ventana privada, los QSOs se pierden. Activa la copia automática en **Copias de seguridad** o descarga una copia completa de vez en cuando. La app avisa cuando hay 50 QSOs o más sin copia.
+- **Para cambiar de ordenador o de navegador,** descarga la copia completa en uno y restáurala en el otro.
+- **Eliminar un concurso es definitivo.** Borrar un QSO suelto se puede deshacer.
 
 ## Qué falta
 
-Para cerrar la v0.1, según la [especificación](docs/especificacion.md):
-
-- Probar la versión de escritorio (instalada y portable) en Windows, con TQSL y QRZ de verdad.
+- Comparar la puntuación con un log de concurso ya corregido.
+- Probar WSJT-X, TQSL y QRZ con los programas y las cuentas de verdad.
 - Probarlo en una activación real.
 
-Fuera de la v0.1 quedan también el multioperador, eQSL, Club Log, el control CAT de la radio, el DX Cluster y la conexión con WSJT-X.
+Por ahora no tiene multioperador, eQSL, Club Log, control CAT de la radio ni DX Cluster. Si echas algo en falta, [cuéntalo](https://github.com/sqtactical/Chirptenna-Log/issues).
 
-## Contenido del repositorio
+## English
 
-| Carpeta | Qué hay |
-| --- | --- |
-| [`escritorio/`](escritorio/) | Versión de escritorio (Tauri): la misma web con guardar como, copias en la carpeta de datos, LoTW con TQSL, QRZ Logbook y claves en el almacén seguro |
-| [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo, fuentes y service worker |
-| [`nucleo/`](nucleo/) | Núcleo en TypeScript sin dependencias: modelo de datos, DXCC, repetidos, horas, ADIF, Cabrillo y CSV, con sus tests |
-| [`docs/`](docs/) | [Especificación de la v0.1](docs/especificacion.md) |
-| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos, entidades DXCC y coordenadas), con su [licencia MIT](datos/cty/LICENCIA.txt). Se actualiza solo cada mes |
-| [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
-| [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
-| [`herramientas/cty/`](herramientas/cty/) | Script que trae el `cty.csv` más reciente, lo comprueba y lo guarda si ha cambiado; lo lanza cada mes [una tarea de GitHub Actions](.github/workflows/cty.yml) |
-| [`herramientas/vista-previa/`](herramientas/vista-previa/) | Script que genera la imagen para compartir el enlace (GitHub y redes) |
-| [`marca/`](marca/) | Logo en SVG (normal, simplificado y noche), PNG de 16 a 1024 px, iconos e imagen para compartir |
-| [`.github/`](.github/) | Publicación automática de la web y plantilla de pull request |
+**Chirptenna Log** is a free, open-source (AGPL v3) ham radio logbook for daily logging, contests and activations.
+
+- Runs [in your browser](https://sqtactical.github.io/Chirptenna-Log/), offline and with no account, or as a [Windows app](https://github.com/sqtactical/Chirptenna-Log/releases).
+- Live points and multipliers for 15 contests (CQ WW, CQ WPX, ARRL DX, IARU HF and the Spanish URE contests), or your own scoring formula.
+- POTA, SOTA, WWFF, IOTA, WCA castles and Spanish awards.
+- ADIF import and export, plus Cabrillo and CSV export. The Windows app also logs live from WSJT-X and JTDX and uploads to LoTW and QRZ.
+
+The app follows your browser language; you can change it under *Your profile › Language*.
 
 ## Desarrollo
 
@@ -143,19 +227,46 @@ node web/servir.mjs
 
 y abrir http://localhost:5180/. Para que el navegador no siga sirviendo la versión anterior desde la caché sin conexión, en las herramientas de desarrollo marca **Application → Service workers → Update on reload**.
 
-Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica en GitHub Pages ([`.github/workflows/web.yml`](.github/workflows/web.yml)). Los pull requests también pasan los tests, pero no publican. Más detalles en [`web/README.md`](web/README.md) y [`nucleo/README.md`](nucleo/README.md).
+Cada `push` a `main` pasa los tests del núcleo, compila la web y la publica en GitHub Pages ([`.github/workflows/web.yml`](.github/workflows/web.yml)). Los pull requests también pasan los tests, pero no publican. Más detalles en la [especificación](docs/especificacion.md), [`web/README.md`](web/README.md) y [`nucleo/README.md`](nucleo/README.md).
 
-### Imagen para compartir
+<details>
+<summary><b>Contenido del repositorio</b></summary>
 
-`marca/png/vista-previa-social.png` (1280 × 640) es la imagen que sale al compartir el enlace de la web y la *social preview* del repositorio. Se vuelve a generar con Chrome o Edge:
+| Carpeta | Qué hay |
+| --- | --- |
+| [`escritorio/`](escritorio/) | Versión de escritorio (Tauri): la misma web con guardar como, copias en la carpeta de datos, WSJT-X, LoTW con TQSL, QRZ Logbook y claves en el almacén seguro |
+| [`web/`](web/) | Versión web (GitHub Pages): interfaz sin framework sobre el núcleo, fuentes y service worker |
+| [`nucleo/`](nucleo/) | Núcleo en TypeScript sin dependencias: modelo de datos, DXCC, repetidos, puntos, horas, ADIF, Cabrillo y CSV, con sus tests |
+| [`docs/`](docs/) | [Especificación](docs/especificacion.md) y capturas de este README |
+| [`datos/cty/`](datos/cty/) | `cty.csv` de AD1C (prefijos, entidades DXCC y coordenadas), con su [licencia MIT](datos/cty/LICENCIA.txt). Se actualiza solo cada mes |
+| [`datos/especiales.json`](datos/especiales.json) | Reglas de indicativos especiales y de concurso por país, cada una con su fuente oficial |
+| [`herramientas/rareza/`](herramientas/rareza/) | Script que calcula `rareza.json` a partir de la Reverse Beacon Network, la lista generada, las correcciones a mano y el [método](herramientas/rareza/METODO.md) |
+| [`herramientas/cty/`](herramientas/cty/) | Script que trae el `cty.csv` más reciente, lo comprueba y lo guarda si ha cambiado; lo lanza cada mes [una tarea de GitHub Actions](.github/workflows/cty.yml) |
+| [`herramientas/idioma/`](herramientas/idioma/) | Script que comprueba que no falta ningún texto en la traducción al inglés |
+| [`herramientas/vista-previa/`](herramientas/vista-previa/) | Script que genera la imagen para compartir el enlace (GitHub y redes) |
+| [`herramientas/capturas/`](herramientas/capturas/) | Script que genera las capturas de este README con QSOs inventados |
+| [`marca/`](marca/) | Logo en SVG (normal, simplificado y noche), PNG de 16 a 1024 px, iconos e imagen para compartir |
+| [`.github/`](.github/) | Publicación automática de la web y del escritorio, y plantilla de pull request |
+
+</details>
+
+<details>
+<summary><b>Capturas e imagen para compartir</b></summary>
+
+Las dos se generan con Chrome o Edge, sin instalar nada:
 
 ```
+node web/construir.mjs
+node herramientas/capturas/generar.mjs
 node herramientas/vista-previa/generar.mjs
 ```
 
-La de GitHub se sube a mano en **Settings → General → Social preview**.
+`marca/png/vista-previa-social.png` (1280 × 640) es la imagen que sale al compartir el enlace de la web y la *social preview* del repositorio. La de GitHub se sube a mano en **Settings → General → Social preview**.
 
-### Lista de rareza
+</details>
+
+<details>
+<summary><b>Lista de rareza</b></summary>
 
 Ninguna lista de DXCC «más buscados» tiene una licencia que permita incluirla en un programa libre, así que Chirptenna Log calcula la suya: cuenta en cuántos días del último año se oyó cada entidad en la Reverse Beacon Network. Para regenerarla hace falta el `cty.dat` de [country-files.com](https://www.country-files.com/):
 
@@ -165,6 +276,8 @@ node rareza.mjs --cty cty.dat --correcciones correcciones.json --salida rareza.j
 ```
 
 La primera vez descarga un año de datos de la RBN (varios GB), que se guardan en `cache-rbn/` y no se suben al repositorio. Los detalles están en [METODO.md](herramientas/rareza/METODO.md).
+
+</details>
 
 ## Contribuir
 
